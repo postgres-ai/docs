@@ -36,7 +36,7 @@ const HOWTOS_LINE =
   'How-to guides for PostgreSQL database management, optimization, and best practices.'
 
 const CLI_NOTE =
-  'CLI: `npx postgresai@0.18.0` (check the current version with `npm view postgresai version`; `pgai` is the short alias).'
+  'CLI: `npx postgresai@0.18.0` (check the current version with `npm view postgresai version`; `pgai` is the short alias). Use postgresai MCP/CLI with your AI agent. Create an organization at https://console.postgres.ai/addorg and choose “Set up with your AI agent” for SKILL.md instructions; see https://postgres.ai/docs/monitoring/getting-started.'
 
 // Curated product and company pages. `doc` takes the title/description from
 // that doc; `page` entries carry text quoted from the page itself.
@@ -44,13 +44,13 @@ const PRODUCTS = [
   {
     doc: 'monitoring/index',
     title: 'PostgresAI monitoring',
-    description: `${MONITORING_LINE} ${CLI_NOTE}`,
+    description: MONITORING_LINE,
   },
   {
     page: '/postgres-check',
-    title: 'Free Postgres health check',
+    title: 'Postgres monitoring and daily checkup reports',
     description:
-      'Find hidden issues in your Postgres database. Free health check in 60 seconds. No setup. No credit card. Just answers.',
+      'Continuous Postgres monitoring and daily checkup reports on Starter or Scale. Create a Console organization, review billing, and follow the getting-started guide.',
   },
   { doc: 'checkup/index', title: 'postgres-checkup' },
   {
@@ -289,6 +289,7 @@ module.exports = function llmsTxtPlugin(context, options = {}) {
       const out = []
       out.push(`# ${SITE_NAME}`, '')
       out.push(`> ${SITE_SUMMARY}`, '')
+      out.push(CLI_NOTE, '')
       out.push(
         `Raw markdown of every docs page is served under ${abs('/raw/docs/')} ` +
           `(the source path of the page). The full docs as one file: ${abs('/llms-full.txt')}.`,
@@ -383,6 +384,8 @@ module.exports = function llmsTxtPlugin(context, options = {}) {
         `# ${SITE_NAME} documentation`,
         '',
         `> ${SITE_SUMMARY}`,
+        '',
+        CLI_NOTE,
         '',
         `Index: ${abs('/llms.txt')}`,
         '',
