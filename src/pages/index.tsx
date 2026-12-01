@@ -7,8 +7,8 @@ import Home from '../components/Home'
 import JsonLd, { ORGANIZATION } from '../components/JsonLd'
 import { SITE_NAME } from '../config/site'
 
-// The homepage's own slogan and description (the site-wide tagline in site.json is unchanged)
-const HOME_SLOGAN = "Zero drama Postgres"
+// Homepage-only SEO experiment; keep the site-wide title and landing-page copy unchanged.
+const HOME_TITLE = `${SITE_NAME} | Postgres Monitoring & Expert Help`
 const HOME_DESCRIPTION =
   'We fix Postgres trouble and keep it fixed. Every change, upgrades included, is rehearsed on a full copy of your data with evidence before it lands.'
 
@@ -45,10 +45,10 @@ function IndexPage() {
   if (typeof signInUrl !== 'string') return null
 
   return (
-    <Layout title={`${SITE_NAME} – ${HOME_SLOGAN}`} description={HOME_DESCRIPTION}>
+    <Layout title={HOME_TITLE} description={HOME_DESCRIPTION}>
       <Head>
-        <title>{`${SITE_NAME} – ${HOME_SLOGAN}`}</title>
-        <meta property="og:title" content={`${SITE_NAME} – ${HOME_SLOGAN}`} />
+        <title>{HOME_TITLE}</title>
+        <meta property="og:title" content={HOME_TITLE} />
       </Head>
       <JsonLd data={ORGANIZATION} />
       <main>
