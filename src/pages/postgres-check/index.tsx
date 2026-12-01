@@ -222,22 +222,24 @@ const checkItems = [
   },
 ]
 
-// How it works steps - generalized
+const quickStartUrl = '/docs/monitoring/getting-started'
+const consoleUrl = 'https://console.postgres.ai/addorg'
+
 const steps = [
   {
     number: '1',
-    title: 'Connect your Postgres database',
-    description: 'We only need read-only access. Your data stays yours.',
+    title: 'Create your organization and choose a plan',
+    description: 'Create an organization in PostgresAI Console. Choose Starter ($16/cluster/month) or Scale ($512/cluster/month), and add a payment method for self-pay plans.',
   },
   {
     number: '2',
-    title: 'We run 40+ battle-tested checks',
-    description: 'Same checks we use with customers like GitLab, Suno, and Supabase.',
+    title: 'Set up monitoring with your AI agent',
+    description: 'Choose “Set up with your AI agent” in Console for SKILL.md instructions, or follow the getting-started guide. Prepare the monitoring role and deploy the collector with network access to your database.',
   },
   {
     number: '3',
-    title: 'Get your health score + specific fixes',
-    description: 'Not generic advice. Actual queries you can run today.',
+    title: 'Review daily checkup reports and issues',
+    description: 'Continuous monitoring produces daily checkup reports and recommended actions in Console. Review findings with your team or AI agent before applying changes.',
   },
 ]
 
@@ -251,31 +253,30 @@ const platforms = [
   { name: 'Kubernetes', Logo: KubernetesLogo },
 ]
 
-// FAQ items - generalized for all Postgres users
 const faqItems = [
   {
-    question: 'Is this really free?',
-    answer: 'All Postgres health check reports are free forever - no credit card, no trials, no locked features. Paid plans unlock continuous monitoring and expert recommendations that turn findings into clear, prioritized actions.',
+    question: 'Which plan do I need?',
+    answer: 'Starter is $16/cluster/month and Scale is $512/cluster/month. Both include continuous monitoring, daily checkup reports, agent workflows, and issues. Self-pay plans require a payment method. Compare plans and deployment options on the pricing page.',
   },
   {
-    question: 'Is it safe to connect my database?',
-    answer: "We use read-only access. We cannot modify your data. Your connection string is encrypted and deleted after the scan. We've run 5,000+ checks without incident.",
+    question: 'What access does monitoring require?',
+    answer: 'Prepare a dedicated monitoring role and deploy the collector using the getting-started guide. Setup permissions and network requirements depend on your platform. For Supabase, the quick start explains OAuth authorization and monitoring role provisioning.',
+  },
+  {
+    question: 'What data is collected?',
+    answer: 'Monitoring collects database metadata, including statistics, wait events, object names, and normalized query texts, not table data. By default, the checkup also captures the first 500 characters of the query holding the xmin horizon, which can contain literal values. Set postgresai.capture_query_preview=off to disable that exception; see the getting-started guide for details.',
   },
   {
     question: 'Which Postgres versions and platforms do you support?',
-    answer: 'We support PostgreSQL 11 and above, running anywhere: AWS RDS, Google Cloud SQL, Azure Database, Supabase, DigitalOcean, self-managed servers, Kubernetes, and more. If you can connect with a standard Postgres connection string, we can check it.',
+    answer: 'PostgreSQL 14–18 is fully supported; PostgreSQL 19 is tested through RC1, with full 19.0 GA validation in progress. Platforms include AWS RDS, Aurora, Google Cloud SQL, Azure Database, Supabase, self-managed servers, and Kubernetes. Check the getting-started guide for platform-specific prerequisites.',
   },
   {
-    question: 'Do I need to install anything?',
-    answer: 'No. We connect directly to your database using standard Postgres credentials. No agents, no plugins, no extensions required. Just provide your connection string and we handle the rest.',
+    question: 'Can I set it up with my AI agent?',
+    answer: 'Yes. Create an organization in PostgresAI Console, then choose “Set up with your AI agent” for SKILL.md instructions and postgresai MCP/CLI workflows. Review the plan, billing, and access requirements before deployment.',
   },
   {
     question: 'What if my database is behind a firewall?',
-    answer: 'You can whitelist our IP addresses for the duration of the scan, or use an SSH tunnel. We provide detailed instructions for common setups including AWS VPCs, private networks, and bastion hosts.',
-  },
-  {
-    question: 'How is this different from cloud provider dashboards?',
-    answer: "Cloud dashboards show you metrics. We show you problems - with specific fixes. We catch issues that don't appear in standard dashboards until they cause outages, like bloat accumulation, missing indexes, and autovacuum lag.",
+    answer: 'Deploy the monitoring collector where it can reach your database. Follow the getting-started guide to choose a deployment option and configure the required network access.',
   },
 ]
 
@@ -315,16 +316,16 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
 // Default static content
 const STATIC_CONTENT = {
   heroTitle: "Your Postgres database has hidden problems. Let's find them.",
-  heroSubtitle: 'Free health check in 60 seconds. No setup. No credit card. Just answers.',
+  heroSubtitle: 'Continuous monitoring and daily checkup reports for your Postgres databases.',
   bridgeTitle: 'We scan for the issues that kill Postgres databases at scale',
   exampleFinding: 'Missing index on "users.created_at" (causing 3s queries)',
-  ctaHint: 'Check my database now',
+  ctaHint: 'Set up Postgres monitoring',
 }
 
 function PostgresCheckPage() {
   const { siteConfig } = useDocusaurusContext()
   const { customFields } = siteConfig
-  const { signInUrl, apiUrlPrefix } = customFields
+  const { apiUrlPrefix } = customFields
 
   // State for dynamic variants
   const [variantData, setVariantData] = useState<VariantData | null>(null)
@@ -387,17 +388,6 @@ function PostgresCheckPage() {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (typeof signInUrl !== 'string') {
-    console.error('signInUrl customField is not configured in docusaurus.config.js')
-    return (
-      <Layout title="Configuration error">
-        <main className={styles.mainContainer}>
-          <p>Page configuration error. Please contact support.</p>
-        </main>
-      </Layout>
-    )
-  }
-
   // Compute display content - variant overrides static (use || to handle empty strings)
   const content = variantData?.content
   const heroTitle = content?.headline_suffix
@@ -416,8 +406,8 @@ function PostgresCheckPage() {
 
   return (
     <Layout
-      title="Free Postgres database health check"
-      description="Find hidden issues in your Postgres database. Free health check in 60 seconds. No setup. No credit card. Just answers."
+      title="Postgres monitoring and daily checkup reports"
+      description="Continuous Postgres monitoring and daily checkup reports. Choose Starter or Scale, create a Console organization, and set up with your AI agent."
     >
       <main className={styles.mainContainer} style={fadeStyle}>
         {/* Hero Section */}
@@ -425,11 +415,12 @@ function PostgresCheckPage() {
           <div className={styles.heroContent}>
             <h1 className={styles.heroTitle}>{heroTitle}</h1>
             <p className={styles.heroSubtitle}>{heroSubtitle}</p>
-            <a href={signInUrl} className={styles.heroCta}>
+            <a href={quickStartUrl} className={styles.heroCta}>
               {ctaHint}
             </a>
+            <p><a href="/pricing">Starter $16/cluster/month or Scale $512/cluster/month</a></p>
             <p className={styles.heroTrust}>
-              Works with any Postgres: RDS, Cloud SQL, Supabase, self-managed, and more. Read-only access.
+              Create a Console organization, choose a plan, and set up monitoring. Self-pay plans require a payment method.
             </p>
           </div>
         </section>
@@ -450,7 +441,7 @@ function PostgresCheckPage() {
         {/* How It Works Section */}
         <section className={styles.howItWorksSection}>
           <h2 className={styles.sectionTitle}>
-            Results in 60 seconds. Here's how.
+            From setup to continuous monitoring
           </h2>
           <div className={styles.stepsContainer}>
             {steps.map((step) => (
@@ -464,7 +455,7 @@ function PostgresCheckPage() {
             ))}
           </div>
           <div className={styles.stepsCta}>
-            <a href={signInUrl} className={styles.ctaButton}>
+            <a href={quickStartUrl} className={styles.ctaButton}>
               {ctaHint}
             </a>
           </div>
@@ -472,31 +463,26 @@ function PostgresCheckPage() {
 
         {/* Sample Results Section */}
         <section className={styles.sampleSection}>
-          <h2 className={styles.sectionTitle}>Here's what you'll see</h2>
+          <h2 className={styles.sectionTitle}>Examples of findings</h2>
           <div className={styles.sampleContainer}>
-            <pre className={styles.sampleOutput}>{`HEALTH SCORE: 64/100 - Needs Attention
+            <pre className={styles.sampleOutput}>{`EXAMPLE FINDINGS
+Illustrative, not a live report
 ============================================
+${exampleFinding}
+Unused indexes consuming disk space
+Autovacuum tuning opportunities
+PostgreSQL minor version updates
 
-CRITICAL (2)
-|-- Table "events" is 340% bloated (2.1 GiB wasted)
-|-- ${exampleFinding}
-
-WARNING (4)
-|-- 12 unused indexes consuming 890 MiB
-|-- Autovacuum falling behind on "logs" table
-|-- Connection pooler at 73% capacity
-|-- 3 queries running >5s in last hour
-
-HEALTHY (41 checks passed)`}</pre>
+Review findings in Console Issues.`}</pre>
             <p className={styles.sampleCaption}>
-              Every issue includes a one-click fix or the exact SQL to run.
+              Review recommended actions with your team or AI agent before applying changes.
             </p>
           </div>
         </section>
 
         {/* Platform Compatibility Section */}
         <section className={styles.platformSection}>
-          <h2 className={styles.sectionTitle}>Works with any Postgres</h2>
+          <h2 className={styles.sectionTitle}>PostgreSQL 14–19 across platforms</h2>
           <div className={styles.platformGrid}>
             {platforms.map(({ name, Logo }) => (
               <div key={name} className={styles.platformCard}>
@@ -506,7 +492,7 @@ HEALTHY (41 checks passed)`}</pre>
             ))}
           </div>
           <p className={styles.platformSubtext}>
-            Connect via standard Postgres credentials. No agents. No plugins.
+            Follow the getting-started guide for your platform, including AWS RDS and Aurora. For Supabase, see the <a href="/docs/monitoring/getting-started/quickstart-supabase">Supabase quick start</a>.
           </p>
         </section>
 
@@ -565,12 +551,12 @@ HEALTHY (41 checks passed)`}</pre>
           <h2 className={styles.finalCtaTitle}>
             Your database is trying to tell you something.
           </h2>
-          <p className={styles.finalCtaSubtitle}>Find out what in 60 seconds.</p>
-          <a href={signInUrl} className={styles.finalCtaButton}>
-            Run free health check
+          <p className={styles.finalCtaSubtitle}>Keep track with continuous monitoring and daily checkup reports.</p>
+          <a href={quickStartUrl} className={styles.finalCtaButton}>
+            Read the getting-started guide
           </a>
           <p className={styles.finalCtaNote}>
-            No signup required for basic scan. Email for detailed report.
+            <a href={consoleUrl}>Create a Console organization</a>, choose “Set up with your AI agent”, and review <a href="/pricing">plans and pricing</a> before deployment.
           </p>
         </section>
       </main>

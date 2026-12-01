@@ -76,8 +76,17 @@ test('curated products use the canonical line and the pinned CLI', async () => {
   const {index} = await run();
   const line = index.find((l) => l.startsWith('- [PostgresAI monitoring]('));
   assert.ok(line.includes('AI-native PostgreSQL observability: monitoring'));
-  assert.ok(line.includes('npx postgresai@0.18.0'));
-  assert.ok(!line.includes('@latest'));
+  const note = index.find((l) => l.startsWith('CLI:'));
+  assert.ok(note.includes('npx postgresai@0.18.0'));
+  assert.ok(!note.includes('@latest'));
+  assert.ok(note.includes('https://console.postgres.ai/addorg'));
+  assert.ok(note.includes('Set up with your AI agent'));
+  assert.ok(note.includes('SKILL.md'));
+  assert.ok(note.includes('postgresai MCP/CLI'));
+  const check = index.find((l) => l.includes(`](${SITE}/postgres-check)`));
+  assert.ok(check.includes('Starter or Scale'));
+  assert.ok(check.includes('review billing'));
+  assert.doesNotMatch(check, /free|60 seconds|no setup|no credit card/i);
   assert.ok(line.endsWith(`[Markdown](${SITE}/raw/docs/monitoring/index.md)`));
 });
 
@@ -89,6 +98,9 @@ test('blog and Optional sections are present', async () => {
 
 test('llms-full.txt carries raw markdown with absolute URLs', async () => {
   const {full} = await run([tutorial]);
+  assert.ok(full.includes('npx postgresai@0.18.0'));
+  assert.ok(full.includes('Set up with your AI agent'));
+  assert.ok(full.includes('https://console.postgres.ai/addorg'));
   assert.ok(full.includes(`URL: ${SITE}/docs/tutorials/first-clone`));
   assert.ok(full.includes(`Markdown: ${SITE}/raw/docs/tutorials/first-clone.md`));
   assert.ok(full.includes(`See [the guide](${SITE}/docs/database-lab) first.`));
