@@ -38,6 +38,8 @@ run_local() {
 
   source ./deploy/configs/local.sh
 
+  node scripts/sitemap-source-dates.js || return $?
+
   docker build \
     --tag postgres-ai-local/docs:dev \
     --build-arg ARG_URL="${URL}" \

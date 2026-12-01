@@ -5,7 +5,7 @@
 //   bun run indexnow --dry-run  # print what would be sent
 //
 // The key file is static/${KEY}.txt, served at https://postgres.ai/${KEY}.txt.
-// Not wired into CI yet.
+// Production CI uses --live after rollout; --live --dry-run never submits.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -16,18 +16,22 @@ const ENDPOINT = 'https://api.indexnow.org/indexnow'
 const BATCH = 10_000 // IndexNow limit per request
 
 const sitemapPath = join(import.meta.dir, '..', 'build', 'sitemap.xml')
-const xml = readFileSync(sitemapPath, 'utf8')
+const live = process.argv.includes('--live')
+const source = live ? `https://${HOST}/sitemap.xml` : sitemapPath
+const response = live ? await fetch(source, { signal: AbortSignal.timeout(30_000), cache: 'no-store' }) : null
+if (response && !response.ok) throw new Error(`Sitemap fetch failed: ${response.status}`)
+const xml = response ? await response.text() : readFileSync(source, 'utf8')
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map((m) => m[1].trim())
-  .filter((u) => new URL(u).host === HOST)
+  .filter((u) => new URL(u).origin === `https://${HOST}`)
 
 if (urls.length === 0) {
-  console.error(`No https://${HOST} URLs in ${sitemapPath}; was the build run with URL=https://${HOST}?`)
+  console.error(`No https://${HOST} URLs in ${source}; was the build run with URL=https://${HOST}?`)
   process.exit(1)
 }
 
 const dryRun = process.argv.includes('--dry-run')
-console.log(`${urls.length} URLs from ${sitemapPath}${dryRun ? ' (dry run)' : ''}`)
+console.log(`${urls.length} URLs from ${source}${dryRun ? ' (dry run)' : ''}`)
 
 for (let i = 0; i < urls.length; i += BATCH) {
   const urlList = urls.slice(i, i + BATCH)
@@ -45,6 +49,7 @@ for (let i = 0; i < urls.length; i += BATCH) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30_000),
   })
   // 200 OK and 202 Accepted are both success.
   console.log(`batch ${i / BATCH + 1}: ${res.status} ${res.statusText}`)

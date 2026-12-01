@@ -755,7 +755,9 @@ module.exports = {
         },
         sitemap: {
           // Tag listings, blog pagination and search only dilute the sitemap.
-          ignorePatterns: ['/blog/tags/**', '/docs/tags/**', '/blog/page/**', '/search'],
+          ignorePatterns: ['/blog/tags/**', '/docs/tags/**', '/blog/page/**', '/search', '/chats/:chatId'],
+          lastmod: 'date',
+          createSitemapItems: require('./plugins/sitemap-lastmod').createSitemapItems,
         },
         pages: {
           exclude: [

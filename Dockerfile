@@ -41,6 +41,8 @@ ENV UMAMI_WEBSITE_ID=$ARG_UMAMI_WEBSITE_ID
 ARG ARG_UMAMI_SCRIPT_URL
 ENV UMAMI_SCRIPT_URL=$ARG_UMAMI_SCRIPT_URL
 
+# CI generates .sitemap-source-dates.json from full history before this copy.
+# It reaches the build without copying .git or invalidating dependency layers.
 COPY . .
 # Compilation caches help local rebuilds, but are not read by the runtime or
 # restored into subsequent Docker builds. Do not ship them to the registry/VM.
@@ -50,7 +52,7 @@ COPY . .
 # Keep these limits build-only; the runtime server does not need them.
 RUN RAYON_NUM_THREADS=2 TOKIO_WORKER_THREADS=2 \
     DOCUSAURUS_GIT_COMMAND_CONCURRENCY=4 DOCUSAURUS_SSR_CONCURRENCY=4 \
-    bun run build && bash .ci/validate-feeds.sh --skip-build && rm -rf node_modules/.cache
+    bun run build && bun scripts/validate-sitemap.js && bash .ci/validate-feeds.sh --skip-build && rm -rf node_modules/.cache
 
 EXPOSE 3000
 CMD ["bun", "run", "serve"]
