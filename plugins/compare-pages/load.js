@@ -14,13 +14,14 @@ const path = require('path')
 const DATA_DIR = path.resolve(__dirname, '../../src/data/compare')
 
 // How a row answers its question, for the matrix on /compare.
-//   yes      documented and generally available
-//   partial  documented, with a stated limit that matters for this row
-//   preview  documented as preview, beta or early access
-//   no       the vendor's own documentation says it is not offered
-//   nd       not documented in the sources we reviewed (not a claim of absence)
-//   na       the question does not apply to this kind of product
-const VERDICTS = ['yes', 'partial', 'preview', 'no', 'nd', 'na']
+//   yes       documented and generally available
+//   separate  provided by a separate product with its own setup
+//   partial   documented, with a stated limit that matters for this row
+//   preview   documented as preview, beta or early access
+//   no        the vendor's own documentation says it is not offered
+//   nd        not documented in the sources we reviewed (not a claim of absence)
+//   na        the question does not apply to this kind of product
+const VERDICTS = ['yes', 'separate', 'partial', 'preview', 'no', 'nd', 'na']
 
 const STATUSES = ['active', 'discontinued', 'acquired']
 
@@ -31,9 +32,9 @@ const LIMITS = {
   choose: [2, 5],
   chooseItem: [20, 240],
   proofs: [3, 4],
-  proofText: [20, 320],
-  proofTitle: [10, 60],
-  rowText: [10, 460],
+  proofText: [20, 340],
+  proofTitle: [10, 68],
+  rowText: [10, 560],
   faq: [3, 6],
   faqAnswer: [40, 700],
   sources: [4, 40],
@@ -80,6 +81,12 @@ const ABSENCE_FIRST = /^(the sources we reviewed|we (found|could find) no|no .{0
 // Private repositories must never be linked or named on a public page.
 const PRIVATE_LINK = /gitlab\.com\/postgres-ai\/(growth|internal|platform-all|infra)\b/i
 
+// Retired Grafana demo must never appear on comparison surfaces.
+const BANNED_DEMO = /demo\.postgres\.ai|login\s+demo,\s*password\s+demo/i
+
+// Findings do not always carry an automated fix.
+const BANNED_FIX_CLAIM = /\b(with a (recommended )?fix|with (recommended )?fixes|each finding|every finding|gives findings a (recommended )?fix)\b/i
+
 function readJson(file) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -96,8 +103,19 @@ function isHttpsUrl(value) {
   }
 }
 
+function isSitePath(value) {
+  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')
+}
+
+function isLink(value) {
+  return typeof value === 'string' && (isHttpsUrl(value) || isSitePath(value))
+}
+
 function isIsoDate(value) {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [y, m, d] = value.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
 }
 
 function inRange(n, [min, max]) {
@@ -132,14 +150,29 @@ function proseOf(page) {
 
 function validateOurSide(us) {
   const errors = []
+  const checkText = (where, text) => {
+    if (typeof text !== 'string' || !text.trim()) {
+      errors.push(`${where}: must be non-empty text`)
+      return
+    }
+    if (BANNED.some((re) => re.test(text))) errors.push(`${where}: opinion wording`)
+    if (OUT_OF_SCOPE.some((re) => re.test(text))) errors.push(`${where}: outside PostgreSQL`)
+    if (PRIVATE_LINK.test(text)) errors.push(`${where}: names a private repository`)
+    if (BANNED_DEMO.test(text)) errors.push(`${where}: references retired Grafana demo (demo.postgres.ai)`)
+    if (BANNED_FIX_CLAIM.test(text)) errors.push(`${where}: unconditional fix claim`)
+  }
   if (!isIsoDate(us.checkedOn)) errors.push('postgresai.json: checkedOn must be YYYY-MM-DD')
   if (!Array.isArray(us.limits) || !us.limits.length) errors.push('postgresai.json: limits is empty')
+  else us.limits.forEach((lim, i) => checkText(`postgresai.json: limits[${i}]`, lim))
   if (!Array.isArray(us.facts)) errors.push('postgresai.json: facts must be a list')
   else {
     us.facts.forEach((fact, i) => {
-      const ok = fact && typeof fact.text === 'string' && fact.text.length > 20 && typeof fact.url === 'string'
-      if (!ok || !(fact.url.startsWith('/') || isHttpsUrl(fact.url))) {
+      const ok = fact && typeof fact.text === 'string' && fact.text.length > 20 && isLink(fact.url)
+      if (!ok) {
         errors.push(`postgresai.json: facts[${i}] needs a text and a url to our docs`)
+      } else {
+        checkText(`postgresai.json: facts[${i}]`, fact.text)
+        checkText(`postgresai.json: facts[${i}].url`, fact.url)
       }
     })
   }
@@ -148,6 +181,11 @@ function validateOurSide(us) {
     for (const field of ['product', 'productUrl', 'prefix', 'label', 'intro', 'pricingUrl']) {
       if (!def[field]) errors.push(`${at}.${field} is missing`)
     }
+    if (def.productUrl && !isLink(def.productUrl)) errors.push(`${at}.productUrl must be an https or site-relative url`)
+    if (def.pricingUrl && !isLink(def.pricingUrl)) errors.push(`${at}.pricingUrl must be an https or site-relative url`)
+    checkText(`${at}.intro`, def.intro)
+    if (!Array.isArray(def.limits) || !def.limits.length) errors.push(`${at}.limits is empty`)
+    else def.limits.forEach((lim, i) => checkText(`${at}.limits[${i}]`, lim))
     if (!Array.isArray(def.groups) || !def.groups.length) errors.push(`${at}.groups is empty`)
     for (const g of def.groups || []) {
       if (!g.key || !g.label) errors.push(`${at}.groups entries need key and label`)
@@ -162,9 +200,10 @@ function validateOurSide(us) {
         errors.push(`${rowAt}: usSources needs at least one link`)
       }
       for (const s of row.usSources || []) {
-        if (!s.title || !(isHttpsUrl(s.url) || String(s.url).startsWith('/'))) {
+        if (!s.title || !isLink(s.url)) {
           errors.push(`${rowAt}: usSources entries need a title and an https or site-relative url`)
         }
+        checkText(`${rowAt}.usSources`, s.url)
       }
       if (row.matrix && !VERDICTS.includes(row.usV)) errors.push(`${rowAt}: matrix rows need usV`)
       if (row.matrixOrder !== undefined && !(row.matrix && Number.isInteger(row.matrixOrder))) {
@@ -172,6 +211,9 @@ function validateOurSide(us) {
       }
       if (BANNED.some((re) => re.test(row.us))) errors.push(`${rowAt}: opinion wording in "us"`)
       if (OUT_OF_SCOPE.some((re) => re.test(`${row.label} ${row.us}`))) errors.push(`${rowAt}: outside PostgreSQL`)
+      if (PRIVATE_LINK.test(row.us)) errors.push(`${rowAt}: names a private repository`)
+      if (BANNED_DEMO.test(row.us)) errors.push(`${rowAt}: references retired Grafana demo (demo.postgres.ai)`)
+      if (BANNED_FIX_CLAIM.test(row.us)) errors.push(`${rowAt}: unconditional fix claim in "us"`)
     }
     if (!keys.size) errors.push(`${at}.rows is empty`)
     // Proofs: the reasons to pick our product that a page may use. Each is a
@@ -189,16 +231,15 @@ function validateOurSide(us) {
         errors.push(`${proofAt}: usSources needs at least one link`)
       }
       for (const s of proof.usSources || []) {
-        if (!s.title || !(isHttpsUrl(s.url) || String(s.url).startsWith('/'))) {
+        if (!s.title || !isLink(s.url)) {
           errors.push(`${proofAt}: usSources entries need a title and an https or site-relative url`)
         }
+        checkText(`${proofAt}.usSources`, s.url)
       }
-      if (BANNED.some((re) => re.test(`${proof.title} ${proof.us}`))) errors.push(`${proofAt}: opinion wording`)
-      if (OUT_OF_SCOPE.some((re) => re.test(`${proof.title} ${proof.us}`))) errors.push(`${proofAt}: outside PostgreSQL`)
+      checkText(proofAt, `${proof.title} ${proof.us}`)
     }
     if (proofKeys.size < LIMITS.proofs[0]) errors.push(`${at}.proofs needs at least ${LIMITS.proofs[0]} entries`)
 
-    const isLink = (url) => typeof url === 'string' && (isHttpsUrl(url) || url.startsWith('/'))
     // What a reader can run or open to check us: optional, shown on every page of the kind.
     if (def.tryIt !== undefined) {
       const t = def.tryIt
@@ -206,26 +247,37 @@ function validateOurSide(us) {
       for (const line of t.terminal || []) {
         if (!['cmd', 'out', 'dim'].includes(line.kind) || typeof line.text !== 'string') {
           errors.push(`${at}.tryIt.terminal lines need kind (cmd, out or dim) and text`)
+        } else {
+          checkText(`${at}.tryIt.terminal`, line.text)
         }
       }
       for (const link of t.links || []) {
         if (!link.label || !isLink(link.href)) errors.push(`${at}.tryIt.links entries need a label and a link`)
+        checkText(`${at}.tryIt.links`, `${link.label || ''} ${link.href || ''}`)
       }
-      if (BANNED.some((re) => re.test(`${t.title} ${t.text}`))) errors.push(`${at}.tryIt: opinion wording`)
+      checkText(`${at}.tryIt`, `${t.title} ${t.text}`)
     }
     // One screenshot of the product: optional. The alt text says what it shows.
     if (def.figure !== undefined) {
       const fig = def.figure
-      if (typeof fig.src !== 'string' || !fig.src.startsWith('/')) errors.push(`${at}.figure.src must be a site path`)
+      if (!isSitePath(fig.src)) errors.push(`${at}.figure.src must be a site path`)
       if (!fig.alt || fig.alt.length < 40) errors.push(`${at}.figure.alt must describe the picture`)
       if (!fig.caption) errors.push(`${at}.figure.caption is missing`)
       if (!Number.isInteger(fig.width) || !Number.isInteger(fig.height)) {
         errors.push(`${at}.figure needs width and height in pixels`)
       }
       if (fig.href !== undefined && !isLink(fig.href)) errors.push(`${at}.figure.href must be a link`)
+      checkText(`${at}.figure`, `${fig.alt || ''} ${fig.caption || ''} ${fig.href || ''}`)
     }
     if (!Array.isArray(def.pricing) || !def.pricing.length) errors.push(`${at}.pricing is empty`)
+    else def.pricing.forEach((p, i) => checkText(`${at}.pricing[${i}]`, `${p.plan || ''} ${p.price || ''} ${p.notes || ''}`))
     if (!Array.isArray(def.cta) || !def.cta.length) errors.push(`${at}.cta is empty`)
+    else {
+      for (const item of def.cta) {
+        if (!item.label || !isLink(item.href)) errors.push(`${at}.cta entries need a label and a valid link`)
+        checkText(`${at}.cta`, `${item.label || ''} ${item.href || ''}`)
+      }
+    }
   }
   if (!Object.keys(us.kinds || {}).length) errors.push('postgresai.json: no kinds defined')
   return errors
@@ -322,8 +374,14 @@ function validatePage(page, file, us) {
     cite(`rows.${row.key}`, row.sources, true)
     if (def.matrix) {
       if (!VERDICTS.includes(row.v)) err(`rows.${row.key}.v must be one of: ${VERDICTS.join(', ')}`)
+      if (row.v === 'no' && typeof row.them === 'string' && ABSENCE_FIRST.test(row.them)) {
+        err(`rows.${row.key}: use v "nd" (not "no") when text states absence of documentation`)
+      }
     } else if (row.v !== undefined) {
       err(`rows.${row.key}.v is set, but this row is not in the matrix`)
+    }
+    if ((row.key === 'pg-metrics' || row.key === 'host-metrics') && typeof row.them === 'string' && ABSENCE_FIRST.test(row.them)) {
+      err(`rows.${row.key}.them: start with what ${c.name || 'the product'} documents, then state what is not documented`)
     }
   }
   for (const key of wanted.keys()) if (!seen.has(key)) err(`rows.${key} is missing`)
@@ -356,13 +414,36 @@ function validatePage(page, file, us) {
     cite(`pricing[${i}]`, p.sources, true)
   })
 
+  if (page.cta !== undefined) {
+    if (!Array.isArray(page.cta) || !page.cta.length) err('cta override must be a non-empty list')
+    else {
+      page.cta.forEach((item, i) => {
+        if (!item.label || !isLink(item.href)) err(`cta[${i}] needs a label and a valid link`)
+        if (BANNED_DEMO.test(`${item.label || ''} ${item.href || ''}`)) {
+          err(`cta[${i}]: references retired Grafana demo (demo.postgres.ai)`)
+        }
+      })
+    }
+  }
+
   if (!Array.isArray(page.faq) || !inRange(page.faq.length, LIMITS.faq)) err(`faq needs ${LIMITS.faq.join('-')} entries`)
   ;(page.faq || []).forEach((f, i) => {
     if (!f.q || !f.q.trim().endsWith('?')) err(`faq[${i}].q must be a question`)
     if (typeof f.a !== 'string' || !inRange(f.a.length, LIMITS.faqAnswer)) {
       err(`faq[${i}].a must be ${LIMITS.faqAnswer.join('-')} chars`)
     }
-    cite(`faq[${i}]`, f.sources, false)
+    const mentionsCompetitor =
+      typeof f.a === 'string' &&
+      c.name &&
+      f.a.toLowerCase().includes(c.name.toLowerCase().split(/\s+/)[0])
+    const isTogetherFaq = typeof f.q === 'string' && /^can i use .+ together\?$/i.test(f.q.trim())
+    const hasUsSources = Array.isArray(f.usSources) && f.usSources.length > 0
+    if (hasUsSources) {
+      f.usSources.forEach((s, j) => {
+        if (!s.title || !isLink(s.url)) err(`faq[${i}].usSources[${j}] needs title and link`)
+      })
+    }
+    cite(`faq[${i}]`, f.sources, Boolean(mentionsCompetitor && !(isTogetherFaq && hasUsSources)))
   })
   cite('competitor.statusSources', c.statusSources, c.status !== 'active')
 
@@ -377,9 +458,14 @@ function validatePage(page, file, us) {
     const outside = /^pricing\[\d+\]\.plan$/.test(where) ? null : OUT_OF_SCOPE.find((re) => re.test(text))
     if (outside) err(`${where}: outside PostgreSQL ("${text.match(outside)[0]}"); these pages are PostgreSQL only`)
     if (PRIVATE_LINK.test(text)) err(`${where}: names a private repository`)
+    if (BANNED_DEMO.test(text)) err(`${where}: references retired Grafana demo (demo.postgres.ai)`)
+    if (BANNED_FIX_CLAIM.test(text)) err(`${where}: unconditional fix claim ("${text.match(BANNED_FIX_CLAIM)[0]}"); not every check has an automated fix`)
     if (/\s{2,}|^\s|\s$/.test(text)) err(`${where}: stray whitespace`)
   }
-  for (const s of sources) if (PRIVATE_LINK.test(s.url)) err(`sources: ${s.url} is a private repository`)
+  for (const s of sources) {
+    if (PRIVATE_LINK.test(s.url)) err(`sources: ${s.url} is a private repository`)
+    if (BANNED_DEMO.test(s.url)) err(`sources: ${s.url} references retired Grafana demo`)
+  }
 
   return errors
 }

@@ -19,8 +19,25 @@ PostgresAI monitoring collects metrics from multiple PostgreSQL sources:
 | `table_stats` / `pg_stat_all_tables` | `pg_stat_all_tables` | 07, 08, 09 |
 | `pg_stat_all_indexes` / `pg_statio_all_indexes` | `pg_stat_all_indexes`, `pg_statio_all_indexes` | 10, 11 |
 | `pg_stat_replication` / `replication` | `pg_stat_replication` | 06 |
-| `bgwriter` | `pg_stat_bgwriter` | 01 |
+| `bgwriter` / `checkpointer` | `pg_stat_bgwriter`, `pg_stat_checkpointer` (PG 17+) | 01 |
 | `db_stats` | `pg_stat_database` | 01 |
+| `pg_stat_io` | `pg_stat_io` (PG 16+, native bytes in PG 18+) | 14 |
+| `pg_stat_slru` / `multixact_size` | `pg_stat_slru`, `pg_get_multixact_stats()` (PG 19) | 12 |
+| `lock_waits` / `xmin_horizon` | `pg_locks`, `pg_stat_activity`, `pg_replication_slots` | 07, 13 |
+| `pg_table_bloat` / `pg_btree_bloat` | Catalog & `pg_stats` estimators (with tail totals) | 08, 10 |
+| `host_*` (managed clouds) | CloudWatch/EM/PI (RDS/Aurora), `node_exporter` (Supabase), ClickHouse Cloud Prometheus | 01, 99 |
+
+## Version-aware PostgreSQL 14–19 coverage {#pg-version-coverage}
+
+PostgresAI monitoring defines **57 metric groups** in release `0.18.0` (**50 collected by default** in the `full` preset), including **9 groups with version-specific SQL across PG 14–19** (13 groups with multi-version SQL overall) so newer PostgreSQL views are picked up automatically without breaking older versions:
+
+| PostgreSQL version | Version-aware views & columns collected |
+|---|---|
+| **PG 14+** | `pg_stat_activity.query_id` join on `wait_events`; `lock_waits` with `blocker_pid`, `blocker_query_id`, and blocker transaction age; `pg_stat_database` session stats (`session_time`, `active_time`, `idle_in_transaction_time`, abandoned/fatal/killed sessions); `pg_stat_slru`; `xmin_horizon` & `xmin_horizon_blockers`; table/B-tree bloat estimates with tail totals; `pg_wal` directory size |
+| **PG 16+** | `pg_stat_io` I/O counts, timings, and bytes by `backend_type`; `table_stats` partitioned root-table rollups and scan timestamps |
+| **PG 17+** | `pg_stat_checkpointer` split (`num_timed`, `num_requested`, restartpoints, write/sync times, buffers); `pg_stat_statements` `shared_blk_read_time` / `shared_blk_write_time` split; `pg_stat_progress_vacuum` updated dead-tuple byte columns |
+| **PG 18+** | `pg_stat_io` native `read_bytes` / `write_bytes` / `extend_bytes` columns (replacing PG 16–17 `op_bytes` multiplication) |
+| **PG 19** | Native `pg_catalog.pg_get_multixact_stats()` for MultiXact SLRU tracking (tested through RC1; 19.0 GA validation in progress) |
 
 ## Metric naming convention
 

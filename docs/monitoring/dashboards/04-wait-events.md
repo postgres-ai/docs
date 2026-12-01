@@ -83,7 +83,7 @@ identify categories — they are not a health verdict. The screenshots above use
 
 | Wait event | Meaning | Action |
 |------------|---------|--------|
-| `CPU*` | Query processing | Normal if workload-appropriate |
+| `CPU*` | Active with no reported wait event (CPU work or an uninstrumented wait; see [gaps.wait.events](https://gaps.wait.events/)) | Correlate with host CPU; if host CPU is low, check uninstrumented kernel/I/O paths |
 | `DataFileRead` | Reading from disk | Check shared_buffers, add memory |
 | `DataFileWrite` | Writing to disk | Normal for writes |
 | `WALWrite` | WAL I/O | Check storage speed |

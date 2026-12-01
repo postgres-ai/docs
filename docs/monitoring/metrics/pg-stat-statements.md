@@ -89,8 +89,6 @@ All series are exported as `pgwatch_pg_stat_statements_<column>`. Times are in *
 
 ### WAL metrics
 
-PostgreSQL 13+:
-
 | Metric | Type | Description |
 |--------|------|-------------|
 | `pgwatch_pg_stat_statements_wal_records` | Gauge | WAL records generated |
@@ -103,6 +101,22 @@ PostgreSQL 13+:
 |--------|------|-------------|
 | `pgwatch_pg_stat_statements_temp_bytes_read` | Gauge | Temp bytes read |
 | `pgwatch_pg_stat_statements_temp_bytes_written` | Gauge | Temp bytes written |
+
+Version awareness: on PostgreSQL 14–16, block I/O timing reads `blk_read_time` and `blk_write_time`; on PostgreSQL 17+, it automatically switches to `shared_blk_read_time` and `shared_blk_write_time`.
+
+## Derived metrics (`dM/dt`, `dM/dc`, `%M`) {#derived-metrics}
+
+Raw `pg_stat_statements` counters are cumulative. PostgresAI collects **16 core columns** per query (top 100 queries per database with `calls >= 3` and `exec_time_total >= 1000 ms`, including per-query planning time/count and WAL records, full-page images, and WAL bytes) and applies the three-family derived methodology introduced in [How to work with pg_stat_statements (Part 1)](/docs/postgres-howtos/performance-optimization/monitoring/pg-stat-statements-part-1):
+
+| Family | Formula | Purpose | Where available in `0.18.0` |
+|--------|---------|---------|-----------------------------|
+| **`dM/dt`** (rate per second) | `rate(metric[5m])` | Reduce overall resource consumption (QPS, s/s, rows/s, buffer B/s, WAL B/s, temp B/s) | Dashboard 02 (calls, exec & plan time, rows, shared hit/read/written/dirtied, WAL bytes & FPI, temp read/written); Dashboard 03 (calls, exec time, rows, shared hit, WAL bytes & FPI, temp read/written); PromQL; checkup reports |
+| **`dM/dc`** (per-call average) | `rate(metric[5m]) / rate(calls[5m])` | Improve user-facing latency and catch plan flips (ms/call, rows/call, bytes/call, WAL/call) | Dashboard 02 & Dashboard 03 (matching panel coverage above); PromQL; checkup reports |
+| **`%M`** (workload share) | `query_metric / total_workload` | Share of the collected workload per database (top 100 queries above the collection thresholds) | Daily checkup reports (`other` = collected queries outside the Top-N; total covers only collected queries); Dashboard 02 stacked Top-N shows relative share among the collected Top-100 queries |
+
+Current collection boundaries in `0.18.0`:
+- `pg_stat_statements` collection does not yet include `local_blks_*`, `jit_*`, `wal_buffers_full`, PG 18 `parallel_workers_*`, `toplevel`, or `usename`, nor `pg_stat_statements_info.dealloc`.
+- `shared_blks_read` counts misses from PostgreSQL `shared_buffers` (some served from the OS page cache rather than physical disk), and `pg_stat_statements` skips statements that fail with errors or `statement_timeout`.
 
 ## Labels
 

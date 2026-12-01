@@ -9,10 +9,10 @@
     "group": "cloud",
     "status": "active"
   },
-  "checkedOn": "2026-11-18",
+  "checkedOn": "2026-11-26",
   "title": "DBLab vs Amazon RDS snapshot restore: thin clones vs a new instance each",
   "description": "Restoring an RDS snapshot or point in time creates a new DB instance with its own storage, loaded from S3 in the background. DBLab serves thin clones from one machine.",
-  "summary": "On Amazon RDS for PostgreSQL, restoring a DB snapshot or restoring to a point in time creates a new, separate DB instance from a backup. The instance is usable once available, but keeps loading data from Amazon S3 in the background, and each restored instance is billed for its own compute and storage. DBLab Engine is open-source software that keeps one copy of the database on a machine you run and gives many people thin clones of it in seconds. For an occasional full standalone copy or a recovery, a restore is built in. For many copies at once, refreshed often, DBLab fits.",
+  "summary": "On Amazon RDS for PostgreSQL, restoring a DB snapshot or restoring to a point in time creates a new, separate DB instance from a backup. The instance is usable once available, but keeps loading data from Amazon S3 in the background, and each restored instance is billed for its own compute and storage. DBLab Engine is open-source software that keeps one copy of the database on a machine you run and gives many people thin clones of it in seconds after initial seeding. For an occasional full standalone copy or a recovery, a restore is built in. For many copies at once, refreshed often, DBLab fits.",
   "chooseThem": [
     "Built into Amazon RDS, with no other software or server to run. The copy is an ordinary RDS DB instance managed by AWS.",
     "Point-in-time restore to any moment within the backup retention period, up to 35 days; RDS uploads transaction logs to Amazon S3 every five minutes.",
@@ -24,90 +24,137 @@
     {
       "key": "cost",
       "them": "Every RDS restore creates a new DB instance; AWS says you can't restore a snapshot to an existing one. Each restored instance is billed for its own instance hours, with a 10-minute minimum, and its own provisioned storage.",
-      "sources": [1, 4]
+      "sources": [
+        1,
+        4
+      ]
     },
     {
       "key": "seconds",
       "them": "A restored RDS instance is usable once available, but keeps loading data from Amazon S3: lazily after a snapshot restore, at up to 4 TiB per hour after a point-in-time restore. The docs we read give no restore time.",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "key": "any-source",
       "them": "Snapshot and point-in-time restore work from snapshots and automated backups of RDS DB instances, and the result is a new RDS DB instance.",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "key": "control",
       "them": "Snapshot restore is part of Amazon RDS: \"Amazon RDS is responsible for hosting the software components and infrastructure of DB instances and DB clusters.\"",
-      "sources": [6]
+      "sources": [
+        6
+      ]
     }
   ],
   "rows": [
     {
       "key": "scope",
       "them": "A built-in RDS operation that creates a new DB instance from a DB snapshot, or from automated backups at a chosen point in time. \"You can't restore from a DB snapshot to an existing DB instance; you create a new DB instance when you restore the snapshot.\"",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "key": "source",
       "v": "partial",
       "them": "Restores snapshots and automated backups of RDS DB instances into a new RDS DB instance. A snapshot that is both shared and encrypted must be copied before it can be restored.",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "key": "mechanism",
       "them": "RDS snapshots back up the whole DB instance as a storage volume snapshot. A restore creates a new instance with its own storage; after it becomes available, its volumes keep loading data blocks from Amazon S3 in the background.",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "key": "speed",
       "them": "The instance can be used once its status is available. After a snapshot restore, data not yet loaded is fetched from S3 on first access; after a point-in-time restore, volumes load from S3 at up to 4 TiB per hour on gp3 or io2 Block Express, and performance \"might not be at its fullest until initialization completes.\" The docs we read give no restore time.",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "key": "data",
       "v": "yes",
       "them": "The whole DB instance as of the snapshot, or as of any point within the backup retention period, which can be set from 0 to 35 days.",
-      "sources": [1, 2, 3]
+      "sources": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "key": "masking",
       "v": "nd",
       "them": "Not documented in the sources we reviewed.",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "key": "ci",
       "v": "partial",
       "them": "The sources we reviewed do not describe a CI integration. Restores can be scripted with the AWS CLI (restore-db-instance-from-db-snapshot, restore-db-instance-to-point-in-time), the RDS API, or CloudFormation (AWS::RDS::DBInstance).",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "key": "interfaces",
       "them": "AWS Management Console, AWS CLI, RDS API and CloudFormation. Initialization progress is shown in the StorageOperationStatus and StorageOperationPercentProgress fields of DescribeDBInstances.",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "key": "hosting",
       "v": "no",
       "them": "Amazon RDS is a managed AWS service. \"Amazon RDS is responsible for hosting the software components and infrastructure of DB instances and DB clusters.\"",
-      "sources": [6]
+      "sources": [
+        6
+      ]
     },
     {
       "key": "open-source",
       "v": "na",
       "them": "Snapshot restore is a feature of Amazon RDS, a managed AWS service used through the AWS console, CLI or API. The database engine is PostgreSQL.",
-      "sources": [6]
+      "sources": [
+        6
+      ]
     },
     {
       "key": "limits",
       "them": "Each restore is a new DB instance and counts toward the DB instance quota: 40 per Region by default for PostgreSQL (20 in ap-south-1), adjustable. Storage cannot be reduced on restore, and an increase must be at least 10 percent. The default parameter group is used unless you choose one. Manual snapshots: 100 per Region by default.",
-      "sources": [5, 1, 2]
+      "sources": [
+        5,
+        1,
+        2
+      ]
     },
     {
       "key": "cost-model",
       "them": "Each restored instance is billed as an RDS DB instance: instance hours by class, billed in 1-second increments with a 10-minute minimum, plus its own provisioned storage per GiB-month, provisioned IOPS where used, and backup storage.",
-      "sources": [4, 7]
+      "sources": [
+        4,
+        7
+      ]
     }
   ],
   "pricing": [
@@ -115,19 +162,27 @@
       "plan": "Restored DB instance",
       "price": "Per DB instance-hour, by instance class",
       "notes": "Billed in 1-second increments with a 10-minute minimum; for example db.m7g.large, Single-AZ, $0.168 per hour in US East (N. Virginia)",
-      "sources": [7, 4]
+      "sources": [
+        7,
+        4
+      ]
     },
     {
       "plan": "Storage of the restored instance",
       "price": "Per GiB-month of provisioned storage",
       "notes": "Each restored instance has its own storage; for example gp3, Single-AZ, $0.115 per GB-month in US East (N. Virginia); gp3 and Provisioned IOPS storage also bill provisioned IOPS",
-      "sources": [4]
+      "sources": [
+        4
+      ]
     },
     {
       "plan": "Backup storage",
       "price": "Per GiB-month",
       "notes": "Automated backups and manual snapshots; no additional charge up to 100% of your total database storage in the Region",
-      "sources": [4, 7]
+      "sources": [
+        4,
+        7
+      ]
     }
   ],
   "pricingNote": "Rates vary by Region, instance class and storage type. There is no separate fee for the restore operation in the sources we read; you pay for the instance it creates.",
@@ -136,22 +191,33 @@
     {
       "q": "How long does it take to restore an RDS snapshot?",
       "a": "AWS does not give a restore time in the pages we read. The new instance can be used once its status is available but keeps loading data from Amazon S3 in the background: lazily after a snapshot restore, and at up to 4 TiB per hour on gp3 or io2 Block Express after a point-in-time restore. Restoring to a different storage type is slower.",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "q": "Can I restore an RDS snapshot into an existing instance?",
       "a": "No. AWS says you can't restore from a DB snapshot to an existing DB instance; a restore always creates a new DB instance. A point-in-time restore also creates a new instance without modifying the source.",
-      "sources": [1, 2]
+      "sources": [
+        1,
+        2
+      ]
     },
     {
       "q": "What does a restored RDS instance cost?",
       "a": "It is billed like any RDS DB instance: instance hours by class, billed per second with a 10-minute minimum, plus its own provisioned storage, provisioned IOPS where used, and backup storage. Ten restored copies are ten instances.",
-      "sources": [4, 7]
+      "sources": [
+        4,
+        7
+      ]
     },
     {
       "q": "Can DBLab copy an Amazon RDS database?",
       "a": "Yes. DBLab copies RDS with dump and restore in logical mode and refreshes it in full; the first copy is slow, about 1 TiB an hour. For RDS and Aurora, the refresh can dump from a temporary RDS clone, leaving production untouched (DBLab 4.1 and later).",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     }
   ],
   "sources": [

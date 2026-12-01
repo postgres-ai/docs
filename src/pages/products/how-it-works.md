@@ -4,7 +4,7 @@ description: Basics of the DBLab Platform
 ---
 
 # How it works
-The DBLab Engine is an open-source experimentation platform for Postgres databases. Instantly create full-size clones of your production database and use them to test your database migrations, optimize SQL, or deploy full-size staging apps.
+The DBLab Engine is an open-source experimentation platform for Postgres databases. After initial data seeding, create writable thin clones of your database in seconds to test migrations, optimize SQL, or run staging environments on representative data.
 
 
 ## Architecture
@@ -16,9 +16,10 @@ The DBLab Engine runs on an independent server within your own infrastructure.
 The engine stores a single, full-size copy of production data on the specialized ZFS
 filesystem.<sup>1</sup>
 
-Using the copy-on-write capabilities of ZFS, the DBLab Engine is able to generate full-size
-replicas of the production database in seconds. These writable "thin clones" will behave
-identically to production: they will have the same data and generate the same query plans.
+After initial data seeding onto the DBLab host, ZFS copy-on-write creates subsequent writable
+thin clones from a chosen snapshot in seconds so you can rehearse on representative data.
+Verify that the Postgres version, settings, extensions, and statistics match your use case, and
+measure plans and timings rather than assuming they match production.
 
 [Learn more about the DBLab Engine](/docs/database-lab)
 

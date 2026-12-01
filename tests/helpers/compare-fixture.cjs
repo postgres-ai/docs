@@ -31,7 +31,7 @@ function makePage(us, kindKey = 'monitoring', overrides = {}) {
       'Example is a made-up product used by the tests. It collects query statistics and shows them on dashboards, as a hosted service.',
     summary:
       'Example is a made-up product used by the tests. It collects query statistics from PostgreSQL and shows them on dashboards. ' +
-      'It is hosted by the vendor. Pick it when you want dashboards only; pick the other one when you want findings with a fix.',
+      'It is hosted by the vendor. Pick it when you want dashboards only; pick the other one when you want findings tracked as Issues.',
     chooseThem: [
       'You want a hosted dashboard and nothing else.',
       'You need the one feature that only this product documents.',

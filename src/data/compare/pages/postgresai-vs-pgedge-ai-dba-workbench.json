@@ -9,10 +9,10 @@
     "group": "postgres-tools",
     "status": "active"
   },
-  "checkedOn": "2026-11-18",
+  "checkedOn": "2026-11-26",
   "title": "PostgresAI vs pgEdge AI DBA Workbench: human experts vs an AI assistant",
   "description": "pgEdge AI DBA Workbench is open-source, self-hosted monitoring with an AI assistant. PostgresAI adds a wait event dashboard and PostgreSQL experts on Scale.",
-  "summary": "pgEdge AI DBA Workbench is open-source PostgreSQL monitoring that you run yourself: a collector, an alerter with threshold rules and three-tier anomaly detection, an MCP server and a web client with an AI assistant, Ellie, that can use cloud or local LLMs. PostgresAI monitors Postgres, runs scheduled checkups and turns findings into Issues that you, your AI agent or a PostgresAI expert can act on, hosted or self-hosted. Pick the Workbench for a free, self-hosted stack with a built-in assistant that can run on a local model. Pick PostgresAI for a hosted option, human experts on the plan, or DBLab clones to test a fix.",
+  "summary": "pgEdge AI DBA Workbench is open-source PostgreSQL monitoring that you run yourself: a collector, an alerter with threshold rules and three-tier anomaly detection, an MCP server and a web client with an AI assistant, Ellie, that can use cloud or local LLMs. PostgresAI monitors Postgres, runs scheduled checkups and turns findings into Issues that you, your AI agent or a PostgresAI expert can act on, hosted or self-hosted. Pick the Workbench for a free, self-hosted stack with a built-in assistant that can run on a local model. Pick PostgresAI for a hosted option, human experts on the plan, or pair it with DBLab (a separate open-source product with its own setup) to test a fix.",
   "chooseThem": [
     "Open source under the PostgreSQL License and free to download; the product page lists it as Free (OSS).",
     "A built-in AI assistant, Ellie, that can query metrics, inspect schemas and run EXPLAIN ANALYZE, with Anthropic, OpenAI, Gemini, Ollama or any OpenAI-compatible endpoint, including fully local models.",
@@ -24,98 +24,189 @@
     {
       "key": "waits",
       "them": "The pgEdge AI DBA Workbench pg_stat_activity probe records wait_event_type and wait_event every 60 seconds by default. The sources we reviewed do not describe a dedicated wait event dashboard.",
-      "sources": [5, 6]
+      "sources": [
+        5,
+        6
+      ]
     },
     {
       "key": "experts",
       "them": "The pgEdge AI DBA Workbench product page says pgEdge Enterprise Postgres subscribers receive support at no extra cost. The sources we reviewed do not describe PostgreSQL consulting as part of the Workbench.",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     },
     {
       "key": "data",
       "them": "The Workbench pg_stat_activity probe stores each session's query text and client address. Its MCP tools and the Ellie assistant can run SQL queries on monitored databases, with a cloud or local LLM.",
-      "sources": [5, 10, 11]
+      "sources": [
+        5,
+        10,
+        11
+      ]
     },
     {
       "key": "test",
       "them": "Ellie and the Workbench MCP tools can run EXPLAIN ANALYZE and validate SQL on a monitored database. The sources we reviewed do not describe running a change on a separate copy of the data.",
-      "sources": [10, 11]
+      "sources": [
+        10,
+        11
+      ]
     }
   ],
   "rows": [
     {
       "key": "scope",
       "them": "Self-hosted PostgreSQL monitoring and management in four parts: a Collector that stores metrics in a central datastore, an Alerter with thresholds and anomaly detection, a Server with MCP tools and a REST API, and a web Client with dashboards and the Ellie assistant. AI features are optional.",
-      "sources": [1, 2, 3]
+      "sources": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "key": "platforms",
       "v": "yes",
-      "them": "The product page says it runs on any PostgreSQL 14+ instance, including Amazon RDS, Azure Database for PostgreSQL, Google Cloud SQL, Supabase and pgEdge Cloud; the repository README says v15+. The collector connects remotely, with no agent on the database host. Spock replication status is exposed for pgEdge clusters.",
-      "sources": [1, 3]
+      "them": "Runs on PostgreSQL 15+ instances (PostgreSQL 14 is no longer supported), including Amazon RDS, Azure Database for PostgreSQL, Google Cloud SQL, Supabase and pgEdge Cloud. The collector connects remotely, with no agent on the database host. Spock replication status is exposed for pgEdge clusters.",
+      "sources": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "pg-metrics",
+      "them": "Monitors PostgreSQL 15+ with probes and alerts for connections, blocking, replication, dead tuples, table bloat, stale autovacuum, XID age and checkpoints. PG 18 native pg_stat_io bytes, SLRU and PG 19 pg_get_multixact_stats() are not documented in the sources we reviewed.",
+      "sources": [
+        1,
+        5,
+        7
+      ]
+    },
+    {
+      "key": "host-metrics",
+      "them": "Server dashboard and collector track host disk and resource probes where accessible; unified RDS/Aurora CloudWatch, Supabase and ClickHouse Managed Postgres host_* mappings are not documented in the sources we reviewed.",
+      "sources": [
+        5,
+        6,
+        14
+      ]
     },
     {
       "key": "deployment",
       "v": "yes",
       "them": "Self-hosted only in the sources we reviewed: binaries, source build, Docker images or pgEdge packages, and air-gapped installs. The pg_stat_activity probe collects query text and client addresses; the pg_stat_statements probe collects normalized queries.",
-      "sources": [1, 3, 5]
+      "sources": [
+        1,
+        3,
+        5
+      ]
     },
     {
       "key": "open-source",
       "v": "yes",
       "them": "Open source under the PostgreSQL License, on GitHub. The product page lists the price as Free (OSS).",
-      "sources": [3, 1]
+      "sources": [
+        3,
+        1
+      ]
     },
     {
       "key": "query-analysis",
       "v": "yes",
       "them": "A pg_stat_statements probe every 5 minutes keeps the top 1000 queries by total execution time, with planning, I/O, WAL and JIT columns. The server dashboard ranks top queries by resource consumption and shows execution time, calls and rows. Ellie and the MCP server can run EXPLAIN ANALYZE.",
-      "sources": [5, 6, 10]
+      "sources": [
+        5,
+        6,
+        10
+      ]
+    },
+    {
+      "key": "prod-plans",
+      "v": "partial",
+      "them": "Ellie and MCP tools can run EXPLAIN ANALYZE on demand against a monitored database; continuous production plan capture is not documented in the sources we reviewed.",
+      "sources": [
+        10,
+        5
+      ]
+    },
+    {
+      "key": "log-analysis",
+      "v": "nd",
+      "them": "Not documented in the sources we reviewed. The collector uses SQL probes.",
+      "sources": [
+        1,
+        5
+      ]
     },
     {
       "key": "wait-events",
       "v": "partial",
       "them": "The pg_stat_activity probe records wait_event_type and wait_event every 60 seconds by default. The sources we reviewed do not describe a dedicated wait event dashboard.",
-      "sources": [5, 6]
+      "sources": [
+        5,
+        6
+      ]
     },
     {
       "key": "health-checks",
       "v": "yes",
       "them": "Built-in alert rules for connections, blocking, long queries, replication, disk, dead tuples, table bloat, stale autovacuum, transaction ID age and checkpoints. An AI analysis of a server or cluster reviews configuration, alerts and metric trends and returns SQL with a Run button; write statements ask for confirmation.",
-      "sources": [7, 12]
+      "sources": [
+        7,
+        12
+      ]
     },
     {
       "key": "agent-interface",
       "v": "yes",
       "them": "An MCP server at /mcp/v1 over HTTP or HTTPS with token auth; the v1.0.0 docs list 22 tools: SQL and EXPLAIN on monitored databases, metric history, alerts, baselines, blackouts and an event timeline. Ellie in the web client uses the same tools.",
-      "sources": [10, 11, 1]
+      "sources": [
+        10,
+        11,
+        1
+      ]
     },
     {
       "key": "test-fix",
       "v": "partial",
       "them": "Ellie and the MCP tools can run EXPLAIN ANALYZE and validate SQL without running it, on a monitored database. The sources we reviewed do not describe running a change on a separate copy of the data.",
-      "sources": [10, 11]
+      "sources": [
+        10,
+        11
+      ]
     },
     {
       "key": "expert-help",
       "v": "partial",
       "them": "The product page says pgEdge Enterprise Postgres subscribers receive support at no extra cost. The sources we reviewed do not describe PostgreSQL consulting as part of the Workbench.",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     },
     {
       "key": "alerts",
       "them": "Threshold rules plus anomaly detection: z-score baselines, embedding similarity against past anomalies, then LLM classification. Notification channels: email, Slack, Mattermost and webhooks. Blackout windows suppress alerts.",
-      "sources": [8, 9, 7]
+      "sources": [
+        8,
+        9,
+        7
+      ],
+      "v": "partial"
     },
     {
       "key": "retention",
       "them": "Set per probe. Defaults are 7 days for most probes, including pg_stat_statements and pg_stat_activity, and 365 days for settings and HBA probes. Retention can be changed per probe in the datastore.",
-      "sources": [5, 14]
+      "sources": [
+        5,
+        14
+      ]
     },
     {
       "key": "compliance",
       "them": "The sources we reviewed do not describe security attestations for the Workbench. It is self-hosted, so metrics stay in your own datastore.",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     }
   ],
   "pricing": [
@@ -123,7 +214,10 @@
       "plan": "Open source",
       "price": "Free",
       "notes": "PostgreSQL License; you run it. LLM costs depend on the provider you configure, or none with a local model",
-      "sources": [1, 3]
+      "sources": [
+        1,
+        3
+      ]
     }
   ],
   "pricingNote": "Support comes with a pgEdge Enterprise Postgres subscription; the product page gives no separate price for it.",
@@ -131,29 +225,48 @@
     {
       "q": "Is pgEdge AI DBA Workbench open source?",
       "a": "Yes. It is released under the PostgreSQL License, with source, binaries and Docker images on GitHub. PostgresAI monitoring is also open source, under Apache 2.0.",
-      "sources": [3, 2]
+      "sources": [
+        3,
+        2
+      ]
     },
     {
       "q": "Does pgEdge AI DBA Workbench work with Amazon RDS?",
-      "a": "Yes. The product page says it runs on any PostgreSQL 14+ instance, including Amazon RDS and Supabase; the repository README says v15+. The collector connects over the network, so nothing is installed on the database host.",
-      "sources": [1, 3]
+      "a": "Yes. It runs on PostgreSQL 15+ instances (PostgreSQL 14 is no longer supported), including Amazon RDS and Supabase. The collector connects over the network, so nothing is installed on the database host.",
+      "sources": [
+        1,
+        3
+      ]
     },
     {
       "q": "Which LLMs can pgEdge AI DBA Workbench use?",
       "a": "Anthropic, OpenAI and Gemini with an API key, Ollama, or any server with an OpenAI-compatible API such as LM Studio. Monitoring, alerting and dashboards keep working with no LLM configured.",
-      "sources": [13, 12, 1]
+      "sources": [
+        13,
+        12,
+        1
+      ]
     },
     {
       "q": "Is pgEdge AI DBA Workbench generally available?",
       "a": "Version 1.0.0 was released in June 2026 and is the latest release on GitHub. A 2.0.0-beta1 pre-release was published on November 12, 2026.",
-      "sources": [4, 2]
+      "sources": [
+        4,
+        2
+      ]
     },
     {
       "q": "Can I use PostgresAI and pgEdge AI DBA Workbench together?",
-      "a": "DBLab, the PostgresAI cloning product, copies any PostgreSQL source, so a team that monitors with the Workbench can test an index or query change on a full-size DBLab clone before production."
+      "a": "DBLab is a separate open-source product with its own setup that copies compatible PostgreSQL 10+ sources, so a team that monitors with the Workbench can test an index or query change on a full-size DBLab clone before production.",
+      "usSources": [
+        {
+          "title": "DBLab Engine",
+          "url": "/docs/database-lab"
+        }
+      ]
     }
   ],
-  "together": "DBLab is a separate product that copies any PostgreSQL source, so a team that monitors with pgEdge AI DBA Workbench can still use a DBLab clone to try an index or query change on full-size data before production.",
+  "together": "DBLab is a separate open-source product with its own setup that copies compatible PostgreSQL 10+ sources, so a team that monitors with pgEdge AI DBA Workbench can still use a DBLab clone to try an index or query change on full-size data before production.",
   "sources": [
     {
       "title": "pgEdge AI DBA Workbench product page",

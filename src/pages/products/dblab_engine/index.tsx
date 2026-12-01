@@ -9,7 +9,7 @@ const DBLAB_JSON_LD = {
   name: 'DBLab Engine',
   url: 'https://postgres.ai/products/dblab_engine/',
   description:
-    'Instant, thin database branching and cloning for any Postgres database, with fixed storage and compute costs for development, testing, and CI/CD.',
+    'Fast thin database branching and cloning in seconds (after initial seeding) for compatible PostgreSQL 10+ databases, with fixed storage and compute costs for development, testing, and CI/CD.',
   applicationCategory: 'DeveloperApplication',
   license: 'https://www.apache.org/licenses/LICENSE-2.0',
   sameAs: ['https://github.com/postgres-ai/database-lab-engine', 'https://gitlab.com/postgres-ai/database-lab'],
@@ -23,8 +23,8 @@ const DBLAB_START_URL =
 const DBLabEngine = () => {
   return (
     <Layout
-      title="DBLab Engine: instant database branching for Postgres"
-      description="DBLab Engine delivers instant, thin database branching and cloning for any Postgres database, with fixed storage and compute costs for development, testing, and CI/CD."
+      title="DBLab Engine: thin database branching for Postgres"
+      description="DBLab Engine delivers thin database branching and cloning in seconds (after initial seeding) for compatible PostgreSQL 10+ databases, with fixed storage and compute costs."
     >
       <JsonLd data={DBLAB_JSON_LD} />
       <section className="banner position-relative text-center">
@@ -32,8 +32,8 @@ const DBLabEngine = () => {
           <div className="row justify-content-center align-items-center">
             <div className="col-md-2"></div>
             <div className="col-md-8">
-              <h1>DBLab — instant database branching<br />
-                for <em>any</em> Postgres database</h1>
+              <h1>DBLab — thin database branching<br />
+                for PostgreSQL 10+</h1>
               <p>
                 empower database testing — from manual to CI/CD,<br />
                 give every engineer their own full-size database,<br />
@@ -57,7 +57,7 @@ const DBLabEngine = () => {
       <section className="six-sec position-relative">
         <div className="col-sm-12">
           <h3 className="text-center">
-            Instantly clone your production database and...
+            Clone your database in seconds (after initial seeding) and...
           </h3>
         </div>
         <div className="container text-center">
@@ -220,8 +220,8 @@ const DBLabEngine = () => {
                 production database clones
               </h4>
               <p>
-                Optimize SQL on an instantly provisioned, independent,
-                production clone and stop experimenting on live data.
+                Optimize SQL on a fast, independent thin clone (ready in seconds
+                after initial seeding) and stop experimenting on live data.
                 <br />
                 <br />
                 <a href="/products/joe">Joe Bot</a>, our virtual DBA, runs on
@@ -351,7 +351,7 @@ const DBLabEngine = () => {
             <RepoCard
               title="DBLab Engine"
               logoUrl="/assets/landing/dblab.svg"
-              description="DBLab Engine enables 🖖 database branching and ⚡️ thin cloning for any Postgres database and empowers DB testing in CI/CD."
+              description="DBLab Engine enables database branching and thin cloning for compatible PostgreSQL 10+ databases and empowers DB testing in CI/CD."
               repoName="postgres-ai/database-lab-engine"
               repoUrl="https://github.com/postgres-ai/database-lab-engine"
               githubButtonText="Star us"

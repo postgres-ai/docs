@@ -12,7 +12,7 @@ keywords:
 
 # Dashboard overview
 
-PostgresAI monitoring includes 14 pre-built Grafana dashboards designed for expert-level PostgreSQL troubleshooting.
+PostgresAI monitoring includes 15 pre-built Grafana dashboards designed for expert-level PostgreSQL troubleshooting.
 
 ## Dashboard categories
 
@@ -49,11 +49,12 @@ PostgresAI monitoring includes 14 pre-built Grafana dashboards designed for expe
 |---|-----------|---------|
 | 06 | [Replication](/docs/monitoring/dashboards/replication) | Replication lag and slot status |
 
-### I/O
+### I/O and host stats
 
 | # | Dashboard | Purpose |
 |---|-----------|---------|
 | 14 | [I/O statistics](/docs/monitoring/dashboards/io-statistics) | I/O by backend type (`pg_stat_io`, PostgreSQL 16+) |
+| 99 | [Host stats](/docs/monitoring/dashboards/host-stats) | Unified `host_*` CPU, memory, storage, disk I/O, and network for RDS, Aurora, Supabase, and ClickHouse |
 
 ### Stack health
 

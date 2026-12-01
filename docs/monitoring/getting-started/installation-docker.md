@@ -208,7 +208,7 @@ The default password `demo` is for local testing only. Always set a strong `GF_S
 ### Grafana
 
 Pre-configured with:
-- postgres_ai dashboards (14 dashboards)
+- postgres_ai dashboards (15 dashboards)
 - VictoriaMetrics data source
 - Anonymous access disabled
 
@@ -279,7 +279,7 @@ postgresai/
 ├── instances.yml                         # Databases to monitor
 ├── config/
 │   ├── grafana/
-│   │   ├── dashboards/                    # Dashboard JSON files (14 dashboards + self-monitoring)
+│   │   ├── dashboards/                    # Dashboard JSON files (15 dashboards + self-monitoring)
 │   │   └── provisioning/
 │   │       ├── dashboards/
 │   │       │   └── dashboards.yml         # Dashboard provider

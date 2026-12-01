@@ -120,8 +120,9 @@
 
 .status {
   margin: 1.25rem 0 0;
-  padding: 0.6rem 0.8rem;
-  border-left: 3px solid #b45309;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--cmp-line);
+  border-radius: 6px;
   background: var(--cmp-panel);
 }
 
@@ -412,6 +413,11 @@
   background: rgba(21, 128, 61, 0.08);
 }
 
+.verdict_separate {
+  color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.08);
+}
+
 .verdict_partial,
 .verdict_preview {
   color: #b45309;
@@ -431,6 +437,11 @@
 :global([data-theme='dark']) .verdict_yes {
   color: #4ade80;
   background: rgba(74, 222, 128, 0.1);
+}
+
+:global([data-theme='dark']) .verdict_separate {
+  color: #93c5fd;
+  background: rgba(147, 197, 253, 0.12);
 }
 
 :global([data-theme='dark']) .verdict_partial,
@@ -527,7 +538,6 @@
 .closing {
   padding: 1.25rem 1.25rem 1.4rem;
   border: 1px solid var(--cmp-line);
-  border-left: 3px solid #c2410c;
   border-radius: 8px;
   background: var(--cmp-panel);
 }
@@ -653,10 +663,14 @@
 
 .matrix {
   font-size: 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 0;
 }
 
 .matrix th,
 .matrix td {
+  border-width: 0 1px 1px 0;
   padding: 0.35rem 0.5rem;
 }
 
@@ -678,17 +692,50 @@
   margin-right: 0;
 }
 
-/* The product name stays in view while a wide matrix scrolls sideways. */
+.matrixScroll {
+  max-height: 76vh;
+  overflow: auto;
+  border: 1px solid var(--cmp-line);
+  border-radius: 6px;
+}
+
+.matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--cmp-panel);
+  box-shadow: 0 1px 0 var(--cmp-line);
+}
+
+/* The product name stays in view while a wide matrix scrolls sideways.
+   Must stay opaque in both light and dark themes (var(--ifm-background-color)
+   is transparent in Docusaurus light mode). */
 .matrix th:first-child {
   position: sticky;
   left: 0;
-  z-index: 1;
-  background: var(--ifm-background-color);
+  z-index: 2;
+  background: var(--ifm-background-surface-color, #ffffff);
+  box-shadow: 1px 0 0 var(--cmp-line);
 }
 
-.matrix thead th:first-child,
+:global([data-theme='dark']) .matrix th:first-child {
+  background: var(--ifm-background-surface-color, #1b1b1d);
+}
+
+:global([data-theme='dark']) .matrix tbody tr:nth-child(even) th:first-child {
+  background: #242526;
+}
+
+:global([data-theme='dark']) .matrix thead th:first-child,
+.matrix thead th:first-child {
+  background: var(--cmp-panel);
+  z-index: 4;
+  box-shadow: 1px 1px 0 var(--cmp-line);
+}
+
 .matrix .ours th:first-child {
   background: var(--cmp-panel);
+  z-index: 3;
 }
 
 .ours th,
@@ -700,9 +747,10 @@
 .tallyNote {
   max-width: 62rem;
   margin: 0 0 0.75rem;
-  padding: 0.6rem 0.8rem;
-  border-left: 3px solid var(--ifm-color-primary);
-  background: var(--cmp-ours);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--cmp-line);
+  border-radius: 6px;
+  background: var(--cmp-panel);
   font-size: 13.5px;
 }
 

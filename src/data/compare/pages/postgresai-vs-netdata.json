@@ -9,9 +9,9 @@
     "group": "observability",
     "status": "active"
   },
-  "checkedOn": "2026-11-18",
+  "checkedOn": "2026-11-26",
   "title": "PostgresAI vs Netdata: wait events and experts vs per-second metrics",
-  "description": "Netdata collects per-second PostgreSQL metrics with built-in alerts and ML anomaly scores. PostgresAI adds a wait event dashboard, Issues with a fix and experts on Scale.",
+  "description": "Netdata collects per-second PostgreSQL metrics with built-in alerts and ML anomaly scores. PostgresAI adds a wait event dashboard, Issues with evidence and next steps.",
   "summary": "Netdata is a monitoring tool with a PostgreSQL collector: the open-source Agent collects Postgres metrics every second, ships 14 built-in PostgreSQL alerts and scores every metric for anomalies with ML. Per-query data comes from Top Queries and Running Queries functions that need Netdata Cloud. PostgresAI monitors only PostgreSQL, runs scheduled checkups and turns findings into Issues that you, your AI agent or a PostgresAI expert can act on. Pick Netdata for per-second Postgres metrics and anomaly detection on a free tier. Pick PostgresAI for per-query dashboards, a sampled history of wait events, checkups and human experts. The two can run side by side.",
   "chooseThem": [
     "The PostgreSQL collector gathers server, database, table and index metrics every second by default, including replication lag, WAL archiving, checkpoints, locks, bloat and unused indexes.",
@@ -24,93 +24,170 @@
     {
       "key": "data",
       "them": "Netdata keeps metrics and logs on your nodes and sends hostnames, metric names and alerts to Netdata Cloud. Its docs note that Top Queries text may contain unmasked literal values, and Running Queries shows the SQL being executed.",
-      "sources": [7, 2]
+      "sources": [
+        7,
+        2
+      ]
     },
     {
       "key": "waits",
       "them": "Netdata's Running Queries function, which requires Netdata Cloud, shows live snapshots of active sessions from pg_stat_activity with their wait events. The collector charts connections and locks. The sources we reviewed do not describe a history of sampled wait events.",
-      "sources": [2]
+      "sources": [
+        2
+      ]
     },
     {
       "key": "experts",
       "them": "Netdata Business includes email and ticket support in business hours with an SLA, and Enterprise offers 24/7 support with a dedicated team. The sources we reviewed do not describe PostgreSQL expert help.",
-      "sources": [3]
+      "sources": [
+        3
+      ]
     }
   ],
   "rows": [
     {
       "key": "scope",
       "them": "A monitoring tool with a PostgreSQL collector. The open-source Agent collects metrics every second on each node, keeps them locally, scores them for anomalies and evaluates alerts; Netdata Cloud adds a central view.",
-      "sources": [1, 2, 4]
+      "sources": [
+        1,
+        2,
+        4
+      ]
     },
     {
       "key": "platforms",
       "v": "partial",
       "them": "The PostgreSQL collector connects by DSN to local or remote servers and documents Azure Database for PostgreSQL examples with Azure AD authentication. A separate Amazon RDS collector reads metrics from rds_exporter every 10 seconds; its page does not name PostgreSQL. The sources we reviewed do not mention Amazon RDS for PostgreSQL, Aurora or Google Cloud SQL by name.",
-      "sources": [2, 9]
+      "sources": [
+        2,
+        9
+      ]
+    },
+    {
+      "key": "pg-metrics",
+      "them": "Netdata PostgreSQL collector monitors connections, transactions, locks, XID age, bloat and deadlocks with 14 built-in alerts, plus a separate rds_exporter collector for RDS. PG 18 native pg_stat_io bytes and PG 19 pg_get_multixact_stats() are not documented in the sources we reviewed.",
+      "sources": [
+        2,
+        9
+      ]
+    },
+    {
+      "key": "host-metrics",
+      "them": "Netdata collects per-second OS CPU, memory, disk and network metrics natively on self-managed Linux/Kubernetes hosts, plus AWS RDS metrics via its RDS collector; Supabase and ClickHouse Managed Postgres host rules are not documented in the sources we reviewed.",
+      "sources": [
+        1,
+        2,
+        9
+      ]
     },
     {
       "key": "deployment",
       "v": "yes",
       "them": "The Agent runs on your own servers and keeps metrics and logs there; Netdata Cloud receives metadata such as hostnames, metric names and alerts. Netdata Cloud On-Prem, on Kubernetes, puts the control plane in your environment and comes with the Enterprise plan.",
-      "sources": [7, 8, 3]
+      "sources": [
+        7,
+        8,
+        3
+      ]
     },
     {
       "key": "open-source",
       "v": "partial",
       "them": "The Agent is open source under GPL v3 or later. The dashboard UI is closed source and free to use with the Agent and Cloud under the NCUL1 license. Netdata Cloud has paid plans above the free Community plan.",
-      "sources": [1, 3]
+      "sources": [
+        1,
+        3
+      ]
     },
     {
       "key": "query-analysis",
       "v": "partial",
       "them": "A Top Queries function reads pg_stat_monitor or pg_stat_statements and shows calls, total and mean time, rows and block and temp I/O per query; Running Queries lists current queries from pg_stat_activity. Both require Netdata Cloud. The sources we reviewed do not describe per-query metric charts in the collector.",
-      "sources": [2]
+      "sources": [
+        2
+      ]
+    },
+    {
+      "key": "prod-plans",
+      "v": "nd",
+      "them": "Not documented in the sources we reviewed.",
+      "sources": [
+        2
+      ]
+    },
+    {
+      "key": "log-analysis",
+      "v": "nd",
+      "them": "Not documented in the PostgreSQL collector sources we reviewed.",
+      "sources": [
+        2,
+        7
+      ]
     },
     {
       "key": "wait-events",
       "v": "partial",
       "them": "Running Queries, which requires Netdata Cloud, lists current sessions from pg_stat_activity with each one's wait event and wait event type. The collector charts connections and locks. The sources we reviewed do not describe a history of sampled wait events.",
-      "sources": [2]
+      "sources": [
+        2
+      ]
     },
     {
       "key": "health-checks",
       "v": "partial",
       "them": "14 built-in PostgreSQL alerts cover connection and lock utilization, transaction ID exhaustion, cache hit ratios, rollback ratio, deadlocks, table and index bloat and time since last autovacuum and autoanalyze. The sources we reviewed do not describe recommendations or reports.",
-      "sources": [2]
+      "sources": [
+        2
+      ]
     },
     {
       "key": "agent-interface",
       "v": "yes",
       "them": "Every Agent and Parent from v2.6.0 has a built-in MCP server, and Netdata Cloud has one MCP endpoint for all nodes on paid plans. It covers metric, alert and function discovery, metric queries and alert history; setup guides cover Claude Code, Cursor, Codex CLI, Gemini CLI and VS Code.",
-      "sources": [5, 3]
+      "sources": [
+        5,
+        3
+      ]
     },
     {
       "key": "test-fix",
       "v": "nd",
       "them": "Not documented in the sources we reviewed. The PostgreSQL collector reads statistics; the sources do not describe trying a change on a copy of the data.",
-      "sources": [2]
+      "sources": [
+        2
+      ]
     },
     {
       "key": "expert-help",
       "v": "partial",
       "them": "Business includes email and ticket support in business hours with an SLA; Enterprise offers 24/7 support with a dedicated team and priority support plans. The sources we reviewed do not describe PostgreSQL consulting.",
-      "sources": [3]
+      "sources": [
+        3
+      ]
     },
     {
       "key": "alerts",
       "them": "Alerts are evaluated on each Agent, with a central alert view in Netdata Cloud. On the free Community plan, notifications go to Discord, email and the mobile app.",
-      "sources": [3, 2]
+      "sources": [
+        3,
+        2
+      ],
+      "v": "partial"
     },
     {
       "key": "retention",
       "them": "On the Agent, in three tiers by default: per-second for 14 days, per-minute for 3 months and per-hour for 2 years, each capped at 1 GiB, whichever limit comes first. Limits are configurable, and Netdata charges no retention fee.",
-      "sources": [6, 3]
+      "sources": [
+        6,
+        3
+      ]
     },
     {
       "key": "compliance",
       "them": "Netdata states SOC 2 Type 2 compliance for the Security, Availability and Confidentiality criteria, and that it is not PCI DSS or HIPAA certified.",
-      "sources": [7]
+      "sources": [
+        7
+      ]
     }
   ],
   "pricing": [
@@ -118,25 +195,33 @@
       "plan": "Agent",
       "price": "Free",
       "notes": "Open source, GPL v3+; dashboard UI closed source, free to use",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     },
     {
       "plan": "Community",
       "price": "$0",
       "notes": "Netdata Cloud for up to 5 connected nodes, 1 custom dashboard per room; no MCP server, AI Investigations or on-premise",
-      "sources": [3]
+      "sources": [
+        3
+      ]
     },
     {
       "plan": "Business",
       "price": "From $7 per node/month",
       "notes": "Infrastructure, billed annually, or $8.75 with monthly billing; unlimited nodes, retention and custom dashboards, AI conversations (fair use), RBAC, SSO, SCIM, Netdata Cloud MCP server, business-hours support with SLA; 14-day trial",
-      "sources": [3]
+      "sources": [
+        3
+      ]
     },
     {
       "plan": "Enterprise",
       "price": "Custom",
       "notes": "Everything in Business, on-premise deployment at any size, custom pricing above 500 nodes, priority support plans",
-      "sources": [3]
+      "sources": [
+        3
+      ]
     }
   ],
   "pricingNote": "Optional products, including AI Investigations, are billed separately. Metrics stay on your infrastructure, so storage costs for longer retention are yours.",
@@ -145,22 +230,31 @@
     {
       "q": "Is Netdata open source?",
       "a": "The Netdata Agent is open source under GPL v3 or later. The dashboard UI is closed source but free to use with the Agent and Cloud. Netdata Cloud has a free Community plan and paid plans.",
-      "sources": [1, 3]
+      "sources": [
+        1,
+        3
+      ]
     },
     {
       "q": "Does Netdata analyze PostgreSQL queries?",
       "a": "Partly. Its PostgreSQL collector charts server, database, table and index metrics every second and ships 14 alerts. A Top Queries function reads pg_stat_statements or pg_stat_monitor, and a Running Queries function reads pg_stat_activity; both require Netdata Cloud.",
-      "sources": [2]
+      "sources": [
+        2
+      ]
     },
     {
       "q": "What does Netdata cost?",
       "a": "The Agent is free. Netdata Cloud Community is $0 for up to 5 nodes. Business starts at $7 per node a month with annual billing, or $8.75 with monthly billing. Enterprise, including on-premise deployment, has custom pricing.",
-      "sources": [3]
+      "sources": [
+        3
+      ]
     },
     {
       "q": "Can I use PostgresAI and Netdata together?",
       "a": "Yes. Netdata collects per-second PostgreSQL metrics and alerts, and PostgresAI monitoring adds per-query dashboards, a sampled history of wait events, checkups and Issues. They collect separately.",
-      "sources": [2]
+      "sources": [
+        2
+      ]
     }
   ],
   "sources": [

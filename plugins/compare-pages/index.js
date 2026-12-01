@@ -9,7 +9,7 @@ const path = require('path')
 
 const { loadCompare, DATA_DIR } = require('./load')
 const { buildPageView, buildIndexView, pagePath, markdownPath, INDEX_PATH } = require('./view')
-const { renderPage } = require('./markdown')
+const { renderPage, renderIndex } = require('./markdown')
 
 module.exports = function comparePagesPlugin(context) {
   const { siteDir, siteConfig } = context
@@ -55,6 +55,9 @@ module.exports = function comparePagesPlugin(context) {
         fs.mkdirSync(path.dirname(file), { recursive: true })
         fs.writeFileSync(file, renderPage(buildPageView(page, us, pages), siteUrl))
       }
+      const indexFile = path.join(outDir, '/raw/compare/index.md')
+      fs.mkdirSync(path.dirname(indexFile), { recursive: true })
+      fs.writeFileSync(indexFile, renderIndex(buildIndexView(us, pages), siteUrl))
     },
   }
 }

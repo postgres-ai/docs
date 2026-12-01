@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Layout from '@theme/Layout'
 import Head from '@docusaurus/Head'
 import Link from '@docusaurus/Link'
+import useBrokenLinks from '@docusaurus/useBrokenLinks'
 import JsonLd, { MONITORING_JSON_LD } from '@site/src/components/JsonLd'
 
 import { type WaitKey, BLOCKER, BLOCKER_TEXT, BY_BLOCKER, BY_EVENT, BY_QUERY, BY_TEXT, BUCKETS, LOCK_QUERIES, PEAK, PEAK_INDEX, PEAK_TOTAL, SERIES, WAITS, Y_MAX } from './_example'
@@ -14,7 +15,7 @@ const INSTALL_HOWTO = '/docs/postgresai-howtos/install-postgres-ai-monitoring-fr
 const DOCS = '/docs/monitoring'
 
 const DESCRIPTION =
-  'Postgres monitoring that you and your AI agent both read: wait events, queries, autovacuum, bloat, replication. Daily checkups open issues with recommended fixes; agents read them by CLI and MCP.'
+  'Postgres monitoring that you and your AI agent both read: 15s-sampled ASH wait events with CPU*, pg_stat_statements dM/dt and dM/dc metrics, host_* cloud stats, autovacuum, bloat, replication. Daily checkups open issues with evidence and next steps.'
 
 // The social card for this page, 1200x630.
 const CARD_URL = 'https://postgres.ai/img/og-monitoring-v2.png'
@@ -54,9 +55,9 @@ const X_LABELS = ['13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00']
 const Y_LABELS = [300, 200, 100, 0]
 
 const AREAS: { question: string; data: string }[] = [
-  { question: 'What do sessions wait for?', data: 'Active session history (ASH): wait events per query ID, every 15 seconds.' },
-  { question: 'Which queries cost the most?', data: 'pg_stat_statements: calls, time, rows, buffers, WAL.' },
-  { question: 'Who blocks whom?', data: 'Lock waits, long transactions, idle in transaction.' },
+  { question: 'What do sessions wait for?', data: 'Active session history (ASH) from pg_stat_activity: sampled every 15s (stored at 15s on Helm, 30s Docker Compose default) with honest CPU* wait-gap labels.' },
+  { question: 'Which queries cost the most?', data: 'pg_stat_statements (16 columns incl. WAL & planning): dM/dt rates/s, dM/dc per-call averages, and %M workload share in checkups.' },
+  { question: 'Who blocks whom?', data: 'Lock waits with blocker PID and query ID (every 30s), long transactions, idle in transaction.' },
   { question: 'Does autovacuum keep up?', data: 'Workers, queue, dead tuples, xmin horizon holders (sessions that stop cleanup), wraparound risk.' },
   { question: 'Which tables and indexes bloat?', data: 'Sizes, bloat estimates, unused, redundant, invalid indexes.' },
   { question: 'Are replicas and the WAL archive behind?', data: 'Replication lag, slots, WAL generation, archiving lag.' },
@@ -176,6 +177,9 @@ function Chart(): JSX.Element {
 }
 
 export default function MonitoringPage(): JSX.Element {
+  const brokenLinks = useBrokenLinks()
+  brokenLinks.collectAnchor('investigating-a-spike')
+  brokenLinks.collectAnchor('checkups')
   return (
     <Layout title="PostgresAI monitoring" description={DESCRIPTION}>
       <Head>
@@ -196,7 +200,7 @@ export default function MonitoringPage(): JSX.Element {
           </p>
           <CtaGroup />
 
-          <figure className={styles.example}>
+          <figure id="investigating-a-spike" className={styles.example}>
             <figcaption className={styles.exampleHead}>
               <h2 className={styles.exampleTitle}>When something happens: investigating a spike</h2>
               <p>Active sessions go from a steady 20-30 to {PEAK_TOTAL}. Why?</p>
@@ -220,7 +224,8 @@ export default function MonitoringPage(): JSX.Element {
                   ))}
                 </ul>
                 <p className={styles.note}>
-                  Sessions at 14:36, by wait event. CPU* means that Postgres reports no wait event.
+                  Sessions at 14:36, by wait event. CPU* marks active sessions where Postgres reports no wait event
+                  — CPU work or an uninstrumented wait (<a href="https://gaps.wait.events/">gaps.wait.events</a>).
                 </p>
                 <div className={styles.after}>
                   <p className={styles.finding}>
@@ -228,9 +233,16 @@ export default function MonitoringPage(): JSX.Element {
                     {LOCK_QUERIES[0][1]} of them. Their blocker has had a transaction open for{' '}
                     {Math.round(BLOCKER[1] / 1000)} seconds, and runs <code>{BLOCKER_TEXT}</code>.
                   </p>
+                  <p className={styles.finding}>
+                    <b>Example Issue (illustrative):</b> <code>Lock:transactionid spike on orders</code> · Owner:
+                    app-backend · Next step: inspect why the transaction running <code>update orders</code> stayed open
+                    for 94 s, keep writes short, then compare wait events in a matching traffic window.{' '}
+                    <Link to="/docs/postgresai-howtos/how-to-work-with-issues">How Issues work →</Link>
+                  </p>
                   <p className={styles.note}>
-                    Example data; real metrics and commands. The first answer can take up to about 12 minutes;
-                    follow-ups come within seconds.{' '}
+                    Hand-authored example data, not a customer incident; shows real metrics and CLI commands (Issues
+                    from ad-hoc spike investigations are not created or fixed automatically). The first answer can take
+                    up to about 12 minutes; follow-ups come within seconds.{' '}
                     <Link to="/docs/reference-guides/postgresai-cli-reference#command-promql">CLI reference →</Link>
                   </p>
                 </div>
@@ -276,7 +288,7 @@ export default function MonitoringPage(): JSX.Element {
         <section className={styles.warn} aria-labelledby="checkups">
           <h2 id="checkups" className={styles.warnTitle}>Checkups warn you early</h2>
           <ul className={styles.hear}>
-            <li><b>First checkup:</b> indexes, bloat, Postgres version and risky settings, with recommended fixes.</li>
+            <li><b>First checkup:</b> indexes, bloat, Postgres version and risky settings, with evidence and recommended next steps (where applicable).</li>
             <li><b>After about 24 hours:</b> query analysis and wait-event trends, then daily checkups.</li>
             <li><b>Every Monday:</b> a weekly review; over time, health history and forecasts.</li>
             <li><b>Every plan:</b> issue updates by email or Slack. Your agent reads issues through the CLI or MCP, and metrics through the CLI.</li>
@@ -299,8 +311,8 @@ export default function MonitoringPage(): JSX.Element {
             ))}
           </div>
           <p className={styles.more}>
-            Host CPU, memory and disk for RDS, Aurora, Supabase and ClickHouse.{' '}
-            <Link to={`${DOCS}/dashboards/`}>14 dashboards →</Link>
+            Unified <code>host_*</code> CPU, memory, storage, disk IOPS/throughput/latency, and network for RDS, Aurora, Supabase (primary), and ClickHouse.{' '}
+            <Link to={`${DOCS}/dashboards/`}>15 dashboards →</Link>
           </p>
         </section>
 
@@ -351,7 +363,7 @@ export default function MonitoringPage(): JSX.Element {
             <div>
               <dt>Price</dt>
               <dd>
-                <span>CloudWatch Database Insights: Standard free, 7 days; per-query statistics need Advanced, per vCPU-hour.</span>
+                <span>CloudWatch Database Insights: Standard free (7 days) collects detailed database and per-query counters; Advanced adds dedicated per-query visualization, lock trees and Aurora execution plans, billed per vCPU-hour.</span>
                 <span>Datadog Database Monitoring: $70 per database host per month, billed annually.</span>
                 <span>
                   <b>PostgresAI:</b> Starter covers the primary; Scale includes replicas (up to 5)
@@ -540,7 +552,7 @@ export default function MonitoringPage(): JSX.Element {
             <div>
               <dt>Versions</dt>
               <dd>
-                PostgreSQL 14 through 19. Version 19 is a pre-release (RC1).{' '}
+                PostgreSQL 14 through 18 (plus 19 tested through RC1; 19.0 GA validation in progress).{' '}
                 <Link to={`${DOCS}#supported-postgres-versions`}>Details</Link>.
               </dd>
             </div>
