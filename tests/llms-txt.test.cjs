@@ -76,7 +76,7 @@ test('curated products use the canonical line and the pinned CLI', async () => {
   const {index} = await run();
   const line = index.find((l) => l.startsWith('- [PostgresAI monitoring]('));
   assert.ok(line.includes('AI-native PostgreSQL observability: monitoring'));
-  assert.ok(line.includes('npx postgresai@0.17.0'));
+  assert.ok(line.includes('npx postgresai@0.18.0'));
   assert.ok(!line.includes('@latest'));
   assert.ok(line.endsWith(`[Markdown](${SITE}/raw/docs/monitoring/index.md)`));
 });
@@ -193,9 +193,11 @@ test('plans, list prices and limits come before the first section', async () => 
   assert.ok(at('- PostgresAI Starter: $16 per cluster/month.') < firstSection);
   assert.ok(at('- PostgresAI Scale: $512 per cluster/month.') < firstSection);
   assert.ok(at('- DBLab SE: From $62/month.') < firstSection);
+  assert.ok(at('When to pick PostgresAI:') > 0 && at('When to pick PostgresAI:') < at('Limits:'));
   assert.ok(at('Limits:') > 0 && at('Limits:') < firstSection);
   assert.ok(at('- DBLab SE is limited to 2,000 GiB per instance and a single user.') < firstSection);
   assert.equal(index.filter((l) => l.startsWith('- DBLab SE: ')).length, 1, 'the shared DBLab price list is printed once');
+  assert.ok(!index.join('\n').includes('demo.postgres.ai'), 'llms.txt never emits demo.postgres.ai');
 });
 
 test('the Compare section lists every page with its markdown twin', async () => {
@@ -205,7 +207,7 @@ test('the Compare section lists every page with its markdown twin', async () => 
   assert.ok(section < index.findIndex((l) => l.startsWith('## Docs')), 'before the docs sections');
   assert.equal(
     index[section + 4],
-    `- [All comparisons](${SITE}/compare): 2 comparisons, with a matrix for each kind of tool.`,
+    `- [All comparisons](${SITE}/compare): 2 comparisons, with a matrix for each kind of tool. [Markdown](${SITE}/raw/compare/index.md)`,
   );
   // Monitoring pages come first, as on /compare.
   assert.equal(

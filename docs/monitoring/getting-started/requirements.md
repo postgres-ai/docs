@@ -12,7 +12,7 @@ sidebar_position: 2
 
 | PostgreSQL version | Support status |
 |--------------------|----------------|
-| 19 | Pre-release (RC1): for compatibility tests until it is generally available |
+| 19 | Tested through RC1 (reached GA Nov 19, 2026; full 19.0 GA validation in progress) |
 | 18 | Fully supported |
 | 17 | Fully supported |
 | 16 | Fully supported |

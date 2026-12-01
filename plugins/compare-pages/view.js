@@ -6,6 +6,7 @@ const INDEX_PATH = '/compare'
 // How a row answers its question; see VERDICTS in ./load.js.
 const VERDICT_TEXT = {
   yes: 'Yes',
+  separate: 'Separate product',
   partial: 'Partly',
   preview: 'Preview',
   no: 'No',
@@ -13,9 +14,9 @@ const VERDICT_TEXT = {
   na: 'Does not apply',
 }
 
-// The matrix has many columns, so the two long answers are abbreviated there
+// The matrix has many columns, so the longer answers are abbreviated there
 // and spelled out in the note under it.
-const VERDICT_SHORT = { ...VERDICT_TEXT, nd: 'n/d', na: 'n/a' }
+const VERDICT_SHORT = { ...VERDICT_TEXT, separate: 'Sep.', nd: 'n/d', na: 'n/a' }
 
 // Shown on every page and in every markdown twin.
 const METHOD =
@@ -46,6 +47,18 @@ function card(page) {
     description: page.description,
     status: page.competitor.status,
   }
+}
+
+function limitsForKind(us, kindKey) {
+  const kind = us.kinds[kindKey]
+  if (kind && Array.isArray(kind.limits)) return kind.limits
+  return us.limits || []
+}
+
+function checkedOnRange(pages, fallback) {
+  const dates = pages.map((p) => p.checkedOn).filter(Boolean).sort()
+  if (!dates.length) return { min: fallback, max: fallback }
+  return { min: dates[0], max: dates[dates.length - 1] }
 }
 
 function buildPageView(page, us, pages) {
@@ -80,6 +93,7 @@ function buildPageView(page, us, pages) {
     description: page.description,
     summary: page.summary,
     chooseThem: page.chooseThem,
+    limits: limitsForKind(us, page.kind),
     // Reasons to pick our product: our fact with our docs, their documented
     // state with their sources.
     proofs: (page.proofs || []).map((p) => {
@@ -112,7 +126,7 @@ function buildPageView(page, us, pages) {
     disclosure: page.disclosure,
     faq: page.faq,
     sources: page.sources,
-    cta: kind.cta,
+    cta: page.cta || kind.cta,
     related,
     method: METHOD,
     verdictText: VERDICT_TEXT,
@@ -120,9 +134,12 @@ function buildPageView(page, us, pages) {
 }
 
 function buildIndexView(us, pages) {
+  const range = checkedOnRange(pages, us.checkedOn)
   return {
     path: INDEX_PATH,
-    checkedOn: us.checkedOn,
+    markdownPath: '/raw/compare/index.md',
+    checkedOn: range.max,
+    checkedOnRange: range,
     limits: us.limits,
     total: pages.length,
     method: METHOD,
@@ -141,23 +158,13 @@ function buildIndexView(us, pages) {
           .sort((a, b) => (a.r.matrixOrder || 0) - (b.r.matrixOrder || 0) || a.i - b.i)
           .map((x) => x.r)
         // A product that is no longer offered has a page, not a matrix row.
-        const rows = mine
-          .filter((p) => p.competitor.status !== 'discontinued')
-          .map((p) => {
-            const theirs = new Map(p.rows.map((r) => [r.key, r.v]))
-            return { name: p.competitor.name, path: pagePath(p), cells: columns.map((r) => theirs.get(r.key)) }
-          })
-        // What the matrix adds up to, counted from the cells and nothing else:
-        // how many products answer Yes in each column, and how many do in
-        // every column where we do.
+        const active = mine.filter((p) => p.competitor.status !== 'discontinued')
+        const discontinuedCount = mine.length - active.length
+        const rows = active.map((p) => {
+          const theirs = new Map(p.rows.map((r) => [r.key, r.v]))
+          return { name: p.competitor.name, path: pagePath(p), cells: columns.map((r) => theirs.get(r.key)) }
+        })
         const tally = columns.map((_, i) => rows.filter((row) => row.cells[i] === 'yes').length)
-        const ourYes = columns.map((r, i) => (r.usV === 'yes' ? i : -1)).filter((i) => i >= 0)
-        const matchAll = rows.filter((row) => ourYes.every((i) => row.cells[i] === 'yes')).map((row) => row.name)
-        const rarest = ourYes
-          .map((i) => ({ label: columns[i].matrixLabel || columns[i].label, yes: tally[i] }))
-          .filter((c) => rows.length && c.yes / rows.length <= 0.25)
-          .sort((x, y) => x.yes - y.yes)
-          .slice(0, 3)
         return {
           key,
           product: kind.product,
@@ -177,9 +184,7 @@ function buildIndexView(us, pages) {
             us: columns.map((r) => r.usV),
             rows,
             tally,
-            ourYes: ourYes.length,
-            matchAll,
-            rarest,
+            discontinuedCount,
           },
         }
       })
@@ -198,4 +203,4 @@ function orderedPages(us, pages) {
   return out
 }
 
-module.exports = { orderedPages, INDEX_PATH, VERDICT_TEXT, METHOD, pagePath, markdownPath, buildPageView, buildIndexView }
+module.exports = { orderedPages, checkedOnRange, INDEX_PATH, VERDICT_TEXT, METHOD, pagePath, markdownPath, buildPageView, buildIndexView }

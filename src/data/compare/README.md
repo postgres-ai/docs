@@ -78,6 +78,7 @@ Rows marked `matrix` in `postgresai.json` also carry a one-word answer, `v`:
 | `v` | Shown as | Use when |
 |---|---|---|
 | `yes` | Yes | Documented and generally available |
+| `separate` | Separate product | Provided by a separate product with its own setup and pricing |
 | `partial` | Partly | Documented, with a stated limit that matters for this question |
 | `preview` | Preview | Documented as preview, beta or early access |
 | `no` | No | The vendor's documentation says it is not offered |

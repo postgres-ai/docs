@@ -1,0 +1,305 @@
+{
+  "slug": "postgresai-vs-pgcustard",
+  "kind": "monitoring",
+  "competitor": {
+    "name": "pgCustard",
+    "vendor": "pgMustard Ltd",
+    "url": "https://pgcustard.com/",
+    "category": "Proactive PostgreSQL monitoring service",
+    "group": "postgres-tools",
+    "status": "active"
+  },
+  "checkedOn": "2026-11-26",
+  "title": "PostgresAI vs pgCustard: ASH and MCP vs proactive email alerts",
+  "description": "pgCustard (early access, 50 EUR/database/month) runs 30s Postgres checks and sends email alerts. PostgresAI brings wait-event ASH, MCP and separate DBLab.",
+  "summary": "pgCustard, from pgMustard Ltd, is an early-access Postgres monitoring service (50 EUR per database/month) that polls every 30 seconds, sends critical email alerts and Monday summaries, and pairs an Apache 2.0 collector with a paid hosted app. PostgresAI monitors PostgreSQL 14–18 (19 tested through RC1; GA validation in progress) with 50 default metric groups, 15s wait-event ASH with CPU* labels, derived pg_stat_statements rates, cloud host dashboards (RDS, Aurora, Supabase, ClickHouse Managed Postgres), MCP and CLI access, SOC 2 Type 2 and separate DBLab clones. Pick pgCustard for proactive email alerts and Monday summaries. Pick PostgresAI for wait-event ASH, derived query rates, MCP or separate DBLab.",
+  "disclosure": "Michael Christofides, who runs pgMustard Ltd (the maker of pgCustard), co-hosts the Postgres FM podcast with Nikolay Samokhvalov, the founder of PostgresAI; pgCustard's thanks page (https://pgcustard.com/thanks) also credits Nikolay for Postgres FM discussions.",
+  "chooseThem": [
+    "Built for small teams without a DBA: 30-second polling, human-written advice (no LLM generation), critical email alerts and Monday summaries.",
+    "Flat 50 EUR per database per month (excluding tax) during early access, with a shared Slack channel, a 30-day refund option and a 99.9% monthly uptime credit commitment.",
+    "Setup guides cover 16 managed services (RDS, Aurora, Cloud SQL, Supabase, Neon, ClickHouse Managed Postgres and others) plus self-managed PostgreSQL 14–19, with pg_stat_statements optional.",
+    "Open-source Apache 2.0 collector (pgcustard-collector) with dry-run output, verifiable image builds, and scrubbing of quoted literals and long Luhn-passing numbers.",
+    "Single-connection 30-second polling (~10 queries, under 100ms on 100 tables), skips locked relations during migrations, and rolls up TimescaleDB hypertables."
+  ],
+  "proofs": [
+    {
+      "key": "waits",
+      "them": "In pgcustard-collector v0.1.2, session-counts-query counts pg_stat_activity rows by state (active, idle in transaction, idle) without reading wait_event or wait_event_type columns.",
+      "sources": [
+        9
+      ]
+    },
+    {
+      "key": "pgss",
+      "them": "In pgcustard-collector v0.1.2, top-queries-query considers up to 60 queries per database and tracks 20 (calls, exec time, rows, shared_blks_hit/read) without planning time, WAL, temp or I/O time columns.",
+      "sources": [
+        1,
+        9
+      ]
+    },
+    {
+      "key": "open",
+      "them": "pgCustard's collector (pgcustard-collector) is Apache 2.0, while the pgCustard app is a paid subscription service (50 EUR/database/month); self-hosting requires an active subscription and must stop within 30 days when it ends.",
+      "sources": [
+        1,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "key": "scope",
+      "them": "An early-access proactive PostgreSQL monitoring service from pgMustard Ltd. It polls every 30 seconds, runs checks with human-written advice, sends critical email alerts and Monday summaries, and includes a shared Slack channel with the pgCustard team.",
+      "sources": [
+        1,
+        2,
+        8
+      ]
+    },
+    {
+      "key": "platforms",
+      "v": "preview",
+      "them": "Early access (self-service sign-ups expected December 2026). Supports PostgreSQL 14–19 with pg_monitor or pg_read_all_stats, with pg_stat_statements optional. Setup guides cover 16 managed services (RDS, Aurora, Cloud SQL, AlloyDB, Azure, Aiven, ClickHouse Managed Postgres, Crunchy Bridge, DigitalOcean, Heroku, Neon, PlanetScale, Render, Supabase, Tiger Cloud, Xata) plus self-managed PostgreSQL.",
+      "sources": [
+        1,
+        2
+      ]
+    },
+    {
+      "key": "pg-metrics",
+      "them": "Supports PostgreSQL 14–19 and checks outdated versions, vacuum/analyze pressure, table and index bloat, and unused, redundant or invalid indexes. The pgCustard app tracks up to 200 tables and 600 indexes per database as of November 26, 2026. Collector v0.1.2 queries pg_stat_bgwriter or pg_stat_checkpointer (PG 17+), xmin blockers, deadlocks, autovacuum workers, session counts, cache hit and size; it does not query pg_stat_io or pg_stat_slru.",
+      "sources": [
+        1,
+        3,
+        9
+      ]
+    },
+    {
+      "key": "host-metrics",
+      "them": "The privacy policy mentions credentials for reading host metrics from a cloud provider. The collector README (v0.1.2) lists three payload categories: database statistics and the Postgres version, table and index statistics and definitions, and statistics and texts for top queries. The sources we reviewed do not document unified cloud host dashboards.",
+      "sources": [
+        5,
+        6
+      ]
+    },
+    {
+      "key": "deployment",
+      "v": "preview",
+      "them": "Early access. Hosted in Google Cloud (Finland), connecting over TLS from a static IP or via the Apache 2.0 pgcustard-collector inside your network. The collector scrubs quoted literals and any long number that passes the Luhn check before sending. The terms and privacy policy also describe a self-hosted option licensed for your organization while your subscription is active, pulling images from Google Artifact Registry.",
+      "sources": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "key": "open-source",
+      "v": "partial",
+      "them": "The pgcustard-collector is open source under Apache 2.0 on GitHub with verifiable image builds. The pgCustard app is a paid subscription service; self-hosting requires an active subscription and ends within 30 days after a subscription ends.",
+      "sources": [
+        1,
+        3,
+        6,
+        7
+      ]
+    },
+    {
+      "key": "query-analysis",
+      "v": "partial",
+      "them": "Tracks mean execution time overall and up to 20 top queries per database (pg_stat_statements is optional), scrubbing quoted literals and any long number that passes the Luhn check. In collector v0.1.2, top-queries-query considers up to 60 queries and reads calls, execution time, rows and shared_blks_hit/read without planning time, WAL, temp or block I/O time columns.",
+      "sources": [
+        1,
+        3,
+        4,
+        6,
+        9
+      ]
+    },
+    {
+      "key": "prod-plans",
+      "v": "nd",
+      "them": "Not documented in the sources we reviewed. The homepage FAQ states that pgCustard is currently totally separate from pgMustard.",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "key": "log-analysis",
+      "v": "nd",
+      "them": "Not documented in the sources we reviewed. Collection reads PostgreSQL statistics views and catalogs via pg_monitor every 30 seconds.",
+      "sources": [
+        5,
+        6
+      ]
+    },
+    {
+      "key": "wait-events",
+      "v": "nd",
+      "them": "In collector v0.1.2, session-counts-query counts pg_stat_activity sessions by state every 30 seconds without reading wait_event or wait_event_type. The sources we reviewed do not document historical wait-event breakdowns (ASH), query-linked wait events or AAS.",
+      "sources": [
+        1,
+        5,
+        9
+      ]
+    },
+    {
+      "key": "health-checks",
+      "v": "preview",
+      "them": "Early access. Proactive checks cover Postgres versions, vacuum and analyze pressure, table and index bloat, unused, redundant and invalid indexes, xmin-horizon blockers, WAL-forced checkpoints and deadlocks. Findings come with human-written advice and weekly Monday summaries.",
+      "sources": [
+        1,
+        2
+      ]
+    },
+    {
+      "key": "agent-interface",
+      "v": "nd",
+      "them": "Provides web views, email alerts, Monday summaries and a Markdown export of the All issues page. The sources we reviewed do not document an MCP server or CLI for AI coding agents.",
+      "sources": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "test-fix",
+      "v": "nd",
+      "them": "Not documented in the sources we reviewed. pgCustard provides written advice, and its terms strongly recommend testing changes in a similar environment first.",
+      "sources": [
+        1,
+        7
+      ]
+    },
+    {
+      "key": "expert-help",
+      "v": "preview",
+      "them": "Early access includes a shared Slack channel (or similar) with the pgCustard team to advise further on issues raised by pgCustard.",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "key": "alerts",
+      "v": "partial",
+      "them": "Sends email alerts ([CRITICAL], [RESOLVED], [IGNORED]) when critical issues appear or clear, plus weekly Monday summaries. The sources we reviewed do not document on-call paging integrations such as PagerDuty, Opsgenie or webhooks.",
+      "sources": [
+        1,
+        2
+      ]
+    },
+    {
+      "key": "retention",
+      "them": "Most metrics are kept for around 100 days, and table events (such as vacuums) for 400 days. Query text, weekly summaries and alerts are kept until you remove the database.",
+      "sources": [
+        5
+      ]
+    },
+    {
+      "key": "compliance",
+      "them": "The security page states pgCustard does not have SOC 2 or ISO 27001 certification and has not had an independent penetration test. It offers security questionnaires and a DPA with audit rights instead. Hosted in Google Cloud (Finland), with a separate per-organization KMS key for passwords and other highly sensitive data.",
+      "sources": [
+        4
+      ]
+    }
+  ],
+  "pricing": [
+    {
+      "plan": "Early access",
+      "price": "50 EUR per database/month",
+      "notes": "Excludes tax; cancel any time; includes shared Slack channel with the pgCustard team during early access; no free trial, full refund within 30 days of your first payment; 99.9% monthly availability credit commitment",
+      "sources": [
+        1,
+        7
+      ]
+    }
+  ],
+  "pricingNote": "pgCustard prices in euros per database per month (excluding tax). PostgresAI prices in US dollars per cluster per month (Scale includes primary plus up to 5 replicas).",
+  "together": "DBLab is a separate open-source product with its own setup that copies compatible PostgreSQL 10+ sources. A team using pgCustard can still test an index or query change on a full-size DBLab clone before production. Timings on a clone should not be assumed to match production because clones share copy-on-write storage.",
+  "faq": [
+    {
+      "q": "Is pgCustard generally available?",
+      "a": "As of November 26, 2026, pgCustard is in early access by request at 50 EUR per database per month (excluding tax). Its homepage states self-service sign-ups are expected in December 2026.",
+      "sources": [
+        1,
+        7
+      ]
+    },
+    {
+      "q": "Is pgCustard open source or self-hosted?",
+      "a": "The collector (pgcustard-collector) is open source under Apache 2.0 on GitHub. The pgCustard app is a paid subscription service hosted in Finland. Its terms and privacy policy also describe a self-hosted option licensed for your organization while your subscription is active, pulling images from Google Artifact Registry.",
+      "sources": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "q": "Does pgCustard integrate with pgMustard?",
+      "a": "No. The pgCustard homepage FAQ states that for now pgCustard and pgMustard are totally separate products.",
+      "sources": [
+        1
+      ]
+    },
+    {
+      "q": "How does pgCustard handle query data and security?",
+      "a": "pgCustard scrubs quoted literals and any long number that passes the Luhn check from query text, and hosts data in Google Cloud (Finland) with per-organization KMS keys for passwords and other highly sensitive data. Its security page states it does not have SOC 2, ISO 27001 or an independent penetration test, offering security questionnaires and a DPA instead.",
+      "sources": [
+        3,
+        4
+      ]
+    },
+    {
+      "q": "Can I use PostgresAI and pgCustard together?",
+      "a": "Yes. DBLab is a separate open-source product with its own setup that copies compatible PostgreSQL 10+ sources, so a team using pgCustard can rehearse index or query fixes on a full-size DBLab clone before production. Timings on a clone should not be assumed to match production because clones share copy-on-write storage.",
+      "usSources": [
+        {
+          "title": "DBLab Engine",
+          "url": "/docs/database-lab"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "pgCustard home page",
+      "url": "https://pgcustard.com/"
+    },
+    {
+      "title": "pgCustard documentation",
+      "url": "https://pgcustard.com/docs"
+    },
+    {
+      "title": "pgCustard changelog",
+      "url": "https://pgcustard.com/changelog"
+    },
+    {
+      "title": "pgCustard security",
+      "url": "https://pgcustard.com/security"
+    },
+    {
+      "title": "pgCustard privacy policy",
+      "url": "https://pgcustard.com/privacy"
+    },
+    {
+      "title": "pgCustard collector repository (pgmustard/pgcustard-collector v0.1.2)",
+      "url": "https://github.com/pgmustard/pgcustard-collector/tree/v0.1.2"
+    },
+    {
+      "title": "pgCustard terms of service",
+      "url": "https://pgcustard.com/terms"
+    },
+    {
+      "title": "About pgMustard",
+      "url": "https://www.pgmustard.com/about"
+    },
+    {
+      "title": "pgCustard collector SQL queries (collect.clj v0.1.2)",
+      "url": "https://github.com/pgmustard/pgcustard-collector/blob/v0.1.2/src/pgcustard/collect.clj"
+    }
+  ]
+}

@@ -10,18 +10,31 @@ Active session history and wait event metrics from `pg_stat_activity`.
 
 ## Data source
 
-Wait event data is collected from `pg_stat_activity`:
+Wait event data is sampled every **15 seconds** from `pg_stat_activity` (stored at 15s intervals in Helm deployments; in the default `0.18.0` Docker Compose config, VictoriaMetrics scrapes the exporter every **30 seconds**). Blocker chains (`blocker_pid`, `blocker_query_id`, blocker transaction age) are collected by the companion `lock_waits` metric group every **30 seconds**:
 
 ```sql
 select
-  pid,
-  state,
-  wait_event_type,
-  wait_event,
-  query
+  datname as tag_datname,
+  query_id::text as tag_query_id,
+  coalesce(wait_event, 'CPU*') as tag_wait_event,
+  coalesce(wait_event_type, 'CPU*') as tag_wait_event_type,
+  count(*) as total
 from pg_stat_activity
-where backend_type = 'client backend';
+where state = 'active'
+group by tag_datname, tag_query_id, tag_wait_event_type, tag_wait_event
+union
+select
+  'server_process' as tag_datname,
+  null as tag_query_id,
+  coalesce(wait_event, 'CPU*') as tag_wait_event,
+  coalesce(wait_event_type, 'CPU*') as tag_wait_event_type,
+  count(*) as total
+from pg_stat_activity
+where state = 'active' and datname is null
+group by tag_datname, tag_query_id, tag_wait_event_type, tag_wait_event;
 ```
+
+Because the filter is `state = 'active'`, active background processes (grouped under `datname="server_process"` when `datname is null`, or under their database) and the collector's own active query are included in the sampled counts (typically adding 1 `CPU*` session per sample).
 
 ## Core metrics
 
@@ -67,11 +80,9 @@ There is no `pg_wait_event_count` or `pg_wait_event_activity_count` series.
 
 ### CPU* (synthesized placeholder)
 
-`CPU` is **not** a real PostgreSQL `wait_event_type`. When a backend is running on CPU, its
-`wait_event` and `wait_event_type` are `NULL`. To make on-CPU activity visible, the `wait_events`
-metric coalesces those NULLs into a `CPU*` placeholder value — so you will see `CPU*` (not `CPU`)
-in the `wait_event` / `wait_event_type` labels. The categories below are the standard PostgreSQL
-wait-event types reported as-is.
+`CPU` is **not** a real PostgreSQL `wait_event_type`. When `wait_event` and `wait_event_type` are `NULL` on an active backend, Postgres is either executing instructions on CPU **or** blocked in a kernel or internal operation that PostgreSQL does not instrument with a wait event (for example, relation file creation and unlinking in `md.c`, or certain authentication steps — see the source-code audit at [gaps.wait.events](https://gaps.wait.events/)).
+
+Many monitoring tools label `NULL` simply as `CPU`, which can mislead incident analysis when uninstrumented I/O or syscalls dominate. PostgresAI coalesces `NULL` into `CPU*` (with an intentional asterisk) to mark sampled active work without a reported wait event, rather than claiming confirmed CPU utilization. The categories below are the standard PostgreSQL wait-event types reported as-is.
 
 ### IO
 

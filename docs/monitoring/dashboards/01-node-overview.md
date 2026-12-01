@@ -44,7 +44,7 @@ Similar to AWS RDS Performance Insights, this panel shows wait event distributio
 **Wait event categories** (colors as of 0.17; the screenshot above uses the earlier palette):
 | Category | Color | Indicates |
 |----------|-------|-----------|
-| CPU* | Green (`#50FA7B`) | Active, no wait event reported (query execution) |
+| CPU* | Green (`#50FA7B`) | Active, no wait event reported — CPU execution or uninstrumented wait ([gaps.wait.events](https://gaps.wait.events/)) |
 | IO | Blue (`#1E64FF`) | Disk I/O waits |
 | Lock | Red (`#FF5555`) | Row/table lock waits |
 | LWLock | Pink (`#FF79C6`) | Lightweight lock contention |

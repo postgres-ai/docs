@@ -99,7 +99,13 @@ export function TryIt({ tryIt }: { tryIt: TryItView }): JSX.Element {
         <pre className={styles.terminal}>
           {tryIt.terminal.map((line, i) => (
             <span key={i} className={styles[`term_${line.kind}`]}>
-              {line.text}
+              {/* Keep pinned npm versions out of Cloudflare's email-obfuscation matcher. */}
+              {line.text.split('@').map((part, j) => (
+                <React.Fragment key={j}>
+                  {j > 0 && <span>@</span>}
+                  {part}
+                </React.Fragment>
+              ))}
               {'\n'}
             </span>
           ))}

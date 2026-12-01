@@ -1,6 +1,6 @@
 // Shapes produced by plugins/compare-pages/view.js.
 
-export type Verdict = 'yes' | 'partial' | 'preview' | 'no' | 'nd' | 'na'
+export type Verdict = 'yes' | 'separate' | 'partial' | 'preview' | 'no' | 'nd' | 'na'
 
 export type Source = { title: string; url: string }
 
@@ -72,6 +72,7 @@ export type PageView = {
   description: string
   summary: string
   chooseThem: string[]
+  limits: string[]
   proofs: Proof[]
   complement: boolean
   tryIt?: TryItView
@@ -80,7 +81,7 @@ export type PageView = {
   pricing: { us: Price[]; usUrl: string; them: Price[]; note?: string }
   together?: string
   disclosure?: string
-  faq: { q: string; a: string; sources?: number[] }[]
+  faq: { q: string; a: string; sources?: number[]; usSources?: Source[] }[]
   sources: Source[]
   cta: { label: string; href: string; primary?: boolean }[]
   related: Card[]
@@ -90,7 +91,9 @@ export type PageView = {
 
 export type IndexView = {
   path: string
+  markdownPath: string
   checkedOn: string
+  checkedOnRange: { min: string; max: string }
   limits: string[]
   total: number
   method: string
@@ -110,12 +113,8 @@ export type IndexView = {
       columns: { key: string; label: string }[]
       us: Verdict[]
       rows: { name: string; path: string; cells: Verdict[] }[]
-      // Counted from the cells: products that answer Yes per column, the
-      // products that answer Yes wherever we do, and our rarest columns.
       tally: number[]
-      ourYes: number
-      matchAll: string[]
-      rarest: { label: string; yes: number }[]
+      discontinuedCount: number
     }
   }[]
 }

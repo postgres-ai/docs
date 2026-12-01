@@ -257,6 +257,16 @@ build_and_push_review:
     BRANCH_SLUG: $CI_COMMIT_REF_SLUG
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  timeout: 30m
+  # GitLab ORs `when` and `exit_codes`, so omit `script_failure` from `when`:
+  # retry once only on runner system failures or Hetzner runner OOM (mapped to exit 137 below);
+  # ordinary build or feed errors exit non-137 and fail immediately without retrying.
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+    exit_codes:
+      - 137
   script:
     - export BRANCH_SLUG="${CI_COMMIT_REF_SLUG}"
     - source "./deploy/configs/review.sh"
@@ -265,22 +275,32 @@ build_and_push_review:
     # shared tag. BuildKit fetches metadata/layers on demand; no docker pull.
     # --network=host: see build_and_push_definition (#226)
     # Publish all tags directly through BuildKit; avoid separate push passes.
-    - docker buildx build --push
-      --network=host
-      --build-arg BUILDKIT_INLINE_CACHE=1
-      --cache-from "${CI_REGISTRY_IMAGE}:review-${BRANCH_SLUG}"
-      --cache-from "${CI_REGISTRY_IMAGE}:review-cache"
-      --tag "${CI_REGISTRY_IMAGE}:review-${BRANCH_SLUG}"
-      --tag "${CI_REGISTRY_IMAGE}:review-latest"
-      --tag "${CI_REGISTRY_IMAGE}:review-cache"
-      --build-arg ARG_URL="${URL}"
-      --build-arg ARG_BASE_URL="${BASE_URL}"
-      --build-arg ARG_SIGN_IN_URL="${SIGN_IN_URL}"
-      --build-arg ARG_BOT_WS_URL="${BOT_WS_URL}"
-      --build-arg ARG_API_URL_PREFIX="${API_URL_PREFIX}"
-      --build-arg ARG_UMAMI_WEBSITE_ID="${UMAMI_WEBSITE_ID}"
-      --build-arg ARG_UMAMI_SCRIPT_URL="${UMAMI_SCRIPT_URL}"
-      .
+    - |
+      set -o pipefail
+      rc=0
+      docker buildx build --push \
+        --network=host \
+        --build-arg BUILDKIT_INLINE_CACHE=1 \
+        --cache-from "${CI_REGISTRY_IMAGE}:review-${BRANCH_SLUG}" \
+        --cache-from "${CI_REGISTRY_IMAGE}:review-cache" \
+        --tag "${CI_REGISTRY_IMAGE}:review-${BRANCH_SLUG}" \
+        --tag "${CI_REGISTRY_IMAGE}:review-latest" \
+        --tag "${CI_REGISTRY_IMAGE}:review-cache" \
+        --build-arg ARG_URL="${URL}" \
+        --build-arg ARG_BASE_URL="${BASE_URL}" \
+        --build-arg ARG_SIGN_IN_URL="${SIGN_IN_URL}" \
+        --build-arg ARG_BOT_WS_URL="${BOT_WS_URL}" \
+        --build-arg ARG_API_URL_PREFIX="${API_URL_PREFIX}" \
+        --build-arg ARG_UMAMI_WEBSITE_ID="${UMAMI_WEBSITE_ID}" \
+        --build-arg ARG_UMAMI_SCRIPT_URL="${UMAMI_SCRIPT_URL}" \
+        . 2>&1 | tee /tmp/buildx.log || rc=$?
+      if [ "$rc" -ne 0 ]; then
+        if grep -qE "cannot allocate memory|terminated by signal SIGKILL|exit code: 137" /tmp/buildx.log; then
+          echo "Docker build hit Hetzner runner OOM (rc=${rc}) — exiting 137" >&2
+          exit 137
+        fi
+        exit "$rc"
+      fi
 
 deploy_review:
   stage: deploy

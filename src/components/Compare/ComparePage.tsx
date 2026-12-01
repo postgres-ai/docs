@@ -1,10 +1,11 @@
 import React from 'react'
 import Layout from '@theme/Layout'
+import Head from '@docusaurus/Head'
 import Link from '@docusaurus/Link'
 import Heading from '@theme/Heading'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 
-import JsonLd from '@site/src/components/JsonLd'
+import JsonLd, { ORGANIZATION } from '@site/src/components/JsonLd'
 
 import { Cta, formatDate, OurRefs, Refs, TryIt, VerdictMark } from './parts'
 import styles from './styles.module.css'
@@ -25,18 +26,48 @@ export default function ComparePage({ view }: Props): JSX.Element {
     ? `What ${product} adds to ${c.name}`
     : gone
       ? `What ${product} offers in its place`
-      : `Where ${product} is ahead of ${c.name}`
+      : `Where ${product} differs from ${c.name}`
   const fairTitle = view.complement
     ? `What ${c.name} does that ${product} does not`
     : gone
       ? `What ${c.name} was chosen for`
       : `When ${c.name} is the better choice`
 
+  // Strip the repeated opening phrase when the VerdictMark badge already says it.
+  const stripLeadingVerdict = (v: string | undefined, text: string) => {
+    if (v === 'nd') {
+      const cleaned = text.replace(/^Not documented in the sources we reviewed\.?\s*/i, '')
+      return cleaned || 'In the sources we reviewed.'
+    }
+    if (v === 'na') return text.replace(/^Does not apply[:.]\s*/i, '')
+    return text
+  }
+
   return (
     <Layout title={view.title} description={view.description}>
+      <Head>
+        <link rel="alternate" type="text/markdown" href={`${siteUrl}${view.markdownPath}`} />
+      </Head>
       <JsonLd
         data={{
           '@graph': [
+            {
+              '@type': 'WebPage',
+              name: view.title,
+              description: view.description,
+              url: siteUrl + view.path,
+              dateModified: view.checkedOn,
+              isPartOf: { '@type': 'WebSite', name: 'PostgresAI', url: siteUrl },
+            },
+            {
+              '@type': 'SoftwareApplication',
+              name: product,
+              url: siteUrl + view.productUrl,
+              applicationCategory: 'DeveloperApplication',
+              operatingSystem: 'Linux, macOS',
+              license: 'https://www.apache.org/licenses/LICENSE-2.0',
+              publisher: ORGANIZATION,
+            },
             {
               '@type': 'BreadcrumbList',
               itemListElement: [
@@ -88,6 +119,21 @@ export default function ComparePage({ view }: Props): JSX.Element {
           {view.tryIt && <TryIt tryIt={view.tryIt} />}
         </div>
 
+        <section aria-labelledby="short-answer" className={styles.answer}>
+          <div>
+            <Heading as="h2" id="short-answer">Short answer</Heading>
+            <p>{view.summary}</p>
+          </div>
+          <div>
+            <Heading as="h2" id="fair">{fairTitle}</Heading>
+            <ul className={styles.fair}>
+              {view.chooseThem.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section aria-labelledby="proof">
           <Heading as="h2" id="proof">{proofsTitle}</Heading>
           <p className={styles.sectionNote}>
@@ -115,21 +161,6 @@ export default function ComparePage({ view }: Props): JSX.Element {
               </li>
             ))}
           </ol>
-        </section>
-
-        <section aria-labelledby="short-answer" className={styles.answer}>
-          <div>
-            <Heading as="h2" id="short-answer">Short answer</Heading>
-            <p>{view.summary}</p>
-          </div>
-          <div>
-            <Heading as="h3" id="fair">{fairTitle}</Heading>
-            <ul className={styles.fair}>
-              {view.chooseThem.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          </div>
         </section>
 
         {view.figure && (
@@ -187,7 +218,7 @@ export default function ComparePage({ view }: Props): JSX.Element {
                     </td>
                     <td data-label={c.name}>
                       <VerdictMark v={row.v} text={view.verdictText} about={row.verdictAbout} />
-                      {row.them}
+                      {stripLeadingVerdict(row.v, row.them)}
                       <Refs nums={row.sources} id={sourceId} />
                     </td>
                   </tr>
@@ -196,6 +227,17 @@ export default function ComparePage({ view }: Props): JSX.Element {
             </table>
           </div>
         </section>
+
+        {view.limits && view.limits.length > 0 && (
+          <section aria-labelledby="limits">
+            <Heading as="h2" id="limits">When not to pick {product} (our limits)</Heading>
+            <ul className={styles.fair}>
+              {view.limits.map((limit) => (
+                <li key={limit}>{limit}</li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section aria-labelledby="pricing">
           <Heading as="h2" id="pricing">Pricing</Heading>
@@ -256,6 +298,7 @@ export default function ComparePage({ view }: Props): JSX.Element {
                 <dd>
                   {f.a}
                   <Refs nums={f.sources} id={sourceId} />
+                  {f.usSources && f.usSources.length > 0 && <OurRefs sources={f.usSources} />}
                 </dd>
               </div>
             ))}

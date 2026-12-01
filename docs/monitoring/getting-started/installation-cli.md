@@ -12,7 +12,7 @@ The fastest way to get PostgresAI monitoring running locally.
 
 - Node.js 18+ or Bun 1.0+
 - Docker 20.10+
-- PostgreSQL 14 through 19 with `pg_stat_statements` (see
+- PostgreSQL 14 through 18 (plus 19 tested through RC1; 19.0 GA validation in progress) with `pg_stat_statements` (see
   [supported Postgres versions](/docs/monitoring/#supported-postgres-versions))
 
 :::tip Bun support

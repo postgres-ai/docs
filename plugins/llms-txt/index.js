@@ -21,22 +21,22 @@ const path = require('path')
 
 const { SITE_NAME } = require('../../src/config/site.json')
 const { loadCompare } = require('../compare-pages/load')
-const { orderedPages, pagePath, markdownPath, INDEX_PATH } = require('../compare-pages/view')
+const { orderedPages, checkedOnRange, pagePath, markdownPath, INDEX_PATH } = require('../compare-pages/view')
 
 const SITE_SUMMARY =
-  'Zero drama Postgres. We fix Postgres trouble and keep it fixed. Every change, upgrades included, is rehearsed on a full copy of your data with evidence before it lands.'
+  'Zero drama Postgres. We fix Postgres trouble and keep it fixed: AI-native PostgreSQL monitoring, checkups, and thin-clone rehearsal before production.'
 
 const MONITORING_LINE =
   'AI-native PostgreSQL observability: monitoring, health checks, and root cause analysis, built for humans and AI agents.'
 
 const DBLAB_LINE =
-  'Instant, thin database branching and cloning for any Postgres database, with fixed storage and compute costs for development, testing, and CI/CD.'
+  'Fast thin database branching and cloning in seconds (after initial seeding) for compatible PostgreSQL 10+ databases, with fixed storage and compute costs for development, testing, and CI/CD.'
 
 const HOWTOS_LINE =
   'How-to guides for PostgreSQL database management, optimization, and best practices.'
 
 const CLI_NOTE =
-  'CLI: `npx postgresai@0.17.0` (check the current version with `npm view postgresai version`; `pgai` is the short alias).'
+  'CLI: `npx postgresai@0.18.0` (check the current version with `npm view postgresai version`; `pgai` is the short alias).'
 
 // Curated product and company pages. `doc` takes the title/description from
 // that doc; `page` entries carry text quoted from the page itself.
@@ -297,6 +297,14 @@ module.exports = function llmsTxtPlugin(context, options = {}) {
 
       const compare = loadCompare(options.compareDataDir)
       out.push(`Plans and list prices (details: ${abs('/pricing')}):`, '', ...planLines(compare.us), '')
+      out.push(
+        'When to pick PostgresAI:',
+        '',
+        '- Open-source Apache 2.0 PostgreSQL monitoring (PG 14–18, 19 tested through RC1; 50 default metric groups / 57 defined with 9 PG 14–19 version-aware SQL groups, unified host_* metrics for RDS, Aurora, Supabase primary, and ClickHouse Managed Postgres, 16 pg_stat_statements columns incl. per-query WAL & planning + dM/dt, dM/dc, and checkup %M of collected workload per database (top 100 above collection thresholds; other = collected queries outside Top-N), and 15s-sampled ASH with vCPU-normalized AAS and honest CPU* wait-gap labels via gaps.wait.events).',
+        '- Built for both humans and AI agents: daily checkups filed as tracked Issues, 16-tool MCP server for Issues/reports, CLI PromQL queries (`pgai promql`), 13-month Scale history, and 2 human Postgres expert requests/month on Scale.',
+        '- Separate open-source DBLab Engine thin clones (Apache 2.0) to rehearse SQL, indexes, and schema migrations on full-size snapshots with DB Migration Checker lock checks before production.',
+        ''
+      )
       out.push('Limits:', '', ...compare.us.limits.map((limit) => `- ${limit}`), '')
 
       out.push('## Products', '', ...PRODUCTS.map((e) => link(resolve(e))), '')
@@ -305,10 +313,13 @@ module.exports = function llmsTxtPlugin(context, options = {}) {
       // One line per comparison page, in the order of /compare. Descriptions
       // are kept whole: each one is written to stand alone as the answer.
       if (compare.pages.length) {
+        const range = checkedOnRange(compare.pages, compare.us.checkedOn)
+        const checkedLabel =
+          range.min !== range.max ? `checked between ${range.min} and ${range.max}` : `checked on ${range.max}`
         out.push('## Compare', '')
         out.push(
-          `Side-by-side comparisons with other Postgres tools, checked on ${compare.us.checkedOn}. ` +
-            'Every statement about another product cites its own documentation. ' +
+          `Side-by-side comparisons with other Postgres tools, ${checkedLabel}. ` +
+            'Every table row, comparison point, price and competitor FAQ answer cites the other vendor\'s own documentation. ' +
             `Each page has a markdown twin under ${abs('/raw/compare/')}.`,
           ''
         )
@@ -317,6 +328,7 @@ module.exports = function llmsTxtPlugin(context, options = {}) {
             title: 'All comparisons',
             url: abs(INDEX_PATH),
             description: `${compare.pages.length} comparisons, with a matrix for each kind of tool.`,
+            markdown: abs('/raw/compare/index.md'),
           })
         )
         for (const page of orderedPages(compare.us, compare.pages)) {

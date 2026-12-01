@@ -273,6 +273,21 @@ from pg_stat_activity
 group by backend_type;
 ```
 
+## Host metrics (RDS, Aurora, Supabase, ClickHouse) {#host-metrics}
+
+For supported managed providers in release `0.18.0`, PostgresAI normalizes host-level CPU, memory, storage, disk I/O, and network telemetry into a single `host_*` metric vocabulary labeled with the same `cluster` and `node_name` tags used by PostgreSQL metrics, shown in Dashboard 01 (**Host** row) and Dashboard **99. Host stats**:
+
+| Panel (`host_*` series) | Amazon RDS | Amazon Aurora | Supabase (primary) | ClickHouse Managed Postgres |
+|-------------------------|------------|---------------|--------------------|-----------------------------|
+| **CPU utilization** (stacked to 100%) | With Enhanced Monitoring (EM): user, system, iowait, steal, other, idle; without EM: busy + idle | Same as RDS | user, system, iowait, steal, other, idle (`node_exporter`) | user, system, iowait, steal, other, idle (`PostgresServer_*`) |
+| **Memory** (stacked to total RAM) | With EM: used, buffers, cached, free, total RAM, swap used, largest process RSS; without EM: freeable memory | Same as RDS | used, buffers, cached, free, total RAM, swap used | used, available, cached, total RAM (`MemoryLimitBytes`) |
+| **Storage** | used, free, provisioned size limit (`AllocatedStorage`) | local free, cluster volume used | used, free, `/data` size limit | used, free, `StorageLimitBytes` limit |
+| **Disk read / write IOPS** | read / write + provisioned IOPS limit line (gp3, io1, io2) | read / write + Aurora cluster volume read / write IOPS | read / write (all block devices summed) | read / write (`DiskReads_Total` / `DiskWrites_Total`) |
+| **Disk throughput & latency** | read / write throughput (+ gp3 limit line) and read / write latency | read / write throughput and latency | read / write throughput and latency | Not exposed by provider endpoint |
+| **Network /s & DB load** | receive / transmit + Performance Insights DB load (`host_db_load`) | receive / transmit + Performance Insights DB load (`host_db_load`) | receive / transmit | receive / transmit (includes loopback) |
+
+Current limits: self-managed nodes and the Helm chart do not emit `host_*` series automatically (host panels stay empty unless collected separately); Supabase host stats cover the primary node only; Google Cloud SQL and Azure Flexible Server host metrics are not yet mapped into `host_*`.
+
 ## Related metrics
 
 - [pg_stat_statements](/docs/monitoring/metrics/pg-stat-statements) — Query-level detail

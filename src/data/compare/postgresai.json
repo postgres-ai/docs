@@ -1,12 +1,13 @@
 {
-  "checkedOn": "2026-11-18",
+  "checkedOn": "2026-11-26",
   "limits": [
-    "Monitoring supports PostgreSQL 14 and newer; DBLab supports PostgreSQL 10 and newer.",
-    "Monitoring needs the pg_stat_statements extension. Wait events are sampled from pg_stat_activity, not traced.",
-    "Starter covers the primary node only, keeps 14 days of history, and has no Grafana dashboards and no included expert requests.",
-    "DBLab SE is limited to 2,000 GiB per instance and a single user.",
-    "All DBLab clones share one machine, and copy-on-write storage has different I/O performance, so timings on a clone should not be compared directly with production.",
-    "Managed services such as Amazon RDS are copied to DBLab with dump and restore and refreshed in full; the first copy of a source is slow, about 1 TiB an hour."
+    "Monitoring supports PostgreSQL 14 through 18 (PostgreSQL 19 tested through RC1; 19.0 GA validation in progress) and needs the pg_stat_statements extension; DBLab supports PostgreSQL 10 and newer.",
+    "Wait events are sampled from pg_stat_activity every 15 seconds (stored at 15s on Helm, 30s default scrape in Docker Compose — not 1-second or sub-second tracing), and historical baselines build over time after installation.",
+    "pg_stat_statements collection covers 16 core columns for the top 100 queries per database (calls >= 3, exec_time_total >= 1000 ms), and PostgresAI monitoring does not ingest PostgreSQL log files or collect production EXPLAIN plans.",
+    "Starter ($16 per cluster/month) covers the primary node only, keeps 14 days of history, and includes no Grafana dashboards and no included expert requests. Email and Slack messages are Issue notifications, not a real-time on-call pager.",
+    "Metadata-only monitoring has one default exception: one health check includes the first 500 characters of the raw xmin-horizon holder query, which can contain literals. Set postgresai.capture_query_preview=off to disable it.",
+    "DBLab SE is limited to 2,000 GiB per instance and a single user. All DBLab clones share one machine on copy-on-write storage, so timings on a clone should not be assumed to match production.",
+    "Managed services such as Amazon RDS are seeded to a separate DBLab host with dump and restore (first seeding takes about 1 TiB an hour) and refreshed in full in logical mode."
   ],
   "facts": [
     {
@@ -26,7 +27,7 @@
       "url": "/docs/database-lab"
     },
     {
-      "text": "A DBLab clone is an ordinary PostgreSQL server that any Postgres client can connect to.",
+      "text": "A DBLab clone is an ordinary PostgreSQL server that standard Postgres clients can connect to.",
       "url": "/docs/dblab-howtos/cloning/connect-clone"
     },
     {
@@ -58,8 +59,16 @@
       "url": "/docs/postgresai-howtos/joe-cli"
     },
     {
-      "text": "The express checkup in the postgresai CLI runs from a terminal against PostgreSQL 14 or newer; with --no-upload it needs no account and sends no report data to PostgresAI.",
+      "text": "The express checkup in the postgresai CLI runs from a terminal against PostgreSQL 14 through 18 (19 tested through RC1); with --no-upload it needs no account and sends no report data to PostgresAI.",
       "url": "https://gitlab.com/postgres-ai/postgresai"
+    },
+    {
+      "text": "PostgresAI collects unified host CPU, memory, storage, disk I/O and network stats for Amazon RDS, Aurora, Supabase (primary) and ClickHouse Managed Postgres.",
+      "url": "/docs/monitoring/metrics/system-metrics#host-metrics"
+    },
+    {
+      "text": "PostgresAI labels active sessions with NULL wait_event as CPU* (not plain CPU) because NULL can mean on-CPU execution or an uninstrumented wait documented at gaps.wait.events.",
+      "url": "/docs/monitoring/metrics/wait-events#cpu-synthesized-placeholder"
     }
   ],
   "kinds": {
@@ -68,7 +77,16 @@
       "productUrl": "/docs/monitoring",
       "prefix": "postgresai-vs-",
       "label": "PostgresAI vs monitoring, observability and AI tuning tools",
-      "intro": "PostgresAI monitors PostgreSQL, runs scheduled health checkups and turns findings into Issues that you, your AI agent or a PostgresAI expert can act on. These pages compare it with other tools that watch, diagnose or tune Postgres.",
+      "intro": "PostgresAI monitors PostgreSQL 14 through 18 (19 tested through RC1; 19.0 GA validation in progress) with 50 default metric groups (57 defined), unified cloud host_* stats, derived pg_stat_statements rates and per-call metrics, 15s-sampled ASH with honest CPU* labels, and daily checkups filed as Issues for humans, AI agents and PostgresAI experts.",
+      "limits": [
+        "Supports PostgreSQL 14 through 18 (19 tested through RC1; 19.0 GA validation in progress) and requires pg_stat_statements.",
+        "Wait events are sampled every 15s from pg_stat_activity (stored at 15s on Helm, 30s default scrape in Docker Compose — not 1-second or sub-second tracing); companion lock_waits runs every 30s.",
+        "pg_stat_statements tracks 16 core columns for the top 100 queries per database (calls >= 3, exec_time_total >= 1000 ms), and does not yet collect local_blks_*, jit_*, wal_buffers_full, parallel_workers_*, toplevel, usename or dealloc.",
+        "Does not ingest PostgreSQL log files or collect production EXPLAIN plans; execution plans are rehearsed on a separately provisioned DBLab clone.",
+        "Starter ($16/cluster/month) covers the primary node only, keeps 14 days of history, and includes no Grafana dashboards and no expert requests. Email and Slack messages are Issue notifications, not a real-time on-call pager.",
+        "Metadata-only monitoring has one default exception: one health check includes the first 500 characters of the raw xmin-horizon holder query, which can contain literals. Set postgresai.capture_query_preview=off to disable it.",
+        "Unified host_* stats cover Amazon RDS, Aurora, Supabase (primary) and ClickHouse Managed Postgres; self-managed nodes, Helm, Google Cloud SQL and Azure do not emit host_* series automatically."
+      ],
       "groups": [
         {
           "key": "postgres-tools",
@@ -95,26 +113,30 @@
         {
           "key": "scope",
           "label": "What it is",
-          "us": "PostgreSQL monitoring with scheduled health checkups. Findings become Issues with severity, evidence and a recommended fix, which you, your AI agent or a PostgresAI expert can act on.",
+          "us": "PostgreSQL monitoring with scheduled health checkups. Findings can become Issues with severity, evidence and a recommended next step (not every check has an automated fix), which you, your AI agent or a PostgresAI expert can act on.",
           "usSources": [
             {
               "title": "PostgresAI monitoring overview",
               "url": "/docs/monitoring"
             },
             {
-              "title": "What are Issues?",
-              "url": "/docs/questions-and-answers"
+              "title": "How to work with Issues",
+              "url": "/docs/postgresai-howtos/how-to-work-with-issues"
             }
           ]
         },
         {
           "key": "platforms",
-          "label": "Where your Postgres can run, and which versions",
+          "label": "Platforms and PG versions",
           "matrix": true,
           "matrixLabel": "Any provider",
           "usV": "yes",
-          "us": "Amazon RDS and Aurora, Google Cloud SQL, Azure Database for PostgreSQL, Supabase, Tiger Data, self-managed servers and Postgres running on Kubernetes. PostgreSQL 14 and newer, with the pg_stat_statements extension.",
+          "us": "PostgreSQL 14 through 18 (19 tested through RC1; 19.0 GA validation in progress), requiring pg_stat_statements. Covers Amazon RDS and Aurora (AWS PrivateLink on Scale for single-instance RDS; Aurora PrivateLink not yet), Google Cloud SQL, Azure, Supabase, ClickHouse Managed Postgres, Tiger Data, self-managed and Kubernetes.",
           "usSources": [
+            {
+              "title": "Supported Postgres versions",
+              "url": "/docs/monitoring#supported-postgres-versions"
+            },
             {
               "title": "PostgresAI monitoring overview",
               "url": "/docs/monitoring"
@@ -122,12 +144,42 @@
           ]
         },
         {
+          "key": "pg-metrics",
+          "label": "Modern PG metrics (14–19)",
+          "us": "50 metric groups collected by default in release 0.18.0 (57 defined), including 9 with version-specific SQL across PG 14–19: pg_stat_io on PG 16+ (native read_bytes/write_bytes/extend_bytes on PG 18+), pg_stat_checkpointer on PG 17+, pg_stat_statements I/O split on PG 17+, pg_stat_progress_vacuum updates on PG 17+, native pg_get_multixact_stats() on PG 19, plus pg_stat_slru, xmin_horizon and blockers, table/B-tree bloat with tail totals, autovacuum queue and pg_wal size.",
+          "usSources": [
+            {
+              "title": "Version-aware PostgreSQL 14–19 coverage",
+              "url": "/docs/monitoring/metrics#pg-version-coverage"
+            },
+            {
+              "title": "I/O statistics (pg_stat_io)",
+              "url": "/docs/monitoring/dashboards/io-statistics"
+            }
+          ]
+        },
+        {
+          "key": "host-metrics",
+          "label": "Cloud host stats (RDS, Aurora, Supabase, ClickHouse)",
+          "us": "Unified host_* CPU, memory, storage, disk read/write IOPS, throughput, latency and network stats (Dashboard 01 Host row and Dashboard 99) for Amazon RDS and Aurora (CloudWatch, optional Enhanced Monitoring, Performance Insights host_db_load, provisioned IOPS/throughput limits), Supabase primary (node_exporter) and ClickHouse Managed Postgres (PostgresServer_*). Self-managed, Helm, Cloud SQL and Azure do not emit host_* automatically.",
+          "usSources": [
+            {
+              "title": "Host metrics (RDS, Aurora, Supabase, ClickHouse)",
+              "url": "/docs/monitoring/metrics/system-metrics#host-metrics"
+            },
+            {
+              "title": "99. Host stats dashboard",
+              "url": "/docs/monitoring/dashboards/host-stats"
+            }
+          ]
+        },
+        {
           "key": "deployment",
-          "label": "Where it runs and what it collects",
+          "label": "Hosting and data privacy",
           "matrix": true,
           "matrixLabel": "Self-hosted option",
           "usV": "yes",
-          "us": "Hosted by PostgresAI, or self-hosted in your own cloud account or on your own server. It collects database metadata such as statistics, normalized query texts and wait events, not table data or query parameters.",
+          "us": "Hosted by PostgresAI, or self-hosted in your own cloud account or server. We collect database statistics, sampled waits, and normally normalized query text, not application table rows. One health check can include the first 500 characters of the raw xmin-horizon holder query by default, which can contain literals. Set postgresai.capture_query_preview=off to disable it.",
           "usSources": [
             {
               "title": "Monitoring quick start",
@@ -159,33 +211,81 @@
         },
         {
           "key": "query-analysis",
-          "label": "Query performance analysis",
+          "label": "pg_stat_statements & derived metrics",
           "matrix": true,
-          "matrixLabel": "Query analysis",
+          "matrixLabel": "Query stats (pgss)",
           "usV": "yes",
-          "us": "Top queries from pg_stat_statements by calls, execution time, planning time and rows, with a drill-down dashboard for a single query. For execution plans, Joe runs EXPLAIN on a DBLab clone.",
+          "us": "Cluster-wide pg_stat_statements collection every 30s (top 100/DB with calls >= 3 and exec_time_total >= 1000 ms; 16 core columns incl. per-query planning time/count and WAL records/FPI/bytes, buffers in bytes, PG 14-16 and 17+ block I/O time, temp I/O). Dashboard 02 derives dM/dt and dM/dc across exec/plan time, buffers, WAL and temp; Dashboard 03 covers single-query dM/dt and dM/dc; daily checkups compute %M share of the collected workload per database; other covers collected queries outside the Top-N.",
           "usSources": [
+            {
+              "title": "pg_stat_statements metrics and derived metrics",
+              "url": "/docs/monitoring/metrics/pg-stat-statements#derived-metrics"
+            },
             {
               "title": "Query performance analysis dashboard",
               "url": "/docs/monitoring/dashboards/query-analysis"
             },
             {
+              "title": "How to work with pg_stat_statements (Part 1)",
+              "url": "/docs/postgres-howtos/performance-optimization/monitoring/pg-stat-statements-part-1"
+            }
+          ]
+        },
+        {
+          "key": "prod-plans",
+          "label": "Production EXPLAIN plans",
+          "matrix": true,
+          "matrixLabel": "Production plans",
+          "usV": "no",
+          "us": "Not collected from production monitoring. To inspect execution plans safely, Joe runs EXPLAIN on a separately provisioned DBLab clone.",
+          "usSources": [
+            {
               "title": "Joe bot",
               "url": "/docs/joe-bot"
+            },
+            {
+              "title": "PostgresAI monitoring overview",
+              "url": "/docs/monitoring"
+            }
+          ]
+        },
+        {
+          "key": "log-analysis",
+          "label": "PostgreSQL log analysis",
+          "matrix": true,
+          "matrixLabel": "Log analysis",
+          "usV": "no",
+          "us": "Not supported. PostgresAI monitoring reads PostgreSQL statistics views and does not ingest PostgreSQL log files.",
+          "usSources": [
+            {
+              "title": "What PostgresAI monitoring collects",
+              "url": "/docs/monitoring#what-it-collects"
             }
           ]
         },
         {
           "key": "wait-events",
-          "label": "Wait event analysis",
+          "label": "Wait events, ASH, AAS & CPU*",
           "matrix": true,
-          "matrixLabel": "Wait events",
+          "matrixLabel": "Wait events (ASH)",
           "usV": "yes",
-          "us": "An ASH-style wait event dashboard built from samples of pg_stat_activity. No extra extension is needed.",
+          "us": "ASH wait events sampled from pg_stat_activity every 15s (stored at 15s on Helm, 30s default scrape in Docker Compose) with no extra extension, drilling from wait_event_type to wait_event to query_id; companion lock_waits every 30s tracks blocker_pid and blocker_query_id. Active sessions with NULL wait_event are labeled CPU* (not plain CPU) to flag uninstrumented waits (gaps.wait.events). Console computes vCPU-normalized 1-minute peak/p99 AAS.",
           "usSources": [
             {
               "title": "Wait event analysis dashboard",
               "url": "/docs/monitoring/dashboards/wait-events"
+            },
+            {
+              "title": "Wait event metrics and AAS health matrix",
+              "url": "/docs/monitoring/metrics/wait-events#average-active-sessions-aas-health-matrix"
+            },
+            {
+              "title": "Lock contention dashboard",
+              "url": "/docs/monitoring/dashboards/lock-contention"
+            },
+            {
+              "title": "PostgreSQL wait event instrumentation gaps",
+              "url": "https://gaps.wait.events/"
             }
           ]
         },
@@ -195,7 +295,7 @@
           "matrix": true,
           "matrixLabel": "Health checks",
           "usV": "yes",
-          "us": "Scheduled checkup reports on settings, autovacuum and bloat, and indexes (invalid, unused, redundant). Each finding becomes an Issue with severity, evidence and a specific fix.",
+          "us": "Daily checkups (plus weekly Monday reviews) cover settings, autovacuum, xmin-horizon blockers, wraparound, table and index bloat, invalid/unused/redundant indexes, I/O (pg_stat_io) and top queries. Findings can become Issues with severity, evidence and a recommended next step; not every check has an automated fix.",
           "usSources": [
             {
               "title": "Checkup reports",
@@ -213,7 +313,7 @@
           "matrix": true,
           "matrixLabel": "Agent access",
           "usV": "yes",
-          "us": "The postgresai CLI (alias pgai) and an MCP server with tools for Issues, action items and checkup reports. The setup guide covers Cursor, Claude Code, Windsurf and Codex.",
+          "us": "The 16-tool MCP server gives Cursor, Claude Code, Windsurf and Codex access to Issues, action items, checkup reports, files and deployment; the postgresai CLI (alias pgai) adds historical PromQL queries (pgai promql) and local express checkups.",
           "usSources": [
             {
               "title": "How to install MCP for AI coding tools",
@@ -230,12 +330,16 @@
           "label": "Testing a fix before production",
           "matrix": true,
           "matrixLabel": "Test on a copy",
-          "usV": "yes",
-          "us": "With DBLab Engine, a separate open-source product: a full-size thin clone of the database in seconds, where an index or query change can be run on real data. DBLab is set up and priced separately.",
+          "usV": "separate",
+          "us": "Requires DBLab Engine, a separate open-source product set up and priced separately. After initial seeding onto a DBLab host, thin clones let you rehearse an index or query change on representative data. Clones share one host on copy-on-write storage, so timings should not be assumed to match production.",
           "usSources": [
             {
               "title": "DBLab Engine",
               "url": "/docs/database-lab"
+            },
+            {
+              "title": "Query timing on clones and in production",
+              "url": "/docs/database-lab/timing-estimator"
             },
             {
               "title": "DBLab compared with other ways to branch",
@@ -249,7 +353,7 @@
           "matrix": true,
           "matrixLabel": "Human experts",
           "usV": "yes",
-          "us": "Scale includes two expert requests a month, answered within 24 business hours. Either plan can buy a one-off pack of two requests for $500. Consulting is separate.",
+          "us": "Scale ($512/cluster/month) includes two expert requests a month, answered within 24 business hours (not 24x7 emergency coverage). Starter includes none; either plan can buy a one-off pack of two requests for $500. Ongoing consulting is separate.",
           "usSources": [
             {
               "title": "Pricing",
@@ -263,30 +367,45 @@
         },
         {
           "key": "alerts",
-          "label": "Alerts",
-          "us": "Email and Slack alerts on Starter and Scale.",
+          "label": "Alerts and on-call paging",
+          "matrix": true,
+          "matrixLabel": "On-call paging",
+          "usV": "no",
+          "us": "Hosted Starter and Scale send email and Slack notifications when Issues open or update — issue notifications, not a real-time on-call pager (keep your existing alerting). Self-hosted ships no bundled alert rules; users configure Grafana alerting themselves.",
           "usSources": [
             {
               "title": "Pricing",
               "url": "/pricing"
+            },
+            {
+              "title": "PostgresAI monitoring checkups",
+              "url": "/products/monitoring#checkups"
+            },
+            {
+              "title": "Alerting configuration",
+              "url": "/docs/monitoring/configuration/alerting"
             }
           ]
         },
         {
           "key": "retention",
           "label": "History kept",
-          "us": "14 days on Starter, 13 months on Scale, custom on Enterprise.",
+          "us": "14 days on Starter, 13 months on Scale, custom on Enterprise. Self-hosted retention defaults to 14 days and is configurable. Historical baselines build up over time after setup.",
           "usSources": [
             {
               "title": "Pricing",
               "url": "/pricing"
+            },
+            {
+              "title": "Metrics retention",
+              "url": "/docs/monitoring/getting-started/requirements#metrics-retention"
             }
           ]
         },
         {
           "key": "compliance",
           "label": "Security attestations",
-          "us": "SOC 2 Type 2 examination completed for the Security and Availability criteria, covering March 4 to June 4, 2026. The SOC 3 report is public.",
+          "us": "SOC 2 Type 2 examination completed for the Security and Availability criteria, covering March 4 to June 4, 2026 for the PostgresAI Platform. The SOC 3 report is public.",
           "usSources": [
             {
               "title": "Security and compliance",
@@ -300,12 +419,12 @@
         {
           "plan": "Starter",
           "price": "$16 per cluster/month",
-          "notes": "Primary only, 14-day retention, no expert requests included"
+          "notes": "Primary only, 14-day retention, no Grafana dashboards, no included expert requests"
         },
         {
           "plan": "Scale",
           "price": "$512 per cluster/month",
-          "notes": "Primary and up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, 2 expert requests a month"
+          "notes": "Primary and up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, 2 expert requests a month (24-business-hour response)"
         },
         {
           "plan": "Enterprise",
@@ -314,30 +433,83 @@
         },
         {
           "plan": "Self-hosted",
-          "price": "No licence fee",
+          "price": "No license fee",
           "notes": "Open source under Apache 2.0; you run it yourself"
         }
       ],
       "cta": [
         {
-          "label": "See plans and pricing",
-          "href": "/pricing",
+          "label": "Connect PostgresAI",
+          "href": "https://console.postgres.ai/addorg",
           "primary": true
         },
         {
-          "label": "Open the live demo",
-          "href": "https://demo.postgres.ai"
+          "label": "See how PostgresAI Issues work",
+          "href": "/docs/postgresai-howtos/how-to-work-with-issues"
         },
         {
-          "label": "Talk to us",
-          "href": "/contact"
+          "label": "Walkthrough: spike to Issue (example data)",
+          "href": "/products/monitoring#investigating-a-spike"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing"
         }
       ],
       "proofs": [
         {
+          "key": "pgss",
+          "title": "pg_stat_statements rates & per-call metrics, incl. WAL & plan",
+          "us": "Collects 16 pg_stat_statements columns every 30s (top 100/DB, calls >= 3, >= 1s total), including per-query planning time and WAL records/FPI/bytes; derives dM/dt and dM/dc in Dashboards 02/03 and %M shares of the collected workload per database in daily checkups (other = collected queries outside the Top-N).",
+          "usSources": [
+            {
+              "title": "pg_stat_statements derived metrics",
+              "url": "/docs/monitoring/metrics/pg-stat-statements#derived-metrics"
+            },
+            {
+              "title": "How to work with pg_stat_statements (Part 1)",
+              "url": "/docs/postgres-howtos/performance-optimization/monitoring/pg-stat-statements-part-1"
+            }
+          ]
+        },
+        {
+          "key": "metrics",
+          "title": "Version-aware PG 14-19 metrics plus managed host_* stats",
+          "us": "50 default metric groups (57 defined) with 9 PG 14-19 version-aware SQL groups (pg_stat_io 16/18, pg_stat_checkpointer 17, pg_get_multixact_stats() 19, SLRU, xmin-horizon blockers, bloat) plus unified host_* stats for RDS, Aurora, Supabase (primary) and ClickHouse.",
+          "usSources": [
+            {
+              "title": "Version-aware PG 14–19 coverage",
+              "url": "/docs/monitoring/metrics#pg-version-coverage"
+            },
+            {
+              "title": "Host metrics (RDS, Aurora, Supabase, ClickHouse)",
+              "url": "/docs/monitoring/metrics/system-metrics#host-metrics"
+            }
+          ]
+        },
+        {
+          "key": "waits",
+          "title": "ASH, vCPU-normalized AAS, and honest CPU* labels",
+          "us": "Extension-free ASH sampled every 15s (stored at 15s Helm, 30s Compose default) with query_id drill-down, 30s lock_waits blocker chains, Console vCPU-normalized 1-minute peak AAS, and CPU* labels marking uninstrumented waits (gaps.wait.events).",
+          "usSources": [
+            {
+              "title": "Wait event analysis dashboard",
+              "url": "/docs/monitoring/dashboards/wait-events"
+            },
+            {
+              "title": "AAS health matrix",
+              "url": "/docs/monitoring/metrics/wait-events#average-active-sessions-aas-health-matrix"
+            },
+            {
+              "title": "gaps.wait.events",
+              "url": "https://gaps.wait.events/"
+            }
+          ]
+        },
+        {
           "key": "fix",
-          "title": "Every finding comes with a fix",
-          "us": "Scheduled checkups turn each finding into an Issue with severity, evidence and a specific fix.",
+          "title": "Checkups turn findings into tracked Issues",
+          "us": "Scheduled checkups turn findings into Issues with severity, evidence and a recommended next step (not every check has an automated fix), readable by humans and AI agents.",
           "usSources": [
             {
               "title": "Checkup reports",
@@ -351,23 +523,23 @@
         },
         {
           "key": "test",
-          "title": "Test the fix on a full-size copy first",
-          "us": "With DBLab Engine, a separate open-source product, an index or query change runs on a full-size thin clone of the database, created in seconds, before it reaches production.",
+          "title": "Rehearse fixes on a separate DBLab thin clone",
+          "us": "With DBLab Engine, a separate open-source product set up and priced separately, you can rehearse an index or query change on a thin clone of representative data before production (timings on a shared copy-on-write host should not be assumed to match production).",
           "usSources": [
             {
               "title": "DBLab Engine",
               "url": "/docs/database-lab"
             },
             {
-              "title": "DBLab compared with other ways to branch",
-              "url": "/compare#branching"
+              "title": "Timing caveat",
+              "url": "/docs/database-lab/timing-estimator"
             }
           ]
         },
         {
           "key": "experts",
-          "title": "PostgreSQL experts on the plan",
-          "us": "Scale includes two expert requests a month, answered within 24 business hours. Either plan can buy a one-off pack of two requests for $500.",
+          "title": "PostgreSQL experts on the Scale plan",
+          "us": "Scale ($512/cluster/month) includes two expert requests a month, answered within 24 business hours (not emergency paging). Either plan can buy a one-off pack of two requests for $500.",
           "usSources": [
             {
               "title": "Pricing",
@@ -381,8 +553,8 @@
         },
         {
           "key": "open",
-          "title": "Open source, no licence fee to self-host",
-          "us": "The monitoring software is open source under Apache 2.0, so self-hosting it carries no licence fee.",
+          "title": "Open source, no license fee to self-host",
+          "us": "The monitoring software is open source under Apache 2.0, so self-hosting it carries no license fee.",
           "usSources": [
             {
               "title": "postgresai repository",
@@ -396,8 +568,8 @@
         },
         {
           "key": "anywhere",
-          "title": "The same checks wherever Postgres runs",
-          "us": "Amazon RDS and Aurora, Google Cloud SQL, Azure Database for PostgreSQL, Supabase, Tiger Data, self-managed servers and Postgres running on Kubernetes.",
+          "title": "Same checks across clouds and self-managed PG 14+",
+          "us": "Supports PostgreSQL 14-18 (19 tested through RC1; 19.0 GA validation in progress) on Amazon RDS and Aurora (PrivateLink on Scale for single-instance RDS), Cloud SQL, Azure, Supabase, ClickHouse Managed Postgres, Tiger Data, self-managed and Kubernetes.",
           "usSources": [
             {
               "title": "PostgresAI monitoring overview",
@@ -407,8 +579,8 @@
         },
         {
           "key": "agents",
-          "title": "An AI agent can work through the findings",
-          "us": "The postgresai CLI and an MCP server give an agent the Issues, action items and checkup reports. The setup guide covers Cursor, Claude Code, Windsurf and Codex.",
+          "title": "16-tool MCP for Issues/reports plus CLI PromQL",
+          "us": "The 16-tool MCP server gives Cursor, Claude Code, Windsurf and Codex access to Issues, action items, checkup reports and deployment; the CLI (pgai promql) adds historical PromQL queries.",
           "usSources": [
             {
               "title": "How to install MCP for AI coding tools",
@@ -422,34 +594,23 @@
         },
         {
           "key": "data",
-          "title": "Metadata only, and it can stay with you",
-          "us": "It collects database metadata such as statistics, normalized query texts and wait events, not table data or query parameters. A self-hosted install keeps the metrics on your own infrastructure.",
+          "title": "Metadata-first privacy, self-hostable on your infra",
+          "us": "Collects stats, sampled waits and normally normalized SQL, not table rows (one health check includes the first 500 chars of the raw xmin-horizon holder query by default; disable with postgresai.capture_query_preview=off). Self-hosting keeps all metrics on your own infrastructure.",
           "usSources": [
-            {
-              "title": "Monitoring quick start",
-              "url": "/docs/monitoring/getting-started"
-            },
             {
               "title": "Data privacy: metadata only",
               "url": "/docs/monitoring#data-privacy-metadata-only"
-            }
-          ]
-        },
-        {
-          "key": "waits",
-          "title": "Wait events with no extra extension",
-          "us": "An ASH-style wait event dashboard built from samples of pg_stat_activity. No extra extension is needed.",
-          "usSources": [
+            },
             {
-              "title": "Wait event analysis dashboard",
-              "url": "/docs/monitoring/dashboards/wait-events"
+              "title": "Monitoring quick start",
+              "url": "/docs/monitoring/getting-started"
             }
           ]
         },
         {
           "key": "price",
-          "title": "A published price per cluster",
-          "us": "Starter is $16 per cluster a month. Scale is $512 per cluster a month and covers a primary and up to 5 replicas. Self-hosting the open-source software carries no licence fee.",
+          "title": "Published per-cluster pricing",
+          "us": "Starter is $16/cluster/month (primary only, 14d, no Grafana). Scale is $512/cluster/month (primary + up to 5 replicas, 13m history, Grafana, 2 expert requests/month). Self-hosting carries no license fee.",
           "usSources": [
             {
               "title": "Pricing",
@@ -459,57 +620,35 @@
         },
         {
           "key": "history",
-          "title": "13 months of history",
-          "us": "Scale keeps 13 months of history.",
+          "title": "13 months of history on Scale",
+          "us": "Scale keeps 13 months of history (Starter keeps 14 days; self-hosted retention is configurable). Historical baselines build over time after setup.",
           "usSources": [
             {
               "title": "Pricing",
               "url": "/pricing"
+            },
+            {
+              "title": "Metrics retention",
+              "url": "/docs/monitoring/getting-started/requirements#metrics-retention"
             }
           ]
         }
       ],
       "tryIt": {
-        "title": "Check it on your own database",
-        "terminal": [
-          {
-            "kind": "cmd",
-            "text": "npx postgresai@latest checkup postgresql://user@host:5432/db --no-upload"
-          },
-          {
-            "kind": "dim",
-            "text": "# health checks run from your terminal, including:"
-          },
-          {
-            "kind": "dim",
-            "text": "#   F002  Autovacuum: transaction ID wraparound check"
-          },
-          {
-            "kind": "dim",
-            "text": "#   F004  Autovacuum: heap bloat (estimated)"
-          },
-          {
-            "kind": "dim",
-            "text": "#   H001  Invalid indexes"
-          },
-          {
-            "kind": "dim",
-            "text": "#   H002  Unused indexes"
-          },
-          {
-            "kind": "dim",
-            "text": "#   H004  Redundant indexes"
-          }
-        ],
-        "text": "The express checkup works with PostgreSQL 14 or newer. With --no-upload it needs no account and sends no report data to PostgresAI. It needs Node.js 18 or newer and a database role with pg_monitor. Compare what it finds with what your current tool shows for the same database.",
+        "title": "Set up PostgresAI monitoring",
+        "text": "Start in PostgresAI Console and choose “Set up with your AI agent”. For deployment options and prerequisites, use the monitoring getting-started guide.",
         "links": [
           {
-            "label": "Live demo (login demo, password demo)",
-            "href": "https://demo.postgres.ai"
+            "label": "Open PostgresAI Console",
+            "href": "https://console.postgres.ai/addorg"
           },
           {
-            "label": "Checkup command reference",
-            "href": "/docs/reference-guides/postgresai-cli-reference#command-checkup"
+            "label": "Monitoring getting started",
+            "href": "/docs/monitoring/getting-started"
+          },
+          {
+            "label": "See how PostgresAI Issues work",
+            "href": "/docs/postgresai-howtos/how-to-work-with-issues"
           }
         ]
       },
@@ -518,7 +657,7 @@
         "width": 1268,
         "height": 906,
         "alt": "The Issues list in the PostgresAI Console: unused indexes consuming 19.2 GiB, redundant indexes that can be deleted to save 3.76 GiB, an invalid index and estimated index bloat, each opened by a checkup.",
-        "caption": "Checkup findings as Issues in the PostgresAI Console.",
+        "caption": "Checkup findings as Issues in the PostgresAI Console (illustrative Console view).",
         "href": "/docs/postgresai-howtos/how-to-work-with-issues"
       }
     },
@@ -527,7 +666,12 @@
       "productUrl": "/products/dblab_engine",
       "prefix": "dblab-vs-",
       "label": "DBLab vs database branching, cloning and test data tools",
-      "intro": "DBLab Engine gives every developer, CI job and AI agent a full-size, writable copy of a PostgreSQL database in seconds, from any Postgres source, on a machine you control. These pages compare it with other ways to get a copy to test on.",
+      "intro": "DBLab Engine seeds a copy of a compatible PostgreSQL 10+ source onto a host you control, then creates writable thin clones from chosen snapshots for developers, CI jobs and AI agents. These pages compare it with other ways to get a copy to test on.",
+      "limits": [
+        "DBLab supports compatible PostgreSQL 10+ sources (subject to matching version, extensions and network access).",
+        "DBLab SE is limited to 2,000 GiB per instance and a single user. All DBLab clones share one machine on copy-on-write storage, so timings on a clone should not be assumed to match production.",
+        "Managed services such as Amazon RDS are seeded to a separate DBLab host with dump and restore (first seeding takes about 1 TiB an hour) and refreshed in full in logical mode."
+      ],
       "groups": [
         {
           "key": "hosted",
@@ -554,7 +698,7 @@
         {
           "key": "scope",
           "label": "What it is",
-          "us": "Open-source software that gives every developer, CI job and AI agent a writable, full-size copy of a PostgreSQL database in seconds. Thin clones share one physical copy of the data on one machine.",
+          "us": "Open-source software that seeds a copy of a compatible PostgreSQL 10+ database onto a host you control and serves writable thin clones from chosen snapshots. Clones share one physical copy of the data on one machine.",
           "usSources": [
             {
               "title": "DBLab Engine",
@@ -570,9 +714,9 @@
           "key": "source",
           "label": "Which databases it can copy",
           "matrix": true,
-          "matrixLabel": "Any Postgres source",
+          "matrixLabel": "External PG 10+ source",
           "usV": "yes",
-          "us": "Any PostgreSQL from version 10 up, wherever it runs. Managed services such as Amazon RDS, Aurora, Cloud SQL and Supabase are copied with dump and restore; self-managed servers can also be copied physically with WAL-G, pgBackRest or pg_basebackup.",
+          "us": "Compatible PostgreSQL 10+ sources (subject to matching version, extensions and network access). Managed services such as Amazon RDS, Aurora, Cloud SQL and Supabase are seeded to the DBLab host with dump and restore (logical mode); self-managed servers can also use physical mode with WAL-G, pgBackRest or pg_basebackup.",
           "usSources": [
             {
               "title": "DBLab data sources",
@@ -587,7 +731,7 @@
         {
           "key": "mechanism",
           "label": "How a copy is made",
-          "us": "Copy-on-write in the file system, with ZFS or LVM. Clones share unchanged blocks, so a clone takes extra disk space only for what it changes.",
+          "us": "Copy-on-write in the file system, with ZFS or LVM, on the DBLab host. Subsequent clones share unchanged blocks from a chosen snapshot, taking extra disk space only for what each clone changes.",
           "usSources": [
             {
               "title": "DBLab Engine",
@@ -598,7 +742,7 @@
         {
           "key": "speed",
           "label": "Time to get a copy",
-          "us": "A few seconds whatever the database size: under 2 seconds for a 10 TiB database with one user, up to 30 seconds with 15 users at once. The first copy of the source is slow; about 1 TiB an hour is a good speed.",
+          "us": "First seeding onto the DBLab host is slow (about 1 TiB an hour is a good speed). After seeding, subsequent thin clones are fast: in one documented 10 TiB example, under 2 seconds for one user and up to 30 seconds with 15 concurrent users. Clone creation speed and data freshness depend on host hardware and refresh mode.",
           "usSources": [
             {
               "title": "DBLab Engine",
@@ -616,7 +760,7 @@
           "matrix": true,
           "matrixLabel": "Full-size data",
           "usV": "yes",
-          "us": "The whole database as of the chosen snapshot. Physical mode can follow the source continuously; logical mode is refreshed in full, on a schedule.",
+          "us": "The whole database as of the chosen snapshot. Physical mode follows a self-managed source continuously; logical mode (used for managed services) refreshes in full on a schedule.",
           "usSources": [
             {
               "title": "DBLab Engine",
@@ -634,7 +778,7 @@
           "matrix": true,
           "matrixLabel": "Masking",
           "usV": "yes",
-          "us": "Documented options: load an anonymized dump, or apply SQL transformations or PostgreSQL Anonymizer before snapshots are taken. You define the rules.",
+          "us": "Documented options: load an anonymized dump, or apply SQL transformations or PostgreSQL Anonymizer before snapshots are taken. You define and enforce the masking rules; no built-in PII discovery is included.",
           "usSources": [
             {
               "title": "Data masking and obfuscation",
@@ -681,7 +825,7 @@
           "matrix": true,
           "matrixLabel": "Self-hosted",
           "usV": "yes",
-          "us": "On a machine you control, in any cloud or on-premises. DBLab SE installs from the PostgresAI Console or AWS Marketplace.",
+          "us": "On a separate machine you control, in any cloud or on-premises. DBLab SE installs from the PostgresAI Console or AWS Marketplace.",
           "usSources": [
             {
               "title": "DBLab Engine",
@@ -710,7 +854,7 @@
         {
           "key": "limits",
           "label": "Documented limits",
-          "us": "DBLab SE: 2,000 GiB per instance and a single user. All clones share one machine, and copy-on-write storage has different I/O performance, so timings on a clone should not be compared directly with production.",
+          "us": "DBLab SE: 2,000 GiB per instance and a single user. All clones share one machine on copy-on-write storage, so I/O performance differs from production; verify Postgres version, settings, extensions and statistics and measure plans rather than assuming production-equivalent timings.",
           "usSources": [
             {
               "title": "Pricing",
@@ -725,7 +869,7 @@
         {
           "key": "cost-model",
           "label": "What you pay for",
-          "us": "One machine and one physical copy of the data, however many clones run. DBLab SE is billed hourly by the size of that machine, not by database size or number of clones.",
+          "us": "One machine and one physical copy of the data, however many clones run (subject to shared-host CPU, RAM and disk contention). DBLab SE is billed hourly by the size of that machine, not by database size or number of clones.",
           "usSources": [
             {
               "title": "Pricing",
@@ -759,7 +903,7 @@
           "primary": true
         },
         {
-          "label": "Open the demo",
+          "label": "Open the DBLab demo",
           "href": "https://demo.dblab.dev"
         },
         {
@@ -770,8 +914,8 @@
       "proofs": [
         {
           "key": "any-source",
-          "title": "Clones the Postgres you already run",
-          "us": "Any PostgreSQL from version 10 up, wherever it runs: Amazon RDS, Aurora, Cloud SQL, Supabase or your own servers.",
+          "title": "Seeds from compatible PG 10+ sources",
+          "us": "Seeds onto a separate DBLab host from compatible PostgreSQL 10+ sources (Amazon RDS, Aurora, Cloud SQL, Supabase or self-managed), using logical full refresh for managed services or continuous physical mode for self-managed.",
           "usSources": [
             {
               "title": "DBLab data sources",
@@ -785,8 +929,8 @@
         },
         {
           "key": "seconds",
-          "title": "The whole database, in seconds",
-          "us": "A clone takes a few seconds whatever the database size: under 2 seconds for a 10 TiB database with one user.",
+          "title": "Fast thin clones after initial seeding",
+          "us": "After the initial seeding (~1 TiB/hour), subsequent thin clones are fast: in one documented 10 TiB example, under 2 seconds for one user and up to 30 seconds with 15 concurrent users (clones share one copy-on-write host).",
           "usSources": [
             {
               "title": "DBLab Engine",
@@ -868,7 +1012,7 @@
         {
           "key": "masking",
           "title": "Masking by rules you define",
-          "us": "Load an anonymized dump, or apply SQL transformations or PostgreSQL Anonymizer before snapshots are taken.",
+          "us": "Load an anonymized dump, or apply SQL transformations or PostgreSQL Anonymizer before snapshots are taken (you author and enforce the rules).",
           "usSources": [
             {
               "title": "Data masking and obfuscation",
@@ -878,8 +1022,8 @@
         },
         {
           "key": "data",
-          "title": "All the data, not a sample",
-          "us": "A clone holds the whole database as of the chosen snapshot.",
+          "title": "Full-size snapshots on your own host",
+          "us": "A clone holds the full database as of the chosen snapshot (continuous WAL sync in physical mode for self-managed; scheduled full refresh in logical mode for managed services).",
           "usSources": [
             {
               "title": "DBLab Engine",
@@ -901,14 +1045,14 @@
           },
           {
             "kind": "dim",
-            "text": "# a writable copy of the whole database,"
+            "text": "# a writable copy of the seeded snapshot,"
           },
           {
             "kind": "dim",
-            "text": "# ready for any Postgres client in seconds"
+            "text": "# ready for Postgres clients in seconds"
           }
         ],
-        "text": "The public demo runs DBLab Engine: open it with the token demo-token, create a clone and connect to it. DBLab Engine is open source, so the next step is a machine of your own.",
+        "text": "The separate DBLab public demo runs DBLab Engine: open it with the token demo-token, create a clone and connect to it. DBLab Engine is open source, so the next step is a machine of your own.",
         "links": [
           {
             "label": "Open the DBLab demo",
@@ -934,7 +1078,12 @@
       "productUrl": "/products/dblab_engine",
       "prefix": "dblab-vs-",
       "label": "DBLab and schema change tools",
-      "intro": "Schema change tools write, review and deploy migrations. DBLab runs a migration on a full-size clone first and measures how long it takes and which locks it holds. They complement each other; these pages show where each one stops.",
+      "intro": "Schema change tools write, review and deploy migrations. DBLab runs a migration on a full-size clone first and measures how long it takes and which locks it holds (keep clone I/O and shared-host timing differences in mind). They complement each other; these pages show where each one stops.",
+      "limits": [
+        "DBLab does not write, lint, version, approve or deploy production migrations; pair it with your schema-change tool.",
+        "DBLab SE is limited to 2,000 GiB per instance and a single user. All clones share one machine on copy-on-write storage, so timings on a clone should not be assumed to match production.",
+        "Managed services such as Amazon RDS are seeded to a separate DBLab host with dump and restore (first seeding takes about 1 TiB an hour) and refreshed in full in logical mode."
+      ],
       "groups": [
         {
           "key": "tools",
@@ -945,7 +1094,7 @@
         {
           "key": "scope",
           "label": "What it is",
-          "us": "Thin clones of a full-size PostgreSQL database, used to run a schema change on real data before it ships. DBLab does not write, order or deploy migrations.",
+          "us": "Thin clones of a seeded PostgreSQL database, used to rehearse a schema change on representative data before it ships. DBLab does not write, order or deploy migrations.",
           "usSources": [
             {
               "title": "DBLab Engine",
@@ -963,7 +1112,7 @@
           "matrix": true,
           "matrixLabel": "Runs on full-size data",
           "usV": "yes",
-          "us": "DB Migration Checker applies pending migrations to a full-size clone in CI and collects statistics from the run.",
+          "us": "DB Migration Checker applies pending migrations to a full-size clone in CI and collects statistics from the run (verify settings and measure plans rather than assuming identical production timings).",
           "usSources": [
             {
               "title": "DB Migration Checker",
@@ -1005,7 +1154,7 @@
           "matrix": true,
           "matrixLabel": "Deploys migrations",
           "usV": "no",
-          "us": "Not provided. Keep your migration tool; a clone is an ordinary PostgreSQL server that any tool can connect to.",
+          "us": "Not provided. Keep your migration tool; a clone is an ordinary PostgreSQL server that standard migration tools can connect to.",
           "usSources": [
             {
               "title": "DBLab Engine",
@@ -1093,7 +1242,7 @@
           "primary": true
         },
         {
-          "label": "Open the demo",
+          "label": "Open the DBLab demo",
           "href": "https://demo.dblab.dev"
         },
         {
@@ -1171,14 +1320,14 @@
           },
           {
             "kind": "dim",
-            "text": "# a writable copy of the whole database,"
+            "text": "# a writable copy of the seeded snapshot,"
           },
           {
             "kind": "dim",
-            "text": "# ready for any Postgres client in seconds"
+            "text": "# ready for Postgres clients in seconds"
           }
         ],
-        "text": "The public demo runs DBLab Engine: open it with the token demo-token, create a clone and connect to it. DBLab Engine is open source, so the next step is a machine of your own.",
+        "text": "The separate DBLab public demo runs DBLab Engine: open it with the token demo-token, create a clone and connect to it. DBLab Engine is open source, so the next step is a machine of your own.",
         "links": [
           {
             "label": "Open the DBLab demo",

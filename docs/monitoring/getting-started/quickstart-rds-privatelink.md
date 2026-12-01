@@ -45,7 +45,7 @@ wait events. It never reads your data or raw query parameters. See
 :::caution What this flow supports
 - **Single-instance Amazon RDS only.** A Multi-AZ instance (primary plus standby) counts as a
   single instance and is supported. Aurora clusters are not supported by this flow yet.
-- **PostgreSQL 14 through 19** (19 is a pre-release; see
+- **PostgreSQL 14 through 18** (plus 19 tested through RC1; 19.0 GA validation in progress — see
   [supported Postgres versions](/docs/monitoring/#supported-postgres-versions)).
 - **Standard (commercial) AWS Regions only.** AWS GovCloud and the China Regions are separate AWS
   partitions, and PrivateLink cannot connect across partitions. If your database runs there,

@@ -9,12 +9,14 @@
     "group": "provider",
     "status": "discontinued",
     "statusNote": "AWS states that Amazon DevOps Guru stopped accepting new customers on October 29, 2026. Existing customers can keep using it until September 30, 2027; after that the console and API are no longer available and past insights cannot be retrieved. AWS recommends Amazon CloudWatch for anomaly detection and alerting, and Amazon DevOps Agent for operational investigation.",
-    "statusSources": [1]
+    "statusSources": [
+      1
+    ]
   },
-  "checkedOn": "2026-11-18",
+  "checkedOn": "2026-11-26",
   "title": "PostgresAI vs Amazon DevOps Guru for RDS: any cloud vs ML on RDS (closing)",
   "description": "DevOps Guru for RDS finds anomalies in Aurora and RDS for PostgreSQL with ML and closed to new customers in October 2026. PostgresAI is open source, for any provider.",
-  "summary": "Amazon DevOps Guru for RDS uses machine learning on Performance Insights data to detect anomalies in Aurora and RDS for PostgreSQL and recommends an investigation or a fix. AWS closed it to new customers on October 29, 2026 and ends support on September 30, 2027, recommending CloudWatch and Amazon DevOps Agent instead. PostgresAI monitors PostgreSQL on any provider, runs scheduled checkups and turns findings into Issues. Existing DevOps Guru users can keep both until the end date.",
+  "summary": "Amazon DevOps Guru for RDS uses machine learning on Performance Insights data to detect anomalies in Aurora and RDS for PostgreSQL and recommends an investigation or a fix. AWS closed it to new customers on October 29, 2026 and ends support on September 30, 2027, recommending CloudWatch and Amazon DevOps Agent instead. PostgresAI monitors PostgreSQL on any provider, runs scheduled checkups and turns findings into Issues. Existing DevOps Guru users can keep both until the end date. Pick PostgresAI when you want Apache 2.0 self-hosting, PG 14-19 version-aware metrics, ASH with CPU*, daily checkups or human Postgres experts.",
   "chooseThem": [
     "Existing customers can keep using it until September 30, 2027, with security patches, critical bug fixes and AWS Support during that period.",
     "Reactive insights flag anomalous DB load as it happens and point to a specific high-load SQL statement, wait event, CPU capacity or idle-in-transaction sessions.",
@@ -26,98 +28,182 @@
     {
       "key": "anywhere",
       "them": "AWS states that DevOps Guru for RDS gives detailed analysis and recommendations only for Amazon Aurora and RDS for PostgreSQL instances, and DevOps Guru stopped accepting new customers on October 29, 2026.",
-      "sources": [3, 1]
+      "sources": [
+        3,
+        1
+      ]
     },
     {
       "key": "open",
       "them": "DevOps Guru is a fully managed AWS operations service. After September 30, 2027 its console and API are no longer available and insights it generated can no longer be retrieved.",
-      "sources": [14, 1]
+      "sources": [
+        14,
+        1
+      ]
     },
     {
       "key": "test",
       "them": "DevOps Guru for RDS recommends corrective actions such as more CPU capacity, and AWS recommends testing any change on a test instance before production. The sources we reviewed do not describe a way to do that in DevOps Guru.",
-      "sources": [6]
+      "sources": [
+        6
+      ]
     },
     {
       "key": "agents",
       "them": "The DevOps Guru API lists insights and can feed other tools. AWS states that the API will no longer be available after September 30, 2027, and that integrations built on it will stop returning data.",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     }
   ],
   "rows": [
     {
       "key": "scope",
       "them": "A feature of Amazon DevOps Guru that analyzes Performance Insights metrics with machine learning and statistical analysis, publishes anomalies as reactive or proactive insights, and recommends an investigation or a corrective action. Closed to new customers since October 29, 2026.",
-      "sources": [4, 8, 1]
+      "sources": [
+        4,
+        8,
+        1
+      ]
     },
     {
       "key": "platforms",
       "v": "no",
       "them": "Amazon RDS and Aurora only. AWS states that DevOps Guru for RDS gives detailed analysis and recommendations only for Amazon Aurora and RDS for PostgreSQL instances.",
-      "sources": [3]
+      "sources": [
+        3
+      ]
+    },
+    {
+      "key": "pg-metrics",
+      "them": "Analyzes Amazon RDS and Aurora Performance Insights DB load and RDS telemetry to surface anomalies (AWS announced end of support for DevOps Guru). Table/index bloat estimates, SLRU and PG 18/19 view coverage are not documented in the sources we reviewed.",
+      "sources": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "host-metrics",
+      "them": "Ingests AWS CloudWatch and RDS/Aurora host metrics inside AWS only (end of support announced; does not monitor Supabase, ClickHouse Managed Postgres, Cloud SQL or self-managed hosts).",
+      "sources": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "key": "deployment",
       "v": "no",
       "them": "Part of Amazon DevOps Guru, which AWS describes as \"a fully managed operations service\". It is enabled per account and Region, or scoped by CloudFormation stacks or tags. It reads Performance Insights data, which must be turned on for each DB instance.",
-      "sources": [14, 7, 9]
+      "sources": [
+        14,
+        7,
+        9
+      ]
     },
     {
       "key": "open-source",
       "v": "na",
       "them": "Does not apply: DevOps Guru for RDS is a feature of Amazon DevOps Guru, an AWS cloud service.",
-      "sources": [2]
+      "sources": [
+        2
+      ]
     },
     {
       "key": "query-analysis",
       "v": "partial",
       "them": "An anomaly can point to a specific high-load SQL statement to investigate. The query data comes from Performance Insights; the sources do not describe a separate query analysis view in DevOps Guru.",
-      "sources": [4, 6]
+      "sources": [
+        4,
+        6
+      ]
+    },
+    {
+      "key": "prod-plans",
+      "v": "nd",
+      "them": "Not documented in the sources we reviewed.",
+      "sources": [
+        4,
+        6
+      ]
+    },
+    {
+      "key": "log-analysis",
+      "v": "nd",
+      "them": "Not documented in the sources we reviewed. Analysis relies on Performance Insights telemetry.",
+      "sources": [
+        4,
+        6
+      ]
     },
     {
       "key": "wait-events",
       "v": "partial",
       "them": "Recommendations can name specific wait events to investigate and link to the AWS wait event tuning guides. The wait event data itself comes from Performance Insights.",
-      "sources": [6, 5]
+      "sources": [
+        6,
+        5
+      ]
     },
     {
       "key": "health-checks",
       "v": "yes",
       "them": "Reactive and proactive insights with a severity, metric graphs against a learned threshold and recommended actions, such as increasing CPU capacity, tuning application pool settings or closing idle-in-transaction sessions.",
-      "sources": [4, 5, 6, 13]
+      "sources": [
+        4,
+        5,
+        6,
+        13
+      ]
     },
     {
       "key": "agent-interface",
       "v": "partial",
       "them": "The DevOps Guru API can export insights to other tools. AWS states the API will no longer be available after September 30, 2027. The sources we reviewed do not describe an MCP server.",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     },
     {
       "key": "test-fix",
       "v": "nd",
       "them": "Not documented in the sources we reviewed. AWS recommends testing any change on a test instance before production, but the sources do not describe a way to do it in DevOps Guru.",
-      "sources": [6]
+      "sources": [
+        6
+      ]
     },
     {
       "key": "expert-help",
       "v": "partial",
       "them": "AWS continues to offer support through AWS Support channels until September 30, 2027. The sources we reviewed do not describe PostgreSQL consulting beyond AWS Support plans.",
-      "sources": [1, 11]
+      "sources": [
+        1,
+        11
+      ]
     },
     {
       "key": "alerts",
       "them": "Notifications about events such as a new insight go to one or two Amazon SNS topics that you choose when you set it up.",
-      "sources": [9]
+      "sources": [
+        9
+      ],
+      "v": "partial"
     },
     {
       "key": "retention",
       "them": "Not documented in the sources we reviewed. AWS states that insights are not retrievable after September 30, 2027, and recommends exporting them before that date.",
-      "sources": [1, 8]
+      "sources": [
+        1,
+        8
+      ]
     },
     {
       "key": "compliance",
       "them": "Amazon DevOps Guru is listed as in scope on the AWS SOC services-in-scope page.",
-      "sources": [12]
+      "sources": [
+        12
+      ]
     }
   ],
   "pricing": [
@@ -125,13 +211,17 @@
       "plan": "RDS DB instance",
       "price": "$0.0042 per resource per hour",
       "notes": "Resource Price Group B; you pay for AWS resource hours analyzed, for each active resource",
-      "sources": [10]
+      "sources": [
+        10
+      ]
     },
     {
       "plan": "API calls",
       "price": "$0.000040 per API call",
       "notes": "$0.40 for 10,000 calls",
-      "sources": [10]
+      "sources": [
+        10
+      ]
     }
   ],
   "pricingNote": "The AWS Free Tier includes 7,200 resource hours for each of price groups A and B and 10,000 API calls a month for 3 months. New customers cannot sign up after October 29, 2026.",
@@ -140,27 +230,39 @@
     {
       "q": "What happened to Amazon DevOps Guru for RDS?",
       "a": "AWS stopped accepting new DevOps Guru customers on October 29, 2026. Existing customers can use it until September 30, 2027; after that the console and API are no longer available and past insights cannot be retrieved.",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     },
     {
       "q": "What does AWS recommend instead of DevOps Guru?",
       "a": "Amazon CloudWatch for metric anomaly detection and alerting, and Amazon DevOps Agent for AI-assisted operational investigation. AWS also says to remove DevOps Guru resources from CloudFormation, CDK or Terraform templates before end of support.",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     },
     {
       "q": "Which PostgreSQL databases does DevOps Guru for RDS support?",
       "a": "Aurora PostgreSQL and RDS for PostgreSQL. AWS states that detailed analysis and recommendations are given only for Amazon Aurora and RDS for PostgreSQL instances, and that Performance Insights must be turned on for each DB instance.",
-      "sources": [3, 7]
+      "sources": [
+        3,
+        7
+      ]
     },
     {
       "q": "What does DevOps Guru for RDS cost?",
       "a": "An RDS DB instance is billed at $0.0042 per resource-hour analyzed, and API calls at $0.000040 each. New customers cannot sign up after October 29, 2026.",
-      "sources": [10, 1]
+      "sources": [
+        10,
+        1
+      ]
     },
     {
       "q": "Can I use PostgresAI and DevOps Guru together?",
       "a": "Yes, until DevOps Guru ends. PostgresAI monitoring supports Amazon RDS and Aurora, so both can watch the same database; PostgresAI adds checkups, Issues and expert help.",
-      "sources": [1]
+      "sources": [
+        1
+      ]
     }
   ],
   "sources": [

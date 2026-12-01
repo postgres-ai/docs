@@ -1,7 +1,11 @@
 import React from 'react'
 import Layout from '@theme/Layout'
+import Head from '@docusaurus/Head'
 import Link from '@docusaurus/Link'
 import Heading from '@theme/Heading'
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
+
+import JsonLd from '@site/src/components/JsonLd'
 
 import { Cta, formatDate, TryIt, VerdictMark } from './parts'
 import styles from './styles.module.css'
@@ -13,17 +17,43 @@ const TITLE = 'PostgresAI and DBLab compared with other Postgres tools'
 
 const STATUS_LABEL = { discontinued: 'Discontinued', acquired: 'Acquired' } as const
 
-// "A", "A and B", "A, B and C".
-const listOf = (items: string[]) =>
-  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
-
 export default function CompareIndex({ view }: Props): JSX.Element {
+  const { siteConfig } = useDocusaurusContext()
+  const siteUrl = siteConfig.url.replace(/\/+$/, '')
   const description =
     `${view.total} side-by-side comparisons of PostgresAI and DBLab with Postgres monitoring, AI tuning, ` +
     'database branching and schema change tools. Every row cites the other vendor\'s documentation.'
+  const allCards = view.kinds.flatMap((k) => k.groups.flatMap((g) => g.pages))
 
   return (
     <Layout title={TITLE} description={description}>
+      <Head>
+        <link rel="alternate" type="text/markdown" href={`${siteUrl}${view.markdownPath}`} />
+      </Head>
+      <JsonLd
+        data={{
+          '@graph': [
+            {
+              '@type': 'CollectionPage',
+              name: TITLE,
+              description,
+              url: siteUrl + view.path,
+              dateModified: view.checkedOn,
+            },
+            {
+              '@type': 'ItemList',
+              name: TITLE,
+              numberOfItems: allCards.length,
+              itemListElement: allCards.map((p, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: p.title,
+                url: siteUrl + p.path,
+              })),
+            },
+          ],
+        }}
+      />
       <main className={styles.page}>
         <div className={`${styles.hero} ${view.tryIt ? styles.heroSplit : ''}`}>
           <div className={styles.heroMain}>
@@ -36,7 +66,17 @@ export default function CompareIndex({ view }: Props): JSX.Element {
             </p>
             {view.cta && <Cta items={view.cta} />}
             <p className={styles.meta}>
-              Checked on <time dateTime={view.checkedOn}>{formatDate(view.checkedOn)}</time>. PostgreSQL only.
+              {view.checkedOnRange && view.checkedOnRange.min !== view.checkedOnRange.max ? (
+                <>
+                  Checked <time dateTime={view.checkedOnRange.min}>{formatDate(view.checkedOnRange.min)}</time> to{' '}
+                  <time dateTime={view.checkedOnRange.max}>{formatDate(view.checkedOnRange.max)}</time>.
+                </>
+              ) : (
+                <>
+                  Checked on <time dateTime={view.checkedOn}>{formatDate(view.checkedOn)}</time>.
+                </>
+              )}{' '}
+              PostgreSQL only. <a href={view.markdownPath}>Markdown</a>
             </p>
           </div>
           {view.tryIt && <TryIt tryIt={view.tryIt} />}
@@ -81,15 +121,15 @@ export default function CompareIndex({ view }: Props): JSX.Element {
                   At a glance
                 </Heading>
                 <p className={styles.tallyNote}>
-                  {kind.matrix.matchAll.length === 0 ? 'None' : kind.matrix.matchAll.length} of the{' '}
-                  {kind.matrix.rows.length} products {kind.matrix.matchAll.length > 1 ? 'answer' : 'answers'} Yes in
-                  all {kind.matrix.ourYes} columns where {kind.product} does.{' '}
-                  {kind.matrix.rarest.length > 0 &&
-                    `Fewest answer Yes on ${listOf(
-                      kind.matrix.rarest.map((c) => `${c.label} (${c.yes} of ${kind.matrix.rows.length})`)
-                    )}.`}
+                  {kind.matrix.rows.length} active products compared across symmetric columns.
+                  {kind.matrix.us.some((v) => v !== 'yes') &&
+                    ` These include capabilities ${kind.product} does not currently provide natively.`}
+                  {kind.matrix.discontinuedCount > 0 &&
+                    ` ${kind.matrix.discontinuedCount} discontinued ${
+                      kind.matrix.discontinuedCount === 1 ? 'product has a page' : 'products have pages'
+                    } above and ${kind.matrix.discontinuedCount === 1 ? 'is' : 'are'} omitted from this table.`}
                 </p>
-                <div className={styles.scroll}>
+                <div className={`${styles.scroll} ${styles.matrixScroll}`}>
                   <table className={`${styles.table} ${styles.matrix}`}>
                     <thead>
                       <tr>
@@ -138,10 +178,12 @@ export default function CompareIndex({ view }: Props): JSX.Element {
                   </table>
                 </div>
                 <p className={styles.note}>
-                  n/d: not documented in the sources we reviewed. n/a: does not apply. Each cell is the short form of
-                  a sourced row on that product's page; open the page for the detail and the source. We chose the
-                  columns, so they favor {kind.product}: each page also lists what the other product does that{' '}
-                  {kind.product} does not.
+                  We chose the columns.
+                  {kind.matrix.us.some((v) => v !== 'yes') &&
+                    ` These include capabilities ${kind.product} does not currently provide natively.`}
+                  {(kind.matrix.us.includes('separate') || kind.matrix.rows.some((row) => row.cells.includes('separate'))) &&
+                    ' Sep.: separate product with its own setup.'}
+                  {' '}n/d: not documented in the sources we reviewed. n/a: does not apply. Each cell is the short form of a sourced row on that product's page; open the page for the detail, limits, and primary source.
                 </p>
               </>
             )}

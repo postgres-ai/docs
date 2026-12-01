@@ -283,11 +283,10 @@ postgresai unprepare-db [conn] [options]
 Generate health-check reports directly from PostgreSQL ("express mode")
 and optionally upload them to the PostgresAI Console.
 
-Express mode supports PostgreSQL 14 through PostgreSQL 19. For PostgreSQL 19
-pre-releases, it preserves version labels such as `19rc1` while using
-`server_version_num` (`190000`) for version-aware metric selection. PostgreSQL
-19 remains a pre-release; use it for compatibility testing rather than
-production workloads until general availability.
+Express mode supports PostgreSQL 14 through PostgreSQL 18, plus PostgreSQL 19
+tested through RC1 (PostgreSQL 19 reached general availability on November 19, 2026;
+full 19.0 GA validation is in progress). It uses `server_version_num` (`190000`)
+for version-aware metric selection and preserves pre-release labels when present.
 
 **Usage**
 

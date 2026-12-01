@@ -44,6 +44,7 @@ module.exports = {
           "monitoring/dashboards/slru",
           "monitoring/dashboards/lock-contention",
           "monitoring/dashboards/io-statistics",
+          "monitoring/dashboards/host-stats",
           "monitoring/dashboards/self-monitoring",
         ],
       },

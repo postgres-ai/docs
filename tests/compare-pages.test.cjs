@@ -5,7 +5,7 @@ const {test} = require('node:test');
 
 const {loadCompare, validatePage, validateOurSide} = require('../plugins/compare-pages/load');
 const {buildPageView, buildIndexView, orderedPages} = require('../plugins/compare-pages/view');
-const {renderPage} = require('../plugins/compare-pages/markdown');
+const {renderPage, renderIndex} = require('../plugins/compare-pages/markdown');
 const {readUs, makePage, makeDataDir} = require('./helpers/compare-fixture.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -42,8 +42,60 @@ test('our side does not name the parts PostgresAI monitoring is built from', () 
     for (const text of ours) assert.doesNotMatch(text || '', parts, page.slug);
   }
   const pgwatch = pages.find((page) => page.slug === 'postgresai-vs-pgwatch');
-  assert.match(pgwatch.disclosure, /versions released up to November 2026 use it/);
+  assert.match(pgwatch.disclosure, /in release 0\.18\.0/);
   assert.doesNotMatch(pgwatch.title + pgwatch.description, /uses pgwatch|built on pgwatch/);
+});
+
+// Retired Grafana demo must never reappear on comparison surfaces or buyer-facing docs.
+test('retired Grafana demo (demo.postgres.ai) is never emitted on comparison surfaces or docs', () => {
+  const {pages} = loadCompare();
+  const banned = /demo\.postgres\.ai|login\s+demo,\s*password\s+demo/i;
+  assert.doesNotMatch(JSON.stringify(us), banned, 'postgresai.json');
+
+  const indexView = buildIndexView(us, pages);
+  assert.doesNotMatch(JSON.stringify(indexView), banned, '/compare index view');
+
+  for (const page of pages) {
+    const view = buildPageView(page, us, pages);
+    assert.doesNotMatch(JSON.stringify(view), banned, `HTML view ${page.slug}`);
+    const md = renderPage(view, 'https://postgres.ai');
+    assert.doesNotMatch(md, banned, `Markdown twin ${page.slug}`);
+  }
+
+  // Positive checks: replacement destinations and the separate DBLab demo stay intact.
+  const monCta = us.kinds.monitoring.cta;
+  assert.equal(monCta[0].label, 'Connect PostgresAI', 'primary CTA is Connect PostgresAI');
+  assert.equal(monCta[0].href, 'https://console.postgres.ai/addorg', 'generic monitoring setup CTA');
+  assert.ok(monCta.some((c) => c.href === '/docs/postgresai-howtos/how-to-work-with-issues'), 'Issues guide CTA');
+  const supa = pages.find((p) => p.slug === 'postgresai-vs-supabase-advisors');
+  const supaView = buildPageView(supa, us, pages);
+  assert.equal(supaView.cta[0].label, 'Connect PostgresAI to Supabase');
+  assert.equal(supaView.cta[0].href, '/docs/monitoring/getting-started/quickstart-supabase');
+  assert.ok(
+    us.kinds.branching.cta.some((c) => c.href === 'https://demo.dblab.dev'),
+    'separate DBLab demo stays linked on branching pages',
+  );
+  // DBLab pages must not show monitoring-only limits.
+  const neon = pages.find((p) => p.slug === 'dblab-vs-neon');
+  const neonView = buildPageView(neon, us, pages);
+  assert.ok(
+    neonView.limits.every((l) => !/pg_stat_statements|log files/i.test(l)),
+    'DBLab pages only show DBLab limits',
+  );
+
+  // Guard buyer-facing docs & product pages from reintroducing demo.postgres.ai.
+  const scanDirs = ['docs', 'src/pages', 'src/data/compare'];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(md|mdx|tsx|ts|js|cjs|json)$/.test(entry.name)) {
+        const text = fs.readFileSync(full, 'utf8');
+        assert.doesNotMatch(text, /demo\.postgres\.ai/i, `unexpected demo.postgres.ai in ${path.relative(ROOT, full)}`);
+      }
+    }
+  };
+  for (const rel of scanDirs) walk(path.join(ROOT, rel));
 });
 
 test('prices in postgresai.json are the ones on the pricing page', () => {
@@ -148,21 +200,14 @@ test('a matrix column can be moved', () => {
   assert.match(validateOurSide(broken).join('\n'), /matrixOrder is a whole number on a matrix row/);
 });
 
-// The sentence above the matrix is counted from its cells, so it cannot say
-// more than the pages do.
+// The matrix tally is counted from the active cells, with discontinued products excluded.
 test('the matrix summary is counted from the cells', () => {
   const {pages} = loadCompare();
   for (const kind of buildIndexView(us, pages).kinds) {
     const m = kind.matrix;
     assert.equal(m.tally.length, m.columns.length);
     m.tally.forEach((n, i) => assert.equal(n, m.rows.filter((row) => row.cells[i] === 'yes').length));
-    const ours = m.us.map((v, i) => (v === 'yes' ? i : -1)).filter((i) => i >= 0);
-    assert.equal(m.ourYes, ours.length);
-    assert.deepEqual(
-      m.matchAll,
-      m.rows.filter((row) => ours.every((i) => row.cells[i] === 'yes')).map((row) => row.name),
-    );
-    for (const c of m.rarest) assert.ok(c.yes / m.rows.length <= 0.25, `${c.label} is not rare`);
+    assert.equal(m.rows.length + m.discontinuedCount, kind.count);
   }
 });
 
@@ -190,7 +235,7 @@ test('a proof needs a known key, a text and a source', () => {
     problems({proofs: [proof(keys[0]), proof(keys[1]), proof(keys[2], {sources: []})]}).join('\n'),
     /needs at least one source number/,
   );
-  assert.match(problems({proofs: [proof(keys[0]), proof(keys[1]), proof(keys[2], {them: 'Too short.'})]}).join('\n'), /must be 20-320 chars/);
+  assert.match(problems({proofs: [proof(keys[0]), proof(keys[1]), proof(keys[2], {them: 'Too short.'})]}).join('\n'), /must be 20-340 chars/);
   assert.match(
     problems({proofs: [proof(keys[0]), proof(keys[1]), proof(keys[2], {them: 'Example has a seamless setup on every cloud.'})]}).join('\n'),
     /opinion wording/,
@@ -239,10 +284,20 @@ test('our half of every proof is a fact with a link to our docs', () => {
   assert.match(out, /kinds\.branching\.proofs\.[\w-]+: opinion wording/);
 });
 
-test('opinion wording is rejected', () => {
+test('opinion wording and unconditional fix claims are rejected', () => {
   for (const text of ['A best-in-class dashboard for teams of any size.', 'It offers seamless setup on every cloud.']) {
     assert.match(problems({chooseThem: [text, text + ' Two.', text + ' Three.']}).join('\n'), /opinion wording/);
   }
+  for (const text of [
+    'Example monitors Postgres. PostgresAI gives findings a fix on every cluster, with no extra setup.',
+    'Example monitors Postgres. PostgresAI files each finding as an Issue with a fix automatically.',
+  ]) {
+    assert.match(problems({description: text}).join('\n'), /unconditional fix claim/);
+  }
+  const pgMetricsRow = makePage(us, 'monitoring').rows.map((r) =>
+    r.key === 'pg-metrics' ? {...r, them: 'Not documented in the sources we reviewed.'} : r,
+  );
+  assert.match(problems({rows: pgMetricsRow}).join('\n'), /rows\.pg-metrics\.them: start with what/);
 });
 
 test('a private repository is never linked or named', () => {
@@ -301,7 +356,7 @@ test('a page view joins our row and theirs under one question', () => {
   assert.equal(view.markdownPath, '/raw/compare/postgresai-vs-example.md');
   assert.equal(view.rows.length, us.kinds.monitoring.rows.length);
   const row = view.rows.find((r) => r.key === 'platforms');
-  assert.equal(row.label, 'Where your Postgres can run, and which versions');
+  assert.equal(row.label, 'Platforms and PG versions');
   assert.match(row.us, /Amazon RDS and Aurora/);
   assert.match(row.them, /What Example documents/);
   assert.equal(row.usV, 'yes');
@@ -346,14 +401,18 @@ test('the markdown twin carries the table, the prices and the numbered sources',
   assert.ok(md.startsWith('# PostgresAI vs Example: a made-up product for the tests\n'));
   assert.ok(md.includes('Checked on 2026-11-17. Page: https://example.org/compare/postgresai-vs-example.'));
   assert.ok(md.includes('| | PostgresAI | Example |'));
-  assert.ok(md.includes('| Where your Postgres can run, and which versions | Any provider: yes. Amazon RDS and Aurora'));
+  assert.ok(md.includes('| Platforms and PG versions | Any provider: yes. PostgreSQL 14'));
+  assert.ok(md.includes('| Modern PG metrics (14–19) |'));
+  assert.ok(md.includes('| Cloud host stats (RDS, Aurora, Supabase, ClickHouse) |'));
   assert.ok(!md.includes('other than PostgreSQL'));
-  assert.ok(md.includes('## Where PostgresAI is ahead of Example'));
+  assert.ok(md.includes('## Where PostgresAI differs from Example'));
   assert.ok(md.includes(`1. **${us.kinds.monitoring.proofs[0].title}.**`));
   assert.ok(md.includes(`   - Example: What Example documents on the point "${us.kinds.monitoring.proofs[0].title}". [1]`));
   assert.ok(md.includes('## When Example is the better choice'));
-  assert.ok(md.indexOf('## Where PostgresAI is ahead') < md.indexOf('## Side by side'));
-  assert.ok(md.indexOf('## Side by side') < md.indexOf('## When Example is the better choice'));
+  assert.ok(md.indexOf('## When Example is the better choice') < md.indexOf('## Where PostgresAI differs'));
+  assert.ok(md.indexOf('## Where PostgresAI differs') < md.indexOf('## Side by side'));
+  assert.ok(md.includes('## When not to pick PostgresAI (our limits)'));
+  assert.ok(md.includes('## Next steps'));
   assert.ok(md.includes('| Open source | Yes. The monitoring software is open source'));
   assert.ok(md.includes('| Example | Pro | $100 per server/month | One server [2] |'));
   assert.ok(md.includes('1. [Example documentation](https://example.com/docs)'));
@@ -367,4 +426,100 @@ test('the markdown twin carries the table, the prices and the numbered sources',
     ),
   );
   assert.ok(!/\]\(\//.test(md), 'no site-relative links are left');
+});
+
+test('per-kind limits require a non-empty list of validated text', () => {
+  for (const limits of [undefined, [], [''], ['  '], [42], ['https://demo.postgres.ai'], ['An unmatched product.'], ['Each finding has a solution.']]) {
+    const broken = structuredClone(us);
+    broken.kinds.monitoring.limits = limits;
+    assert.match(validateOurSide(broken).join('\n'), /kinds\.monitoring\.limits/, JSON.stringify(limits));
+  }
+  const valid = structuredClone(us);
+  valid.kinds.monitoring.limits = ['Collection requires access to PostgreSQL statistics.'];
+  assert.deepEqual(validateOurSide(valid), []);
+});
+
+test('absence of documentation uses nd, not no, on matrix rows', () => {
+  const page = makePage(us);
+  const key = us.kinds.monitoring.rows.find((r) => r.matrix && !['pg-metrics', 'host-metrics'].includes(r.key)).key;
+  const row = page.rows.find((r) => r.key === key);
+  row.them = 'The sources we reviewed do not document this capability.';
+  row.v = 'no';
+  assert.match(validatePage(page, `${page.slug}.json`, us).join('\n'), /use v "nd" \(not "no"\)/);
+  row.v = 'nd';
+  assert.deepEqual(validatePage(page, `${page.slug}.json`, us), []);
+  row.v = 'no';
+  row.them = 'Example explicitly excludes this capability in its documentation.';
+  assert.deepEqual(validatePage(page, `${page.slug}.json`, us), []);
+});
+
+test('PG and host metric rows lead with documented capabilities', () => {
+  for (const key of ['pg-metrics', 'host-metrics']) {
+    const page = makePage(us);
+    const row = page.rows.find((r) => r.key === key);
+    row.them = 'The sources we reviewed do not document these metrics.';
+    if ('v' in row) row.v = 'nd';
+    assert.ok(validatePage(page, `${page.slug}.json`, us).some((e) => e.includes(`rows.${key}.them: start with what`)), key);
+    row.them = 'Example documents query statistics. Additional host collectors are not documented in the sources we reviewed.';
+    assert.deepEqual(validatePage(page, `${page.slug}.json`, us), [], key);
+  }
+});
+
+test('all unconditional fix-claim variants are rejected, case-insensitively', () => {
+  for (const phrase of ['WiTh a FiX', 'WiTh FiXeS', 'EaCh FiNdInG', 'EvErY FiNdInG', 'GiVeS FiNdInGs a FiX', 'GiVeS FiNdInGs a ReCoMmEnDeD FiX', 'WiTh a ReCoMmEnDeD FiX', 'WiTh ReCoMmEnDeD FiXeS']) {
+    assert.match(problems({description: `Example collects PostgreSQL statistics. Its documentation says ${phrase} for database teams using the service.`}).join('\n'), /unconditional fix claim/, phrase);
+  }
+  for (const field of ['rows', 'proofs', 'limits', 'kindLimits', 'cta']) {
+    const broken = structuredClone(us);
+    const text = 'Every finding comes with remediation.';
+    if (field === 'rows') broken.kinds.monitoring.rows[0].us = text;
+    if (field === 'proofs') broken.kinds.monitoring.proofs[0].us = text;
+    if (field === 'limits') broken.limits[0] = text;
+    if (field === 'kindLimits') broken.kinds.monitoring.limits[0] = text;
+    if (field === 'cta') broken.kinds.monitoring.cta[0].label = text;
+    assert.match(validateOurSide(broken).join('\n'), /unconditional fix claim/, field);
+  }
+  assert.deepEqual(problems({description: 'Example collects PostgreSQL statistics. Findings can include remediation advice, depending on the check and available evidence.'}), []);
+});
+
+test('Markdown index contains dated matrices, absolute links and no retired demo', () => {
+  const {pages} = loadCompare();
+  const view = buildIndexView(us, pages);
+  const md = renderIndex(view, 'https://postgres.ai');
+  assert.ok(md.startsWith('# PostgresAI and DBLab compared with other Postgres tools\n'));
+  const dates = pages.map((p) => p.checkedOn).sort();
+  assert.ok(md.includes(`Checked: ${dates[0]} to ${dates.at(-1)}.`));
+  let expectedRows = 0;
+  for (const kind of view.kinds) {
+    if (!kind.matrix.rows.length) continue;
+    expectedRows += kind.matrix.rows.length + 3; // header, delimiter, our row
+    assert.ok(md.includes(`| ${kind.product} |`));
+    for (const row of kind.matrix.rows) {
+      assert.ok(md.includes(`| [${row.name}](https://postgres.ai${row.path}) |`));
+    }
+  }
+  assert.equal(md.split('\n').filter((line) => line.startsWith('|')).length, expectedRows);
+  for (const page of pages) {
+    assert.ok(md.includes(`(https://postgres.ai/compare/${page.slug})`));
+    assert.ok(md.includes(`(https://postgres.ai/raw/compare/${page.slug}.md)`));
+  }
+  assert.doesNotMatch(md, /\]\(\//);
+  assert.doesNotMatch(md, /demo\.postgres\.ai|login\s*:?\s+demo,\s*password\s*:?\s+demo/i);
+  const single = renderIndex(buildIndexView(us, [makePage(us)]), 'https://postgres.ai');
+  assert.ok(single.includes('Checked: 2026-11-17.'));
+});
+
+test('monitoring comparisons lead with Console onboarding, not a local checkup', () => {
+  const {pages} = loadCompare();
+  for (const page of pages.filter((p) => p.kind === 'monitoring')) {
+    const view = buildPageView(page, us, pages);
+    assert.equal(view.tryIt.title, 'Set up PostgresAI monitoring', page.slug);
+    assert.equal(view.tryIt.terminal, undefined, page.slug);
+    assert.match(view.tryIt.text, /Set up with your AI agent/, page.slug);
+    assert.equal(view.tryIt.links[0].href, 'https://console.postgres.ai/addorg', page.slug);
+    assert.ok(view.tryIt.links.some((link) => link.href === '/docs/monitoring/getting-started'), page.slug);
+    const md = renderPage(view, 'https://postgres.ai');
+    assert.ok(md.includes('[Open PostgresAI Console](https://console.postgres.ai/addorg)'), page.slug);
+    assert.doesNotMatch(md, /npx postgresai@[^\s]+ checkup/, page.slug);
+  }
 });

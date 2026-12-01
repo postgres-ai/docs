@@ -97,9 +97,9 @@ Yes. Monitoring can run in PostgresAI Cloud or in your own infrastructure. We se
 ## What Postgres versions are supported?
 
 PostgresAI full monitoring, express-mode checkups, and Console checkup analysis
-support Postgres 14 through PostgreSQL 19. PostgreSQL 19 is currently RC1,
-so use that version for compatibility testing rather than production workloads
-until general availability. DBLab Engine supports Postgres 10+.
+support Postgres 14 through PostgreSQL 18, plus PostgreSQL 19 tested through RC1
+(PostgreSQL 19 reached general availability on November 19, 2026; full 19.0 GA
+validation is in progress). DBLab Engine supports Postgres 10+.
 
 ## Does it work with managed Postgres?
 

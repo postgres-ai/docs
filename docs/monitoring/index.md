@@ -51,7 +51,7 @@ To upgrade an existing installation, see [Upgrading the monitoring stack](./gett
 
 ```
 your Postgres ──► pgwatch ──► VictoriaMetrics ──► Grafana dashboards
- (read-only        (collector)   (metrics            (14 dashboards)
+ (read-only        (collector)   (metrics            (15 dashboards)
   monitoring role)      │          storage)   ──► checkup reports, alerts
                         │
                         └──► Postgres sink (normalized query texts)
@@ -76,6 +76,7 @@ More: [Architecture](./advanced/architecture.md), [Multi-cluster monitoring](./a
 | Tables | size, scans, row changes, dead tuples, bloat estimates | [Table metrics](./metrics/table-metrics.md) |
 | Indexes | size, usage, bloat estimates, unused, redundant, and invalid indexes | [Index metrics](./metrics/index-metrics.md) |
 | Database and cluster | transactions, checkpoints, WAL, replication, xmin horizon, wraparound, settings | [Database- and cluster-level metrics](./metrics/system-metrics.md) |
+| Host stats (managed clouds) | unified `host_*` CPU, memory, storage, disk IOPS/throughput/latency, network for Amazon RDS, Aurora, Supabase (primary), and ClickHouse Managed Postgres | [Host metrics](./metrics/system-metrics.md#host-metrics) |
 
 Full list: [Metrics reference](./metrics/index.md).
 
@@ -97,6 +98,7 @@ Full list: [Metrics reference](./metrics/index.md).
 | Check SLRU caches, including multixact | [12. SLRU cache stats](./dashboards/12-slru.md) |
 | Find who blocks whom | [13. Lock contention](./dashboards/13-lock-contention.md) |
 | Break down I/O by backend type | [14. I/O statistics (pg_stat_io)](./dashboards/14-io-statistics.md) |
+| Inspect host CPU, RAM, storage, and disk I/O (RDS, Aurora, Supabase, ClickHouse) | [99. Host stats](./dashboards/99-host-stats.md) |
 | Check the monitoring stack itself | [Self-monitoring](./dashboards/self-monitoring.md) |
 
 Overview of all dashboards: [Dashboard overview](./dashboards/index.md).
@@ -150,20 +152,16 @@ More: [Monitoring security](./advanced/security.md), [Monitoring telemetry](./ad
 ## Supported Postgres versions
 
 PostgresAI full monitoring, express-mode checkups, and PostgresAI Console
-checkup analysis support PostgreSQL 14 through PostgreSQL 19.
+checkup analysis support PostgreSQL 14 through PostgreSQL 18, with PostgreSQL 19
+tested through RC1 (PostgreSQL 19 reached general availability on November 19, 2026;
+full 19.0 GA validation is in progress).
 
 It works with self-managed Postgres, Kubernetes deployments, and managed
-services such as Amazon RDS, Google Cloud SQL, Azure Database, Supabase, and
-TigerData.
+services such as Amazon RDS, Amazon Aurora, Google Cloud SQL, Azure Database,
+Supabase, ClickHouse Managed Postgres, and TigerData.
 
-PostgreSQL 19 is currently a pre-release (RC1). Use it for compatibility
-testing rather than production workloads until PostgreSQL 19 reaches general
-availability. PostgresAI preserves the pre-release version label in checkup reports,
-selects PostgreSQL 19-compatible metric SQL, and does not report a PostgreSQL
-19 pre-release server as being behind the latest stable major release.
-
-On PostgreSQL 19, the full monitoring collector uses the native
-[`pg_get_multixact_stats()`](https://www.postgresql.org/docs/19/functions-info.html)
+On PostgreSQL 19, PostgresAI selects PostgreSQL 19-compatible metric SQL, including
+the native [`pg_get_multixact_stats()`](https://www.postgresql.org/docs/19/functions-info.html)
 function instead of scanning `pg_multixact` files. The monitoring role needs
 `pg_read_all_stats` privileges (included by `pg_monitor`) for the function to
 return values; otherwise the metric is reported as unavailable without
