@@ -21,3 +21,5 @@ yarn-debug.log*
 yarn-error.log*
 
 .idea/
+# Generated before Docker builds from complete git history
+/.sitemap-source-dates.json

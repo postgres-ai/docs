@@ -47,3 +47,23 @@ Compiler pool settings: https://rspack.dev/guide/diagnostics/profile#working-thr
 
 Keep feed validation and all site content enabled. Validate changes with a cold
 compilation in the MR pipeline, not only a Docker layer cache hit.
+
+## Sitemap dates and production notifications
+
+Before a local Docker build, run `node scripts/sitemap-source-dates.js` from a
+full-history checkout (`git fetch --unshallow` if needed). `do.sh run_local`
+and the three CI image jobs do this automatically. Regenerate the map after
+switching branches or committing content. The ignored `.sitemap-source-dates.json`
+reaches Docker with the source copy; `.git` stays excluded and dependency layers
+remain reusable. Without git or a map, unknown dates are omitted, never replaced
+with build time; the image validation gate requires real docs/blog dates.
+
+Docker validates the sitemap as well as the feeds. For a full canonical URL-set
+comparison, pass a baseline sitemap to `node scripts/validate-sitemap.js <file>`.
+
+Production deployment now waits up to 600 seconds for a healthy Kubernetes
+rollout; a failed rollout fails the deploy job. Only after that job succeeds,
+`indexnow_production` reads the live production sitemap in pinned Bun and submits
+it, with a 90-second whole-command timeout. Submission failure is visible but
+nonblocking. `indexnow_dry_run` tests the same runtime/live-read path on applicable
+MRs with `--dry-run`; review and staging deployments never submit URLs.
