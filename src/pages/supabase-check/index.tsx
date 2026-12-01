@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import Layout from '@theme/Layout'
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 
 import styles from './styles.module.css'
 import { SupabaseLogo, SupabaseMark, GitLabLogo, SunoLogo, MiroLogo } from '../pricing'
@@ -21,11 +20,11 @@ const checkItems = [
   },
   {
     title: 'Configuration optimization',
-    description: 'Default Postgres settings waste performance headroom. We optimize them.',
+    description: 'Default Postgres settings waste performance headroom. We identify tuning opportunities.',
   },
   {
     title: 'Autovacuum control',
-    description: 'Autovacuum falls behind under real workloads. We bring it under control.',
+    description: 'Autovacuum falls behind under real workloads. We identify tuning opportunities.',
   },
   {
     title: 'Database observability',
@@ -33,46 +32,42 @@ const checkItems = [
   },
 ]
 
-// How it works steps
+// Setup expectations are visible before the user leaves for Console.
+const quickStartUrl = '/docs/monitoring/getting-started/quickstart-supabase'
 const steps = [
   {
     number: '1',
-    title: 'Connect your Supabase project',
-    description: 'We only need read-only access. Your data stays yours.',
+    title: 'Create your organization and choose a plan',
+    description: 'Create an organization in PostgresAI Console. Choose Starter ($16/cluster/month) or Scale ($512/cluster/month), and add a payment method for self-pay plans. Eligible partner-sponsored organizations use Scale billed to the partner.',
   },
   {
     number: '2',
-    title: 'We run 40+ battle-tested checks',
-    description: 'Same checks we use with customers like GitLab, Suno, and Supabase.',
+    title: 'Connect Supabase with OAuth',
+    description: 'Open DB health — Getting started and choose Connect Supabase. Authorize Projects:read, Database:write, and Secrets:read. Database:write is used to create the monitoring role through the Supabase Management API. Select your projects, confirm billing, and deploy.',
   },
   {
     number: '3',
-    title: 'Get your health score + specific fixes',
-    description: 'Not generic advice. Actual queries you can run today.',
+    title: 'Review daily checkup reports and issues',
+    description: 'After deployment, continuous monitoring produces daily checkup reports and recommended actions in Console. You can also choose “Set up with your AI agent” in Console and follow the getting-started guide.',
   },
 ]
 
-// FAQ items
 const faqItems = [
   {
-    question: 'Is this really free?',
-    answer: 'All Postgres health check reports are free forever — no credit card, no trials, no locked features. Paid plans unlock continuous monitoring and expert recommendations that turn findings into clear, prioritized actions.',
+    question: 'Which plan do I need?',
+    answer: 'Starter is $16/cluster/month and Scale is $512/cluster/month. Both include continuous monitoring, daily checkup reports, agent workflows, and issues. Self-pay plans require a payment method. Eligible partner-sponsored organizations use Scale billed to the partner; a Supabase referral alone does not imply sponsorship.',
   },
   {
-    question: 'Is it safe to connect my database?',
-    answer: 'We use read-only access. We cannot modify your data. Your connection string is encrypted and deleted after the scan. We\'ve run 5,000+ checks without incident.',
+    question: 'What access does Supabase setup require?',
+    answer: 'OAuth requests Projects:read, Database:write, and Secrets:read. PostgresAI uses the Supabase Management API to create the monitoring role. For host statistics, it reads the project secret key on demand, does not store it, and audit-logs each use. This is ongoing monitoring, not a one-off connection-string scan.',
   },
   {
-    question: 'Does it work with Supabase\'s connection pooler?',
-    answer: 'Yes. Works with direct connections and pooled connections. We\'ll tell you which to use for best results.',
+    question: 'What data is collected?',
+    answer: 'Monitoring collects database metadata, including statistics, wait events, object names, and normalized query texts, not table data. By default, the checkup also captures the first 500 characters of the query holding the xmin horizon, which can contain literal values. Set postgresai.capture_query_preview=off to disable that exception; see the quick start for details.',
   },
   {
-    question: 'What if I\'m on Supabase\'s free tier?',
-    answer: 'Works perfectly. In fact, free tier projects often have the most issues because resources are constrained.',
-  },
-  {
-    question: 'How is this different from Supabase\'s built-in dashboard?',
-    answer: 'Supabase shows you metrics. We show you problems — with specific fixes. We catch issues that don\'t appear in standard dashboards until they cause outages.',
+    question: 'Can I set it up with my AI agent?',
+    answer: 'Yes. Create an organization in PostgresAI Console, then choose “Set up with your AI agent” and follow the getting-started instructions. Review the plan, billing, and access requirements before deployment.',
   },
 ]
 
@@ -110,25 +105,10 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
 }
 
 function SupabaseCheckPage() {
-  const { siteConfig } = useDocusaurusContext()
-  const { customFields } = siteConfig
-  const { signInUrl } = customFields
-
-  if (typeof signInUrl !== 'string') {
-    console.error('signInUrl customField is not configured in docusaurus.config.js')
-    return (
-      <Layout title="Configuration error">
-        <main className={styles.mainContainer}>
-          <p>Page configuration error. Please contact support.</p>
-        </main>
-      </Layout>
-    )
-  }
-
   return (
     <Layout
-      title="Free Supabase database health check"
-      description="Find hidden issues in your Supabase database. Free health check in 60 seconds. No setup. No credit card. Just answers."
+      title="Supabase monitoring and daily checkup reports"
+      description="Continuous monitoring and daily checkup reports for Supabase. Choose Starter or Scale, create a Console organization, and connect with Supabase OAuth."
     >
       <main className={styles.mainContainer}>
         {/* Hero Section */}
@@ -144,13 +124,14 @@ function SupabaseCheckPage() {
               Your Supabase database has hidden problems. Let's find them.
             </h1>
             <p className={styles.heroSubtitle}>
-              Free health check in 60 seconds. No setup. No credit card. Just answers.
+              Continuous monitoring and daily checkup reports. Starter $16/cluster/month or Scale $512/cluster/month.
             </p>
-            <a href={signInUrl} className={styles.heroCta}>
-              Check my database now
+            <a href={quickStartUrl} className={styles.heroCta}>
+              Set up Supabase monitoring
             </a>
+            <p><a href="/pricing">Compare Starter and Scale</a></p>
             <p className={styles.heroTrust}>
-              Works with any Supabase project. Read-only access. Used by engineering teams running Postgres in production.
+              Create a Console organization, confirm billing, and authorize Supabase OAuth. Self-pay plans require a payment method.
             </p>
           </div>
         </section>
@@ -173,7 +154,7 @@ function SupabaseCheckPage() {
         {/* How It Works Section */}
         <section className={styles.howItWorksSection}>
           <h2 className={styles.sectionTitle}>
-            Results in 60 seconds. Here's how.
+            From setup to continuous monitoring
           </h2>
           <div className={styles.stepsContainer}>
             {steps.map((step) => (
@@ -187,32 +168,26 @@ function SupabaseCheckPage() {
             ))}
           </div>
           <div className={styles.stepsCta}>
-            <a href={signInUrl} className={styles.ctaButton}>
-              Start free check
+            <a href={quickStartUrl} className={styles.ctaButton}>
+              Read the Supabase quick start
             </a>
           </div>
         </section>
 
         {/* Sample Results Section */}
         <section className={styles.sampleSection}>
-          <h2 className={styles.sectionTitle}>Here's what you'll see</h2>
+          <h2 className={styles.sectionTitle}>Examples of findings</h2>
           <div className={styles.sampleContainer}>
-            <pre className={styles.sampleOutput}>{`HEALTH SCORE: 64/100 - Needs Attention
-============================================
+            <pre className={styles.sampleOutput}>{`EXAMPLE FINDINGS — illustrative, not a live report
+================================================
+Unused indexes consuming disk space
+Redundant or invalid indexes
+Autovacuum tuning opportunities
+PostgreSQL minor version updates
 
-CRITICAL (2)
-|-- Table "events" is 340% bloated (2.1 GiB wasted)
-|-- Missing index on "users.created_at" (causing 3s queries)
-
-WARNING (4)
-|-- 12 unused indexes consuming 890 MiB
-|-- Autovacuum falling behind on "logs" table
-|-- Connection pooler at 73% capacity
-|-- 3 queries running >5s in last hour
-
-HEALTHY (41 checks passed)`}</pre>
+Review findings and recommended actions in Console Issues.`}</pre>
             <p className={styles.sampleCaption}>
-              Every issue includes a one-click fix or the exact SQL to run.
+              Review recommended actions with your team or AI agent before applying changes.
             </p>
           </div>
         </section>
@@ -272,12 +247,12 @@ HEALTHY (41 checks passed)`}</pre>
           <h2 className={styles.finalCtaTitle}>
             Your database is trying to tell you something.
           </h2>
-          <p className={styles.finalCtaSubtitle}>Find out what in 60 seconds.</p>
-          <a href={signInUrl} className={styles.finalCtaButton}>
-            Run free health check
+          <p className={styles.finalCtaSubtitle}>Monitor it continuously and review daily checkup reports.</p>
+          <a href={quickStartUrl} className={styles.finalCtaButton}>
+            Read the Supabase quick start
           </a>
           <p className={styles.finalCtaNote}>
-            No signup required for basic scan. Email for detailed report.
+            <a href="https://console.postgres.ai/addorg">Create a Console organization</a>{' · '}<a href="/docs/monitoring/getting-started">Set up with your AI agent</a>{' · '}<a href="/pricing">Compare plans and pricing</a>
           </p>
         </section>
       </main>

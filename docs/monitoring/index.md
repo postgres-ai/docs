@@ -106,7 +106,7 @@ Overview of all dashboards: [Dashboard overview](./dashboards/index.md).
 - **Agent skill.** The `postgresai` skill deploys monitoring and reports the problems it finds, worst first. For Claude Code: `claude plugin marketplace add postgres-ai/postgresai`, then `claude plugin install pgai@postgresai`.
 - **Metrics from a shell.** `npx pgai@latest promql '<expression>'` runs a PromQL query on a monitoring instance and prints the result. See [`promql` in the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-promql).
 - **Issues.** The MCP server and the CLI give an agent the issues and action items from PostgresAI Console. See [How to install MCP](/docs/postgresai-howtos/how-to-install-mcp) and [How to work with issues](/docs/postgresai-howtos/how-to-work-with-issues).
-- **Checkup reports.** `npx pgai@latest checkup --json <connection string>` prints a health report as JSON. See [checkup](/docs/checkup).
+- **Daily checkup reports.** Set up continuous monitoring in [PostgresAI Console](https://console.postgres.ai/addorg), using **Set up with your AI agent** or the [getting-started guide](./getting-started/index.md). Review daily checkup findings and recommended actions in [Console Issues](/docs/postgresai-howtos/how-to-work-with-issues).
 
 ## Data privacy: metadata only
 
