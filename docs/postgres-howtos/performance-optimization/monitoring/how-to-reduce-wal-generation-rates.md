@@ -1,7 +1,6 @@
 ---
 title: How to reduce WAL generation rates
 sidebar_label: reduce WAL generation rates
-description: ''
 keywords:
   - postgresql
   - reduce

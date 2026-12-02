@@ -1,7 +1,6 @@
 ---
 title: How to change a Postgres parameter
 sidebar_label: change a PG parameter
-description: ''
 keywords:
   - postgresql
   - change

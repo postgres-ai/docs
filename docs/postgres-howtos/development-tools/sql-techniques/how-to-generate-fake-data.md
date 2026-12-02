@@ -1,7 +1,6 @@
 ---
 title: How to generate fake data
 sidebar_label: generate fake data
-description: ''
 keywords:
   - postgresql
   - generate

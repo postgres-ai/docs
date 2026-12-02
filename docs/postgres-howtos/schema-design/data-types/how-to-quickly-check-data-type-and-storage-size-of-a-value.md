@@ -1,7 +1,6 @@
 ---
 title: How to quickly check data type and storage size of a value
 sidebar_label: quickly check data type and storage size of a value
-description: ''
 keywords:
   - postgresql
   - quickly

@@ -1,7 +1,6 @@
 ---
 title: UUID v7 and partitioning (TimescaleDB)
 sidebar_label: UUID v7 and partitioning (TimescaleDB)
-description: ''
 keywords:
   - postgresql
   - uuid

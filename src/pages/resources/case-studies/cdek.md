@@ -1,4 +1,5 @@
 ---
+description: "How CDEK uses Database Lab thin clones to speed up PostgreSQL development and testing workflows."
 title: "Database Lab: How CDEK Speeds up Product Development"
 ---
 

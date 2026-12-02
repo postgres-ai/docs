@@ -1,7 +1,6 @@
 ---
 title: How to perform initial / rough Postgres tuning
 sidebar_label: perform initial / rough PG tuning
-description: ''
 keywords:
   - postgresql
   - perform

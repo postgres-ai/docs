@@ -1,7 +1,6 @@
 ---
 title: How many tuples can be inserted in a page
 sidebar_label: How many tuples can be inserted in a page
-description: ''
 keywords:
   - postgresql
   - many

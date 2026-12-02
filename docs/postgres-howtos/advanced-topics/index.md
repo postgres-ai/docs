@@ -23,7 +23,7 @@ Various advanced topics and techniques.
 - [How to find the best order of columns to save on storage ("Column Tetris")](/docs/postgres-howtos/advanced-topics/misc/how-to-find-the-best-order-of-columns-to-save-on-storage) - 5 min *(intermediate)*
 - [How to help others](/docs/postgres-howtos/advanced-topics/misc/how-to-help-others) - 5 min *(beginner)*
 - [How to work with metadata](/docs/postgres-howtos/advanced-topics/misc/how-to-work-with-metadata) - 5 min *(beginner)*
-- [How to compile Postgres on Ubuntu 22.04](/docs/postgres-howtos/advanced-topics/misc/how-to-compile-postgres-on-ubuntu-22.04) - 5 min *(beginner)*
+- [How to compile Postgres on Ubuntu 22.04](/docs/postgres-howtos/advanced-topics/misc/how-to-compile-postgres-on-ubuntu-22-04) - 5 min *(beginner)*
 
 ### Replication
 

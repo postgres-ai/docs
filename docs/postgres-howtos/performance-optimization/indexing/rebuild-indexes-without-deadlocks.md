@@ -1,7 +1,6 @@
 ---
 title: How to rebuild many indexes using many backends avoiding deadlocks
 sidebar_label: rebuild many indexes using many backends avoiding deadlocks
-description: ''
 keywords:
   - postgresql
   - rebuild

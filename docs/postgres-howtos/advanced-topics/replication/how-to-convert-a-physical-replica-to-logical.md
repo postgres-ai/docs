@@ -1,7 +1,6 @@
 ---
 title: How to convert a physical replica to logical
 sidebar_label: convert a physical replica to logical
-description: ''
 keywords:
   - postgresql
   - convert

@@ -1,7 +1,6 @@
 ---
 title: How to speed up bulk load
 sidebar_label: speed up bulk load
-description: ''
 keywords:
   - postgresql
   - speed

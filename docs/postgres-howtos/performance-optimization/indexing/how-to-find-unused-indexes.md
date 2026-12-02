@@ -1,7 +1,6 @@
 ---
 title: How to find unused indexes
 sidebar_label: find unused indexes
-description: ''
 keywords:
   - postgresql
   - find

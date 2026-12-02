@@ -1,7 +1,6 @@
 ---
 title: How to set application_name without extra queries
 sidebar_label: set application_name without extra queries
-description: ''
 keywords:
   - postgresql
   - application_name

@@ -1,7 +1,6 @@
 ---
 title: How to change ownership of all objects in a database
 sidebar_label: change ownership of all objects in a database
-description: ''
 keywords:
   - postgresql
   - change

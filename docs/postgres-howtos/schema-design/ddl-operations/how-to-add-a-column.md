@@ -1,7 +1,6 @@
 ---
 title: How to add a column
 sidebar_label: add a column
-description: ''
 keywords:
   - postgresql
   - column

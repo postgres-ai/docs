@@ -5,7 +5,6 @@ title: >-
 sidebar_label: >-
   install PG 16 with plpython3u: Recipes for macOS, Ubuntu, Debian, CentOS,
   Docker
-description: ''
 keywords:
   - postgresql
   - install

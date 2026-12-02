@@ -1,7 +1,6 @@
 ---
 title: How to troubleshoot a growing pg_wal directory
 sidebar_label: troubleshoot a growing pg_wal directory
-description: ''
 keywords:
   - postgresql
   - troubleshoot

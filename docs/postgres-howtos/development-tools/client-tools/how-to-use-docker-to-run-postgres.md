@@ -1,7 +1,6 @@
 ---
 title: How to use Docker to run Postgres
 sidebar_label: use Docker to run PG
-description: ''
 keywords:
   - postgresql
   - docker

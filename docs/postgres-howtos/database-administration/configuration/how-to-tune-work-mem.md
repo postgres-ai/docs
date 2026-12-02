@@ -1,7 +1,6 @@
 ---
 title: How to tune work_mem
 sidebar_label: tune work_mem
-description: ''
 keywords:
   - postgresql
   - tune

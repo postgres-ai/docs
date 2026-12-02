@@ -1,7 +1,6 @@
 ---
 title: How to flush caches (OS page cache and Postgres buffer pool)
 sidebar_label: flush caches (OS page cache and PG buffer pool)
-description: ''
 keywords:
   - postgresql
   - flush

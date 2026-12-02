@@ -1,7 +1,6 @@
 ---
 title: How to remove a foreign key
 sidebar_label: remove a foreign key
-description: ''
 keywords:
   - postgresql
   - remove

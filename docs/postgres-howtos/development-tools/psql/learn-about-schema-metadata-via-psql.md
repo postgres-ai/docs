@@ -1,7 +1,6 @@
 ---
 title: Learn how to work with schema metadata by spying after psql
 sidebar_label: Learn to work with schema metadata by spying on psql
-description: ''
 keywords:
   - postgresql
   - learn

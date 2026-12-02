@@ -1,7 +1,6 @@
 ---
 title: How to help others
 sidebar_label: help others
-description: ''
 keywords:
   - postgresql
   - help

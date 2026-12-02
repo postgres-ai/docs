@@ -28,7 +28,7 @@ Various advanced PostgreSQL topics including internals, extensions, and other sp
 
 *Difficulty: beginner • Time: 5 min*
 
-### [How to compile Postgres on Ubuntu 22.04](/docs/postgres-howtos/advanced-topics/misc/how-to-compile-postgres-on-ubuntu-22.04)
+### [How to compile Postgres on Ubuntu 22.04](/docs/postgres-howtos/advanced-topics/misc/how-to-compile-postgres-on-ubuntu-22-04)
 
 *Difficulty: beginner • Time: 5 min*
 

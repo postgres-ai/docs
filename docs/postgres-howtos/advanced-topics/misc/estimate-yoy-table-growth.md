@@ -5,7 +5,6 @@ title: >-
 sidebar_label: >-
   estimate the YoY growth of a very large table using row creation timestamps
   and the planner statistics
-description: ''
 keywords:
   - postgresql
   - estimate

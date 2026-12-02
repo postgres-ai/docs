@@ -1,7 +1,6 @@
 ---
 title: How to drop a column
 sidebar_label: drop a column
-description: ''
 keywords:
   - postgresql
   - drop

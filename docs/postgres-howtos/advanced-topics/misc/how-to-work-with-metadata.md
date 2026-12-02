@@ -1,7 +1,6 @@
 ---
 title: How to work with metadata
 sidebar_label: work with metadata
-description: ''
 keywords:
   - postgresql
   - work

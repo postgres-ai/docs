@@ -1,7 +1,6 @@
 ---
 title: How to monitor transaction ID wraparound risks
 sidebar_label: monitor transaction ID wraparound risks
-description: ''
 keywords:
   - postgresql
   - monitor

@@ -1,7 +1,6 @@
 ---
 title: How to understand what's blocking DDL
 sidebar_label: understand what's blocking DDL
-description: ''
 keywords:
   - postgresql
   - understand

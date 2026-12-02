@@ -1,7 +1,6 @@
 ---
 title: How to format SQL (SQL style guide)
 sidebar_label: format SQL (SQL style guide)
-description: ''
 keywords:
   - postgresql
   - format

@@ -1,7 +1,6 @@
 ---
 title: How to format text output in psql scripts
 sidebar_label: format text output in psql scripts
-description: ''
 keywords:
   - postgresql
   - format

@@ -1,7 +1,6 @@
 ---
 title: How to determine the replication lag
 sidebar_label: determine the replication lag
-description: ''
 keywords:
   - postgresql
   - determine

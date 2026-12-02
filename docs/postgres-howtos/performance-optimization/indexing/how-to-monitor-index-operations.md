@@ -1,7 +1,6 @@
 ---
 title: How to monitor CREATE INDEX / REINDEX progress in Postgres 12+
 sidebar_label: monitor CREATE INDEX / REINDEX progress in PG 12+
-description: ''
 keywords:
   - postgresql
   - monitor

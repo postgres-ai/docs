@@ -1,7 +1,6 @@
 ---
 title: How to use UUID
 sidebar_label: use UUID
-description: ''
 keywords:
   - postgresql
   - uuid
