@@ -356,7 +356,7 @@
   padding: 1.5rem;
   background: var(--ifm-color-emphasis-100);
   border-radius: 8px;
-  border-left: 3px solid #ff6112;
+  border: 1px solid var(--ifm-color-emphasis-200);
 }
 
 .testimonial p {
