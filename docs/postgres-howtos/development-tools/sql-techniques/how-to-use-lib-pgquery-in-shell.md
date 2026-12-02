@@ -3,7 +3,6 @@ title: >-
   How to use lib_pgquery in shell to normalize and match queries from various
   sources
 sidebar_label: use lib_pgquery in shell to normalize and match queries from various sources
-description: ''
 keywords:
   - postgresql
   - lib_pgquery

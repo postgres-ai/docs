@@ -1,7 +1,6 @@
 ---
 title: How to find int4 PKs with out-of-range risks in a large database
 sidebar_label: find int4 PKs with out-of-range risks in a large database
-description: ''
 keywords:
   - postgresql
   - find

@@ -1,7 +1,6 @@
 ---
 title: Pre- and post-steps for benchmark iterations
 sidebar_label: Pre- and post-steps for benchmark iterations
-description: ''
 keywords:
   - postgresql
   - pre-

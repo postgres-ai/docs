@@ -1,7 +1,6 @@
 ---
 title: Over-indexing
 sidebar_label: Over-indexing
-description: ''
 keywords:
   - postgresql
   - over-indexing

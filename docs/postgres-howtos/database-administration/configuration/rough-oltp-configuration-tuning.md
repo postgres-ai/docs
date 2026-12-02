@@ -1,7 +1,6 @@
 ---
 title: Rough configuration tuning (80/20 rule; OLTP)
 sidebar_label: Rough configuration tuning (80/20 rule; OLTP)
-description: ''
 keywords:
   - postgresql
   - rough

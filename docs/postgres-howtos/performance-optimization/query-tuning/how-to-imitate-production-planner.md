@@ -1,7 +1,6 @@
 ---
 title: How to make the non-production Postgres planner behave like in production
 sidebar_label: make the non-production PG planner behave like in production
-description: ''
 keywords:
   - postgresql
   - make

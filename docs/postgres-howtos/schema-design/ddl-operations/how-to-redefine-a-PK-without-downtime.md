@@ -1,7 +1,6 @@
 ---
 title: How to redefine a PK without downtime
 sidebar_label: redefine a PK without downtime
-description: ''
 keywords:
   - postgresql
   - redefine

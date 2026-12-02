@@ -1,7 +1,6 @@
 ---
 title: '"Find-or-insert" using a single query'
 sidebar_label: '"Find-or-insert" using a single query'
-description: ''
 keywords:
   - postgresql
   - '"find-or-insert"'

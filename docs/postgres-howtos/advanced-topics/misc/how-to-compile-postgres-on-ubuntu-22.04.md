@@ -1,7 +1,7 @@
 ---
+slug: /postgres-howtos/advanced-topics/misc/how-to-compile-postgres-on-ubuntu-22-04
 title: How to compile Postgres on Ubuntu 22.04
 sidebar_label: compile PG on Ubuntu 22.04
-description: ''
 keywords:
   - postgresql
   - compile

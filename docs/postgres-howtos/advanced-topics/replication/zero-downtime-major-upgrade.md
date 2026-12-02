@@ -5,7 +5,6 @@ title: >-
 sidebar_label: >-
   PG major upgrade without any downtime for a very large cluster running under
   heavy load
-description: ''
 keywords:
   - postgresql
   - postgres

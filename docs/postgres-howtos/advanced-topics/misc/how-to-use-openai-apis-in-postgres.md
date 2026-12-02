@@ -3,7 +3,7 @@ title: >-
   How to use OpenAI APIs right from Postgres to implement semantic search and
   GPT chat
 sidebar_label: use OpenAI APIs right from PG to implement semantic search and GPT chat
-description: ''
+description: "Implement RAG (Retrieval-Augmented Generation) semantic search and GPT chat directly inside Postgres using pgvector, PL/Python, and OpenAI APIs."
 keywords:
   - postgresql
   - openai

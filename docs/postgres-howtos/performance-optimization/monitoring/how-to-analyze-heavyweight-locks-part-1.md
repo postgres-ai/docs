@@ -1,7 +1,6 @@
 ---
 title: 'How to analyze heavyweight locks, part 1'
 sidebar_label: 'analyze heavyweight locks, part 1'
-description: ''
 keywords:
   - postgresql
   - analyze

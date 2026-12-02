@@ -1,7 +1,6 @@
 ---
 title: "How to make \"\e\" work in psql on a new machine (\"editor/nano/vi not found\")"
 sidebar_label: "make \"\e\" work in psql on a new machine (\"editor/nano/vi not found\")"
-description: ''
 keywords:
   - postgresql
   - make

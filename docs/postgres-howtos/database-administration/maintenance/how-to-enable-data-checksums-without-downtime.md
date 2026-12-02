@@ -1,7 +1,6 @@
 ---
 title: How to enable data checksums without downtime
 sidebar_label: enable data checksums without downtime
-description: ''
 keywords:
   - postgresql
   - enable

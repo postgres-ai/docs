@@ -1,7 +1,6 @@
 ---
 title: How to find the best order of columns to save on storage ("Column Tetris")
 sidebar_label: find the best order of columns to save on storage ("Column Tetris")
-description: ''
 keywords:
   - postgresql
   - find

@@ -1,7 +1,6 @@
 ---
 title: How to find redundant indexes
 sidebar_label: find redundant indexes
-description: ''
 keywords:
   - postgresql
   - find

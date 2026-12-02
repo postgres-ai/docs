@@ -1,7 +1,6 @@
 ---
 title: Index maintenance
 sidebar_label: Index maintenance
-description: ''
 keywords:
   - postgresql
   - index

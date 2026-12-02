@@ -1,4 +1,5 @@
 ---
+description: "How Qiwi uses Database Lab to control test data and accelerate PostgreSQL development."
 title: "Database Lab: How Qiwi Controls the Data to Accelerate Development"
 ---
 

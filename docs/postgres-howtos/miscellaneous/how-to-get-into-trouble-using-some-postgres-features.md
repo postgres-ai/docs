@@ -1,7 +1,6 @@
 ---
 title: How to get into trouble using some Postgres features
 sidebar_label: get into trouble using some PG features
-description: ''
 keywords:
   - postgresql
   - into

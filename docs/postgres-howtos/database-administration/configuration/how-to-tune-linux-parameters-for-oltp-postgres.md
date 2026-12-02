@@ -1,7 +1,6 @@
 ---
 title: How to tune Linux parameters for OLTP Postgres
 sidebar_label: tune Linux parameters for OLTP PG
-description: ''
 keywords:
   - postgresql
   - tune

@@ -1,7 +1,6 @@
 ---
 title: psql tuning
 sidebar_label: psql tuning
-description: ''
 keywords:
   - postgresql
   - psql

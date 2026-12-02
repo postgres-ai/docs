@@ -1,7 +1,6 @@
 ---
 title: How to NOT get screwed as a DBA (DBRE)
 sidebar_label: NOT get screwed as a DBA (DBRE)
-description: ''
 keywords:
   - postgresql
   - screwed

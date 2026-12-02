@@ -1,7 +1,6 @@
 ---
 title: How to use variables in psql scripts
 sidebar_label: use variables in psql scripts
-description: ''
 keywords:
   - postgresql
   - variables

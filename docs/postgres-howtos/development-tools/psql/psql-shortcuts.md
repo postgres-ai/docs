@@ -1,7 +1,6 @@
 ---
 title: psql shortcuts
 sidebar_label: psql shortcuts
-description: ''
 keywords:
   - postgresql
   - psql

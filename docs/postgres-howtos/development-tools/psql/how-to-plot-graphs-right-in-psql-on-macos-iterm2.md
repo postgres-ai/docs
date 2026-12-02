@@ -1,7 +1,6 @@
 ---
 title: How to plot graphs right in psql on macOS (iTerm2)
 sidebar_label: plot graphs right in psql on macOS (iTerm2)
-description: ''
 keywords:
   - postgresql
   - plot

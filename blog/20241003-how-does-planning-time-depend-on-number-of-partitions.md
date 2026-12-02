@@ -1,4 +1,5 @@
 ---
+description: "AI-assisted Postgres benchmark measuring how query planning time grows with the number of table partitions."
 author: "Nikolay Samokhvalov"
 date: 2024-10-03 21:45:12
 publishDate: 2024-10-03 21:45:12

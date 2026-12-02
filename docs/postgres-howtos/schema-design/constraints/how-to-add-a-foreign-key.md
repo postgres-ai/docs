@@ -1,7 +1,6 @@
 ---
 title: How to add a foreign key
 sidebar_label: add a foreign key
-description: ''
 keywords:
   - postgresql
   - foreign

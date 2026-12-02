@@ -1,4 +1,5 @@
 ---
+description: "How GitLab uses Database Lab thin clones and SQL optimization workflows to test migrations and reduce production downtime risk."
 title: "Database Lab: How GitLab iterates on SQL performance optimization workflow to reduce downtime risks"
 ---
 

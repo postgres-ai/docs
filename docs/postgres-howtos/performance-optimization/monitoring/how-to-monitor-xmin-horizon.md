@@ -1,7 +1,6 @@
 ---
 title: How to monitor xmin horizon to prevent XID/MultiXID wraparound and high bloat
 sidebar_label: monitor xmin horizon to prevent XID/MultiXID wraparound and high bloat
-description: ''
 keywords:
   - postgresql
   - monitor

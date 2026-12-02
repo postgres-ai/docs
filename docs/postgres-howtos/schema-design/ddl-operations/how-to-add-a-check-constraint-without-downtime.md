@@ -1,7 +1,6 @@
 ---
 title: How to add a CHECK constraint without downtime
 sidebar_label: add a CHECK constraint without downtime
-description: ''
 keywords:
   - postgresql
   - check
