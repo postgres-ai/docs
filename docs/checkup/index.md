@@ -1,5 +1,6 @@
 ---
 title: Overview of postgres-checkup
+description: "Automated PostgreSQL health checks with postgres-checkup and PostgresAI Monitoring: detect bloat, invalid indexes, autovacuum issues, and query bottlenecks."
 sidebar_label: Checkup
 slug: /checkup
 keywords:
@@ -10,6 +11,10 @@ keywords:
 ---
 
 **`postgres-checkup`** – a powerful tool automating health checks of PostgreSQL databases. Its key features are unobtrusiveness, "zero install", and complex and deep analysis of a whole PostgreSQL set of nodes (primary plus its followers). With `postgres-checkup`, an experienced DBA spends only 4 hours instead of 2 weeks analyzing a heavily-loaded PostgreSQL setup when seeing it for the first time.
+
+:::info
+Looking for hosted, continuous PostgreSQL health checks? Explore [PostgresAI Monitoring](/products/monitoring) and [Automated Postgres Health Check](/postgres-check), or get started in the [PostgresAI Console](https://console.postgres.ai/addorg).
+:::
 
 ## General
 
@@ -72,7 +77,7 @@ saturation, and its H001/H002/H004 no longer report system-catalog indexes.
 
 * L. DB Schema Analysis
     - L001 (was: H003) Table sizes
-    - L003 Integer (int2, int4) out-of-range risks in PKs // calculate capacity remained; optional: predict when capacity will be fully used) https://gitlab.com/postgres-ai/postgres-checkup/issues/237
+    - L003 Integer (int2, int4) out-of-range risks in primary keys
 
 About 30 reports in 11 groups are planned to be implemented in the future.
 
