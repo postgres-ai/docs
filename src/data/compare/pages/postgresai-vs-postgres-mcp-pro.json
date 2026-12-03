@@ -9,10 +9,10 @@
     "group": "ai",
     "status": "active"
   },
-  "checkedOn": "2026-11-26",
-  "title": "PostgresAI vs Postgres MCP Pro: always-on monitoring vs an MCP server",
-  "description": "Postgres MCP Pro is an open-source MCP server with checks and hypopg tuning. PostgresAI monitors continuously; separate DBLab clones test indexes on real data.",
-  "summary": "Postgres MCP Pro is an open-source MCP server under the MIT license. An AI agent calls its tools on demand to list schemas, run SQL in a read-only or unrestricted mode, get EXPLAIN plans, find top queries, run PgHero-based health checks and search for indexes with hypopg. Its tools read the database at the time of the call; the sources we reviewed do not describe stored history. PostgresAI monitors Postgres continuously, runs scheduled checkups and turns findings into Issues that you, your AI agent or a PostgresAI expert can act on. Pick Postgres MCP Pro for a free, local tool that gives an agent direct access to one database. Pick PostgresAI for history, alerts and expert help. An agent can use both.",
+  "checkedOn": "2026-12-03",
+  "title": "PostgresAI vs Postgres MCP Pro: continuous monitoring + MCP vs live SQL",
+  "description": "Compare Postgres MCP Pro (9 on-demand SQL & hypopg tools) with PostgresAI (16-tool MCP server with no SQL execution tool, scheduled checkups, and PromQL history).",
+  "summary": "Both PostgresAI and Postgres MCP Pro ship a PostgreSQL MCP server. Postgres MCP Pro (MIT) gives an agent 9 on-demand tools over a direct database connection: schema inspection, read-only or unrestricted SQL execution, EXPLAIN, top queries, PgHero-based health checks, and hypopg index search. The sources we reviewed describe live-view reads and do not describe stored history. PostgresAI (monitoring software under Apache 2.0) pairs continuous monitoring and PromQL CLI history with a 16-tool MCP server for Issues, action items, checkup reports, and deployment, with no SQL execution tool. Pick Postgres MCP Pro for local SQL and hypopg; pick PostgresAI for continuous history, checkups, issue notifications, and expert help. Both work together.",
   "chooseThem": [
     "Free and open source under the MIT license; it runs locally with Docker or Python 3.12 and needs only a connection string.",
     "Workload index tuning: a greedy search adapted from Microsoft's Anytime algorithm, with hypopg to predict plan cost for each candidate set of indexes.",
@@ -210,7 +210,7 @@
     },
     {
       "q": "Is Postgres MCP Pro still maintained?",
-      "a": "The latest tagged release on GitHub and PyPI is 0.3.0, from May 16, 2025. The main branch has later commits, the most recent on August 16, 2026, including streamable HTTP support. The GitHub repository is not archived. The README says the project is created and maintained by Crystal DBA.",
+      "a": "The latest tagged release on GitHub and PyPI is 0.3.0, from May 16, 2025. The main branch has later commits through November 30, 2026, including streamable HTTP support. The GitHub repository is not archived. The README says the project is created and maintained by Crystal DBA.",
       "sources": [
         3,
         2,
