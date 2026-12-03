@@ -658,6 +658,31 @@ module.exports = {
             component: path.resolve(__dirname, 'src/dynamicPages/universe'),
           },
           {
+            path: '/universe/aws-postgres',
+            exact: true,
+            component: path.resolve(__dirname, 'src/dynamicPages/universe'),
+          },
+          {
+            path: '/universe/connection-pooling',
+            exact: true,
+            component: path.resolve(__dirname, 'src/dynamicPages/universe'),
+          },
+          {
+            path: '/universe/postgresql-cli',
+            exact: true,
+            component: path.resolve(__dirname, 'src/dynamicPages/universe'),
+          },
+          {
+            path: '/universe/postgresql-in-containers',
+            exact: true,
+            component: path.resolve(__dirname, 'src/dynamicPages/universe'),
+          },
+          {
+            path: '/universe/sql-query-micro-optimization',
+            exact: true,
+            component: path.resolve(__dirname, 'src/dynamicPages/universe'),
+          },
+          {
             path: '/chats/:chatId',
             exact: false,
             component: path.resolve(__dirname, 'src/dynamicPages/chats'),

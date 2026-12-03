@@ -1,4 +1,5 @@
 ---
+description: "Drop a PostgreSQL column safely without downtime using lock_timeout, retries, rollout order, and reclaiming disk space."
 title: How to drop a column
 sidebar_label: drop a column
 keywords:
