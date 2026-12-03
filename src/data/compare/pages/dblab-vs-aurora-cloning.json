@@ -2,160 +2,174 @@
   "slug": "dblab-vs-aurora-cloning",
   "kind": "branching",
   "competitor": {
-    "name": "Amazon Aurora cloning",
+    "name": "Amazon Aurora cloning & branching",
     "vendor": "Amazon Web Services",
     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Clone.html",
-    "category": "Managed database cloning",
+    "category": "Managed database cloning & branching",
     "group": "cloud",
     "status": "active"
   },
-  "checkedOn": "2026-11-18",
-  "title": "DBLab vs Amazon Aurora cloning: PostgreSQL 10+ clones vs Aurora clusters",
-  "description": "Aurora cloning creates a new Aurora cluster sharing the source's storage pages, with its own DB instances. DBLab clones PostgreSQL 10+ sources on a machine you control.",
-  "summary": "Aurora cloning is part of Amazon Aurora. A clone is a new Aurora DB cluster whose volume shares the source's pages by copy-on-write; you add DB instances to it and pay for those instances and for the pages the clone changes. DBLab Engine is open-source software that keeps one copy of a compatible PostgreSQL 10+ source, including Aurora and RDS, on a machine you run, and serves many thin clones from it. If production is on Aurora and each test copy needs its own compute, Aurora clones are the direct path. If you need many copies at once, masking, or sources outside Aurora, DBLab fits.",
+  "checkedOn": "2026-12-02",
+  "title": "DBLab vs Amazon Aurora cloning and branching: any Postgres 10–19 vs Aurora",
+  "description": "Amazon Aurora offers cluster cloning and (in preview, Dec 2026) branching for Aurora PG 17+ in 3 Regions. DBLab branches any Postgres 10–19 on fixed infrastructure.",
+  "summary": "Amazon Aurora offers two copy-on-write options inside AWS: cluster cloning (GA) and Aurora PostgreSQL database branching (preview Dec 2, 2026 for PG 17+ in 3 Regions, adding serverless scale-to-zero compute, TTL cleanup, inherited dynamic masking, and AWS MCP Server support). Both bill per branch compute plus changed pages. DBLab Engine is open-source (Apache 2.0) software that keeps one copy of any Postgres 10–19 source (RDS, Aurora, Cloud SQL, Supabase, or self-managed) on your machine and serves thin branches in seconds at fixed cost. Pick Aurora branching on Aurora PG 17+ in a supported Region; pick DBLab for Postgres 10–16, non-Aurora sources, any region, instant resets, or fixed costs.",
   "chooseThem": [
-    "Your database already runs on Aurora. A clone is made from the cluster itself, with no second copy to load and no clone server to run.",
-    "A clone starts with all of the source's data and is charged storage only for pages it changes; in AWS's example a clone that modifies 100 of 1,000 pages is charged for 100.",
-    "Each clone is a full Aurora cluster with its own DB instances, sized as you choose, including Aurora Serverless, so heavy tests do not share a machine with other copies.",
-    "Cross-account cloning with AWS RAM lets another AWS account, such as a test or audit account, create a clone; up to 15 cross-account clones per cluster.",
-    "Clones can be placed in a different VPC, and you can clone a clone."
+    "Your database already runs on Amazon Aurora, so clones and branches come straight from the Aurora storage volume with no separate clone server to manage.",
+    "Aurora PostgreSQL branching (preview, PG 17+ in Ohio, Frankfurt, Mumbai) adds serverless scale-to-zero compute, automatic TTL deletion, and inherited IAM, roles, and dynamic data masking.",
+    "Developers and AI coding agents can manage Aurora branches through the AWS Management Console, AWS CLI, SDKs, and the AWS MCP Server.",
+    "With Aurora cluster cloning (GA), each clone is a full Aurora cluster whose instances you size independently, and AWS RAM supports up to 15 cross-account clones per cluster."
   ],
   "proofs": [
     {
       "key": "any-source",
-      "them": "Aurora cloning copies Aurora DB clusters that have at least one DB instance, in the same AWS Region. An RDS for PostgreSQL database first has to be migrated into Aurora PostgreSQL, from a snapshot or through an Aurora read replica.",
+      "them": "Aurora cloning and branching work only on Aurora DB clusters. Database branching preview (Dec 2026) is further limited to Aurora PostgreSQL 17+ in 3 Regions (Ohio, Frankfurt, Mumbai). An RDS for PostgreSQL or self-managed database must be migrated into Aurora first.",
       "sources": [
         1,
-        6
+        6,
+        7
       ]
     },
     {
       "key": "cost",
-      "them": "Each Aurora clone is its own DB cluster: you pay for its DB instances by instance-hour or ACU-hour, plus storage for the pages it changes. After 15 copy-on-write clones of a cluster, the next clone is a full copy.",
+      "them": "There is no separate cloning or branching fee, but each copy pays for its own compute (instance-hour or Aurora Serverless ACU-hour) plus storage for changed pages. On Aurora cluster cloning, after 15 copy-on-write clones, the next clone is a full copy.",
       "sources": [
         1,
-        4
+        4,
+        7
       ]
     },
     {
       "key": "control",
-      "them": "Aurora is a fully managed engine: \"Amazon RDS is responsible for hosting the software components and infrastructure of DB instances and DB clusters.\" Clones stay in the source's AWS Region.",
+      "them": "Aurora is a fully managed AWS service; clones and branches stay inside AWS in the source cluster's Region (and only 3 Regions for the branching preview).",
       "sources": [
         5,
-        1
+        1,
+        7
       ]
     },
     {
       "key": "masking",
-      "them": "An Aurora clone starts with all of the source cluster's pages as of the latest restorable time. The sources we reviewed do not describe masking data in a clone.",
+      "them": "Aurora PostgreSQL database branching (preview, PG 17+) inherits dynamic data masking policies from the parent cluster. Standard Aurora cluster cloning copies all source cluster pages without built-in masking.",
       "sources": [
-        1
+        1,
+        7
       ]
     }
   ],
   "rows": [
     {
       "key": "scope",
-      "them": "A feature of Amazon Aurora, which includes Aurora PostgreSQL, that creates a new Aurora DB cluster which \"initially shares the same data pages as the original, but is a separate and independent volume.\" AWS lists testing schema and parameter changes, exports and analytics, and dev and test copies as uses.",
+      "them": "Two Aurora features: cluster cloning (GA, creates a separate Aurora cluster sharing storage pages) and Aurora PostgreSQL database branching (preview Dec 2026, isolated serverless branches with TTL for developers, PRs, and AI coding agents).",
       "sources": [
         1,
-        5
+        5,
+        7
       ]
     },
     {
       "key": "source",
       "v": "partial",
-      "them": "Clones Aurora DB clusters, in the same account or shared from another account with AWS RAM. An RDS for PostgreSQL database gets there by migration: from a snapshot or through an Aurora read replica; data can also be imported from Amazon S3.",
+      "them": "Aurora DB clusters only (same account, or cross-account via AWS RAM for cluster clones). Database branching preview requires Aurora PostgreSQL 17+ in Ohio, Frankfurt, or Mumbai. Standard RDS for PostgreSQL requires migrating into Aurora first.",
       "sources": [
         1,
         2,
-        6
+        6,
+        7
       ]
     },
     {
       "key": "mechanism",
-      "them": "Copy-on-write at the Aurora storage layer. \"When the clone is created, no data is copied\"; the clone points to the source's pages, and a write on either side creates a new page. The clone cluster then needs its own DB instances to accept connections.",
+      "them": "Copy-on-write at the Aurora storage layer. Neither cluster cloning nor database branching duplicates unchanged pages; writes diverge on copy-on-write storage, while each copy runs its own compute (provisioned or serverless).",
       "sources": [
-        1
+        1,
+        7
       ]
     },
     {
       "key": "speed",
-      "them": "AWS says cloning is \"designed to be fast\" and faster than restoring a snapshot. The docs we read give no time in seconds. With the CLI the clone cluster is created first, without DB instances; you add a writer instance once the cluster is available.",
+      "them": "Cluster cloning is faster than restoring a snapshot, though CLI users create the cluster first and add a DB instance after. Aurora database branching (preview) provisions isolated serverless branches for PRs and AI agents on demand.",
       "sources": [
-        1
+        1,
+        7
       ]
     },
     {
       "key": "data",
       "v": "yes",
-      "them": "The whole cluster volume as of the latest restorable time. The clone shares the source's pages at creation; later changes on the source are not visible in the clone.",
+      "them": "Full cluster volume as of creation time. Unchanged pages stay shared with the source; writes on either side diverge cleanly.",
       "sources": [
-        1
+        1,
+        7
       ]
     },
     {
       "key": "masking",
-      "v": "nd",
-      "them": "Not documented in the sources we reviewed.",
+      "v": "partial",
+      "them": "Aurora PostgreSQL database branching (preview, PG 17+) inherits dynamic data masking policies, encryption, IAM controls, and roles from the parent cluster. Standard Aurora cluster clones do not document built-in masking.",
       "sources": [
         1,
-        2
+        7
       ]
     },
     {
       "key": "ci",
       "v": "partial",
-      "them": "The sources we reviewed do not describe a CI integration or migration check. Clones are created with the AWS CLI (restore-db-cluster-to-point-in-time with --restore-type copy-on-write, then create-db-instance) or the RDS API.",
+      "them": "Aurora database branching (preview) is designed for per-PR and AI-agent migration testing with automatic TTL deletion via AWS CLI, SDKs, and the AWS MCP Server. Standard cluster cloning uses `restore-db-cluster-to-point-in-time --restore-type copy-on-write` plus `create-db-instance`.",
       "sources": [
-        1
+        1,
+        7
       ]
     },
     {
       "key": "interfaces",
-      "them": "AWS Management Console (Create clone, which makes a cluster with one DB instance), AWS CLI and RDS API. Cross-account sharing uses the AWS RAM console, CLI or API.",
+      "them": "AWS Management Console, AWS CLI, AWS SDKs, RDS API, and (for database branching preview) the AWS MCP Server. Cross-account cluster clones use AWS RAM.",
       "sources": [
         1,
-        2
+        2,
+        7
       ]
     },
     {
       "key": "hosting",
       "v": "no",
-      "them": "Aurora is \"a fully managed relational database engine\" in AWS. \"Amazon RDS is responsible for hosting the software components and infrastructure of DB instances and DB clusters.\"",
+      "them": "Fully managed inside AWS only. Clones stay in the source Region; database branching preview is limited to US East (Ohio), Europe (Frankfurt), and Asia Pacific (Mumbai).",
       "sources": [
-        5
+        5,
+        7
       ]
     },
     {
       "key": "open-source",
       "v": "na",
-      "them": "Aurora cloning is a feature of Amazon Aurora, a managed AWS service used through the AWS console, CLI or API.",
+      "them": "Proprietary managed features of Amazon Aurora inside AWS.",
       "sources": [
-        5
+        5,
+        7
       ]
     },
     {
       "key": "limits",
-      "them": "Up to 15 copy-on-write clones; after that a new clone is a full copy that \"acts like a point-in-time recovery\". Clones count toward DB clusters per Region (40 by default, adjustable). Same Region only. The source needs at least one DB instance. Cross-account: 15 per cluster, one per account, not for clusters encrypted with the default RDS key.",
+      "them": "Cluster cloning: up to 15 copy-on-write clones before the next becomes a full copy, subject to DB cluster quotas (40/Region default) and same-Region bounds. Database branching (Dec 2026): Preview status, Aurora PostgreSQL 17+ only, and 3 AWS Regions only.",
       "sources": [
         1,
         2,
-        3
+        3,
+        7
       ]
     },
     {
       "key": "cost-model",
-      "them": "A clone is an Aurora cluster: you pay for its DB instances (per instance-hour, or per ACU-hour for Aurora Serverless) and for the storage of pages it changes. Shared pages are charged to the source; if the source is deleted, their charges move to the clones.",
+      "them": "No separate cloning or branching fee; you pay per clone/branch for compute (instance-hour or Aurora Serverless ACU-hour, with scale-to-zero on branching preview) plus storage for changed pages.",
       "sources": [
         1,
-        4
+        4,
+        7
       ]
     }
   ],
   "pricing": [
     {
-      "plan": "DB instances of the clone",
+      "plan": "DB instances of a cluster clone",
       "price": "Per instance-hour, by instance class",
       "notes": "Aurora PostgreSQL db.r6i.large: $0.29 per hour on Aurora Standard, $0.377 on I/O-Optimized, US East (N. Virginia); partial hours billed in 1-second increments with a 10-minute minimum",
       "sources": [
@@ -163,20 +177,22 @@
       ]
     },
     {
-      "plan": "Aurora Serverless capacity",
+      "plan": "Aurora Serverless compute (clones & branches)",
       "price": "$0.12 per ACU-hour",
-      "notes": "Aurora PostgreSQL, Aurora Standard, US East (N. Virginia); $0.16 per ACU-hour on I/O-Optimized",
+      "notes": "Aurora PostgreSQL, Aurora Standard, US East (N. Virginia); $0.16 per ACU-hour on I/O-Optimized. Branching preview scales branch compute to zero when idle.",
       "sources": [
-        4
+        4,
+        7
       ]
     },
     {
       "plan": "Aurora Standard storage",
       "price": "$0.10 per GB-month",
-      "notes": "Aurora PostgreSQL, US East (N. Virginia); plus $0.20 per 1 million I/Os; a clone is charged only for the pages it changes",
+      "notes": "Aurora PostgreSQL, US East (N. Virginia); plus $0.20 per 1 million I/Os; clones and branches pay only for changed pages",
       "sources": [
         4,
-        1
+        1,
+        7
       ]
     },
     {
@@ -188,39 +204,41 @@
       ]
     }
   ],
-  "pricingNote": "Prices are the Aurora PostgreSQL list prices for US East (N. Virginia) in the price tables on the Aurora pricing page; other Regions differ. The pricing page we read lists no separate charge for cloning.",
-  "together": "DBLab names Aurora as a source: it copies an Aurora database with dump and restore and refreshes it in full. For RDS and Aurora, that refresh can dump from a temporary RDS clone, leaving production untouched (DBLab 4.1 and later). Aurora clones stay available for tests that need their own Aurora compute.",
+  "pricingNote": "Prices are Aurora PostgreSQL list prices for US East (N. Virginia) on the Aurora pricing page; other Regions differ. AWS charges no separate fee for cloning or database branching beyond branch compute and changed storage.",
+  "together": "DBLab supports Aurora as a data source: it refreshes a base copy from Aurora (including via a temporary RDS/Aurora clone so production stays untouched in DBLab 4.1+) and serves unlimited thin branches on fixed compute for PostgreSQL 10–19. Teams on Aurora PG 17+ in supported Regions can also use native Aurora branches when a test requires Aurora-specific serverless compute.",
   "faq": [
     {
-      "q": "Can Aurora cloning copy an RDS for PostgreSQL or self-managed database?",
-      "a": "Not directly. Cloning works on Aurora DB clusters. AWS documents migrating an RDS for PostgreSQL instance into Aurora PostgreSQL from a snapshot or through an Aurora read replica, and importing data from Amazon S3. DBLab copies RDS, Aurora and self-managed PostgreSQL onto a machine you control without migrating production.",
+      "q": "What is the difference between Aurora cluster cloning and Aurora database branching?",
+      "a": "Aurora cluster cloning (GA) creates a standalone Aurora cluster sharing storage pages where you provision and manage DB instances. Aurora PostgreSQL database branching (announced in preview on December 2, 2026) adds managed serverless branches that scale to zero, expire by TTL, inherit dynamic data masking policies, and integrate with the AWS MCP Server — currently limited to Aurora PostgreSQL 17+ in Ohio, Frankfurt, and Mumbai.",
       "sources": [
         1,
-        6
+        7
       ]
     },
     {
-      "q": "What does an Aurora clone cost?",
-      "a": "You pay for the clone's DB instances, by instance-hour or ACU-hour, and for the storage of pages the clone changes. In AWS's example, a source with 1,000 pages is charged for 1,000 and a clone that modifies 100 pages is charged for 100.",
+      "q": "Can Aurora cloning or branching copy an RDS for PostgreSQL or self-managed database?",
+      "a": "Not directly. Both features work only on Amazon Aurora clusters (and branching preview requires Aurora PostgreSQL 17+ in 3 Regions). Standard RDS for PostgreSQL or self-managed databases must be migrated into Aurora first. DBLab branches RDS, Aurora, Cloud SQL, Supabase, and self-managed PostgreSQL 10–19 without migrating production.",
       "sources": [
         1,
-        4
+        6,
+        7
       ]
     },
     {
-      "q": "How many Aurora clones can I create?",
-      "a": "As many as the DB cluster quota allows, 40 per Region by default and adjustable. Only the first 15 use copy-on-write; after that a new clone is a full copy. Cross-account clones are limited to 15 per cluster, one per AWS account.",
+      "q": "How do costs compare between Aurora branching and DBLab?",
+      "a": "Aurora charges no flat branching fee, but each active branch bills Aurora Serverless ACU-hours plus changed storage pages. DBLab runs on a machine you control with fixed storage and compute costs regardless of how many branches, resets, or parallel CI/AI-agent runs you execute.",
       "sources": [
         1,
-        2,
-        3
+        4,
+        7
       ]
     },
     {
-      "q": "Can I use DBLab and Aurora cloning together?",
-      "a": "Yes. DBLab copies Aurora with dump and restore. For RDS and Aurora, its full refresh can dump from a temporary RDS clone, leaving production untouched (DBLab 4.1 and later). Developers then get thin clones from DBLab, while Aurora clones remain an option for tests that need their own Aurora instances.",
+      "q": "Can I use DBLab and Aurora cloning or branching together?",
+      "a": "Yes. DBLab can seed from Aurora (via a temporary clone so production stays untouched in DBLab 4.1+) to serve fixed-cost branches across dev, CI, and AI agents, while native Aurora clones or branches remain available for Aurora-specific runtime tests.",
       "sources": [
-        1
+        1,
+        7
       ]
     }
   ],
@@ -248,6 +266,10 @@
     {
       "title": "Aurora User Guide: Migrating data to Aurora PostgreSQL",
       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraPostgreSQL.Migrating.html"
+    },
+    {
+      "title": "AWS What's New (2026-12-02): Announcing database branching for Amazon Aurora PostgreSQL (Preview)",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/"
     }
   ]
 }
