@@ -17,6 +17,7 @@ tags:
   - diagnostics
 difficulty: beginner
 estimated_time: 8 min
+description: "Troubleshoot slow PostgreSQL startup and crash recovery: inspect WAL REDO progress, check max_wal_size and checkpoint_timeout, and avoid unsafe restarts."
 ---
 
 <img src="/img/postgres-howtos/0003_cover.png" width="600" />

@@ -7,7 +7,7 @@ linktitle: "Three cases against IF NOT EXISTS / IF EXISTS in Postgres DDL"
 title: "Three cases against IF NOT EXISTS / IF EXISTS in Postgres DDL"
 weight: 0
 image: /assets/thumbnails/20211101_postgresql_ddl_if_exists_shakespeare_meme.png
-description: "Three cases against IF NOT EXISTS / IF EXISTS in Postgres DDL"
+description: "Why CREATE TABLE IF NOT EXISTS, DROP TABLE IF EXISTS, and CREATE INDEX CONCURRENTLY IF NOT EXISTS can hide schema drift and leave invalid indexes in Postgres."
 tags:
   - Postgres insights
   - DDL

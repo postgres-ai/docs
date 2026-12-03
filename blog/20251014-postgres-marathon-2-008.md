@@ -4,6 +4,7 @@ date: 2025-10-14 23:59:59
 authors: nik
 tags: [Postgres insights, PostgresMarathon, internals, locks, lockmanager, prepared statements]
 image: /assets/blog/20251014-postgres-marathon-2-008-cover.jpg
+description: "Why PostgreSQL prepared statements still lock the table and all its indexes until the 7th execution, when the cached generic plan reduces LWLock:LockManager contention."
 ---
 
 As was discussed in [#PostgresMarathon 2-002](https://postgres.ai/blog/20251005-postgres-marathon-2-002), for a simple SELECT from a table, at planning time, Postgres locks the table and all of its indexes with `AccessShareLock`. A simple demo to remind it (let me be a bit weird here and save some bytes when typing SQL):

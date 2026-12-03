@@ -19,6 +19,7 @@ tags:
   - transactions
 difficulty: beginner
 estimated_time: 5 min
+description: "Diagnose and speed up slow PostgreSQL stops and restarts caused by long-running transactions, shutdown checkpoints, or lagging archive_command."
 ---
 
 <img src="/img/postgres-howtos/0002_cover.png" width="600" />

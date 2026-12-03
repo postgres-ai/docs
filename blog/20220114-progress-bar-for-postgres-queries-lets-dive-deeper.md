@@ -4,13 +4,7 @@ date: 2022-01-14 07:11:00
 publishDate: 2022-01-14 07:11:00
 linktitle: "Progress bar for Postgres queries – let's dive deeper"
 title: "Progress bar for Postgres queries – let's dive deeper"
-description: "<div><img src=\"/assets/thumbnails/20220114-progress-bar-for-postgres-queries-lets-dive-deeper.png\" alt=\"Progress bar for Postgres queries – let's dive deeper\"/></div>
-<p>Recently, I have read a nice post titled <a href=\"https://www.brianlikespostgres.com/postgres-query-progress-bar.html\">\"Query Progress Bar\"</a>, by Brian Davis. It describes an interesting approach to observing the progress of slow query execution. </p>
-<p>At some point, the author mentions:</p>
-<p><quote>&gt; Don't use this in prod.</quote></p>
-<p>And I agree. The article discusses long-running queries such as SELECTs, UPDATEs, DELETEs, and quite \"invasive\" methods of progress monitoring. In an OLTP production scenario, in most cases, we should try to limit the duration of such queries, setting statement_timeout to a very low value – such as 30 or even 15 seconds.</p>
-<p>Let's dive deeper into the topic of query progress monitoring, and discuss various types of queries, how to monitor their progress, considering production and non-production environments separately.</p>
-<p><a href=\"https://postgres.ai/blog/20220114-progress-bar-for-postgres-queries-lets-dive-deeper\"><i>Continue reading...</i></a></p>"
+description: "How to monitor progress of long-running PostgreSQL queries safely in production using pg_stat_progress_* views, pg_stat_activity, and batching."
 weight: 0
 image: /assets/thumbnails/20220114-progress-bar-for-postgres-queries-lets-dive-deeper.png
 tags:

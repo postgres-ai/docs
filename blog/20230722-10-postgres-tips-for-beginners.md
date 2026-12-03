@@ -4,9 +4,7 @@ linktitle: "10 Postgres tips for beginners"
 title: "10 Postgres tips for beginners"
 date: 2023-07-22 08:07:00
 publishDate: 2023-07-22 08:07:00
-description: "<div><img src=\"/assets/thumbnails/20230722-10-postgres-tips-for-beginners-3.jpg\" alt=\"10 Postgres tips for beginners\"/><div>
-<p>Getting started with PostgreSQL can be both exciting and challenging. It's more than just another database—it's a system packed with features that can change how you handle data. Every Friday, <a href=\"https://michristofides.com/\">Michael</a> (<a href=\"https://www.pgmustard.com/\">pgMustard</a>) and I discuss these features on our podcast, <a href=\"https://postgres.fm/\">Postgres.FM</a> (there is also a video version on <a href=\"https://www.youtube.com/PostgresTV\">YouTube</a>). We've been at it for 55 weeks straight since July 2022, and we're not stopping anytime soon. Our latest episode was all about helping newcomers to PostgreSQL. After seeing the huge response to <a href=\"https://twitter.com/samokhvalov/status/1679953049899642880\">my tweet</a>, which got over 200k views, 1200+ likes, and 200+ retweets, I wanted to dig deeper and share more about these essential tips.</p>
-<p>Here are those 10 tips (+bonus) Michael and I have discussed... <a href=\"https://postgres.ai/blog/20230722-10-postgres-tips-for-beginners\">continue reading »</a></p>"
+description: "Ten PostgreSQL tips for beginners: tuples and MVCC, EXPLAIN (ANALYZE, BUFFERS), psql, logging, pg_stat_statements, checksums, autovacuum, and index maintenance."
 weight: 0
 image: /assets/thumbnails/20230722-10-postgres-tips-for-beginners-3.jpg
 tags:
