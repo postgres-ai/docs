@@ -1,4 +1,5 @@
 ---
+description: "Add a column in PostgreSQL safely under load using lock_timeout, retries, DEFAULT and NOT NULL rules, and backfilling."
 title: How to add a column
 sidebar_label: add a column
 keywords:

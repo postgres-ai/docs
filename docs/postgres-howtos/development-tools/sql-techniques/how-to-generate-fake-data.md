@@ -1,4 +1,5 @@
 ---
+description: "Generate realistic test data in PostgreSQL using generate_series, random(), timestamps, pseudowords, and Faker."
 title: How to generate fake data
 sidebar_label: generate fake data
 keywords:

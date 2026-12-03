@@ -1,4 +1,5 @@
 ---
+description: "Find and safely clean up unused PostgreSQL indexes with SQL queries, replica checks, and zero-downtime drop steps."
 title: How to find unused indexes
 sidebar_label: find unused indexes
 keywords:

@@ -114,7 +114,7 @@
     {
       "key": "ci",
       "v": "partial",
-      "them": "Aurora database branching (preview) is designed for per-PR and AI-agent migration testing with automatic TTL deletion via AWS CLI, SDKs, and the AWS MCP Server. Standard cluster cloning uses `restore-db-cluster-to-point-in-time --restore-type copy-on-write` plus `create-db-instance`.",
+      "them": "Aurora database branching (preview) is designed for per-PR and AI-agent migration testing with automatic TTL deletion via AWS CLI, SDKs, and the AWS MCP Server. Standard cluster cloning uses restore-db-cluster-to-point-in-time --restore-type copy-on-write plus create-db-instance.",
       "sources": [
         1,
         7

@@ -11,6 +11,14 @@ const rows = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, row]) => ({
 }))
 const paths = new Set(rows.map(row => row.route))
 assert.ok(!paths.has('/chats/:chatId'), 'placeholder chat route must be excluded')
+assert.ok(!paths.has('/console'), 'console redirect must be excluded')
+assert.ok(!paths.has('/signin'), 'signin redirect must be excluded')
+assert.ok(!paths.has('/bot/signupForm/signupForm'), 'signup form component must be excluded')
+assert.ok(
+  !paths.has('/docs/postgres-howtos/advanced-topics/misc/how-to-compile-postgres-on-ubuntu-22.04') &&
+    paths.has('/docs/postgres-howtos/advanced-topics/misc/how-to-compile-postgres-on-ubuntu-22-04'),
+  'Ubuntu how-to must use its canonical URL, not the redirect',
+)
 assert.ok(paths.has('/docs/monitoring') && paths.has('/blog') && paths.has('/compare'), 'canonical sections must be retained')
 for (const file of fs.readdirSync(path.join(root, 'src/data/compare/pages')).filter(f => f.endsWith('.json'))) {
   const { slug } = JSON.parse(fs.readFileSync(path.join(root, 'src/data/compare/pages', file), 'utf8'))
