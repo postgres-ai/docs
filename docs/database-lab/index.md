@@ -1,5 +1,6 @@
 ---
 title: DBLab Engine
+description: "DBLab Engine documentation: instant copy-on-write PostgreSQL database branching and thin cloning for development, CI/CD, and AI-agent workflows."
 sidebar_label: Overview
 hide_title: false
 slug: /database-lab
@@ -35,6 +36,8 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 - [How to install and initialize DBLab CLI](/docs/dblab-howtos/cli/cli-install-init)
 
 ## Overview
+Explore the [DBLab Engine product page](/products/dblab_engine) and the [DBLab vs Aurora cloning & branching comparison](/compare/dblab-vs-aurora-cloning).
+
 **DBLab Engine** – an open-source technology that is one of the core components of the DBLab / PostgresAI Platform, it implements instant cloning and database branching with constant time and money overhead.
 
 DBLab Engine is used to build powerful, state-of-the-art development and testing environments, based on a simple idea: with modern thin cloning and database branching, it becomes possible to iterate 100x faster in development and testing. It is extremely helpful for teams of any size that want to achieve high development velocity and the most competitive "time to market" characteristics and save budgets on non-production infrastructure.
@@ -46,9 +49,9 @@ DBLab Engine is distributed under Apache 2.0 license.
 
 Repositories:
 - GitLab: https://gitlab.com/postgres-ai/database-lab,
-- GitHub https://github.com/postgres-ai/database-lab (mirror).
+- GitHub https://github.com/postgres-ai/database-lab-engine (mirror).
 
-> DBLab Engine code is hosted and developed on GitLab.com. Why? GitLab Inc. is our (PostgresAI) long-term client and early adopter (see [GitLab Development Docs](https://docs.gitlab.com/ee/development/understanding_explain_plans.html#database-lab)). GitLab has an open-source version. Last but not least: GitLab uses PostgreSQL.<br/><br/>
+> DBLab Engine code is hosted and developed on GitLab.com. Why? GitLab Inc. is our (PostgresAI) long-term client and early adopter (see [GitLab Development Docs](https://docs.gitlab.com/development/database/database_lab/)). GitLab has an open-source version. Last but not least: GitLab uses PostgreSQL.<br/><br/>
 >However, nowadays, not many open-source projects are hosted at GitLab.com, unfortunately.<br/> ⭐️ Please support the project giving a star on GitLab! It's on [the main page of the DBLab Engine repository](https://gitlab.com/postgres-ai/database-lab), at the upper right corner:
 >
 >![Add a GitLab star](/assets/star.gif)
