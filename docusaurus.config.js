@@ -148,9 +148,9 @@ module.exports = {
     ],
 
     announcementBar: {
-      id: 'pgaibench_aaa_20261123',
+      id: 'launch_week_2_20261207',
       content:
-        "<a href='/blog/20261123-pgaibench'>PGAIBench and AAA: can AI safely change production Postgres? →</a>",
+        "<a href='/launch-week'>PostgresAI Launch Week 2 is coming Dec 7–11, 2026 — 5 days of launches →</a>",
       backgroundColor: '#D7EEF2',
       textColor: '#013A44',
       isCloseable: true,

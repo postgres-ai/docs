@@ -1,16 +1,101 @@
-export const launchWeekData = [
+export interface LaunchWeekMinorRelease {
+  name: string
+  blogPost?: {
+    title: string
+    url: string
+  }
+}
+
+export interface LaunchWeekDay {
+  day: string
+  date: string
+  isLocked: boolean
+  mainRelease: string
+  description: string
+  minorReleases: Array<string | LaunchWeekMinorRelease>
+  blogPost: {
+    title: string
+    url: string
+  }
+}
+
+// Launch Week 2 — December 7–11, 2026 (locked placeholders; unlocked daily)
+export const launchWeekData: LaunchWeekDay[] = [
+  {
+    day: 'Monday',
+    date: 'Dec 7',
+    isLocked: true,
+    mainRelease: 'Day 1 — Unlocking Dec 7',
+    description: '',
+    minorReleases: [],
+    blogPost: {
+      title: '',
+      url: '',
+    },
+  },
+  {
+    day: 'Tuesday',
+    date: 'Dec 8',
+    isLocked: true,
+    mainRelease: 'Day 2 — Unlocking Dec 8',
+    description: '',
+    minorReleases: [],
+    blogPost: {
+      title: '',
+      url: '',
+    },
+  },
+  {
+    day: 'Wednesday',
+    date: 'Dec 9',
+    isLocked: true,
+    mainRelease: 'Day 3 — Unlocking Dec 9',
+    description: '',
+    minorReleases: [],
+    blogPost: {
+      title: '',
+      url: '',
+    },
+  },
+  {
+    day: 'Thursday',
+    date: 'Dec 10',
+    isLocked: true,
+    mainRelease: 'Day 4 — Unlocking Dec 10',
+    description: '',
+    minorReleases: [],
+    blogPost: {
+      title: '',
+      url: '',
+    },
+  },
+  {
+    day: 'Friday',
+    date: 'Dec 11',
+    isLocked: true,
+    mainRelease: 'Day 5 — Unlocking Dec 11',
+    description: '',
+    minorReleases: [],
+    blogPost: {
+      title: '',
+      url: '',
+    },
+  },
+]
+
+// Archive: Launch Week 1 — July 21–25, 2025
+export const launchWeek1Data: LaunchWeekDay[] = [
   {
     day: 'Monday',
     date: 'Jul 21',
     isLocked: false,
     mainRelease: 'DBLab Engine 4.0',
     description: 'Instant database branching with O(1) economics.',
-    minorReleases: [
-    ],
+    minorReleases: [],
     blogPost: {
       title: 'DBLab 4.0: instant database branching with O(1) economics',
-      url: '/blog/20250721-dblab-engine-4-0-released'
-    }
+      url: '/blog/20250721-dblab-engine-4-0-released',
+    },
   },
   {
     day: 'Tuesday',
@@ -23,14 +108,14 @@ export const launchWeekData = [
         name: 'SQL query toolkit',
         blogPost: {
           title: 'SQL query toolkit – analyze, explore, and share custom queries with AI-powered insights',
-          url: '/blog/20250722-query-analysis-toolkit'
-        }
-      }
+          url: '/blog/20250722-query-analysis-toolkit',
+        },
+      },
     ],
     blogPost: {
       title: 'postgres_ai monitoring – expert-level Postgres monitoring tool for humans and AI',
-      url: '/blog/20250722-postgres-ai-v0-7-expert-level-postgresql-monitoring'
-    }
+      url: '/blog/20250722-postgres-ai-v0-7-expert-level-postgresql-monitoring',
+    },
   },
   {
     day: 'Wednesday',
@@ -43,14 +128,14 @@ export const launchWeekData = [
         name: 'AI rules for copilots',
         blogPost: {
           title: 'AI rules – vibe coding for Postgres',
-          url: '/rules'
-        }
-      }
+          url: '/rules',
+        },
+      },
     ],
     blogPost: {
       title: 'PostgresAI Checkup service: expert-led, AI-assisted comprehensive database health assessment',
-      url: '/blog/20250723-postgres-ai-checkup-service'
-    }
+      url: '/blog/20250723-postgres-ai-checkup-service',
+    },
   },
   {
     day: 'Thursday',
@@ -63,25 +148,26 @@ export const launchWeekData = [
         name: 'Full-stack preview environments with DBLab 4.0',
         blogPost: {
           title: 'Full-stack preview environments with DBLab 4.0',
-          url: '/blog/20250724-full-stack-preview-environments-with-dblab'
-        }
-      }
+          url: '/blog/20250724-full-stack-preview-environments-with-dblab',
+        },
+      },
     ],
     blogPost: {
       title: 'Introducing Postgres how-tos: practical guides for real-world database challenges',
-      url: '/blog/20250724-postgres-howtos-launch'
-    }
+      url: '/blog/20250724-postgres-howtos-launch',
+    },
   },
   {
     day: 'Friday',
     date: 'Jul 25',
     isLocked: false,
     mainRelease: 'Postgres automation: July 2025 vision',
-    description: 'Historical announcement from July 2025. Our positioning has since changed: Postgres trouble fixed, with evidence and owner approval.',
+    description:
+      'Historical announcement from July 2025. Our positioning has since changed: Postgres trouble fixed, with evidence and owner approval.',
     minorReleases: [],
     blogPost: {
       title: 'Postgres automation: July 2025 announcement',
-      url: '/blog/20250725-self-driving-postgres'
-    }
-  }
-] 
+      url: '/blog/20250725-self-driving-postgres',
+    },
+  },
+]
