@@ -7,18 +7,7 @@ linktitle: "EXPLAIN (ANALYZE) needs BUFFERS to improve the Postgres query optimi
 title: "EXPLAIN (ANALYZE) needs BUFFERS to improve the Postgres query optimization process"
 weight: 0
 image: /assets/thumbnails/20220106-explain-analyze-needs-buffers-to-improve-postgres-query-optimization-process.jpeg
-description: "<div><img src=\"/assets/thumbnails/20220106-explain-analyze-needs-buffers-to-improve-postgres-query-optimization-process.jpeg\" alt=\"Io, a Jupiter's moon\"/> <small>(Io, a Jupiter's moon)</small></div>
-<p>SQL query optimization is challenging for those who have just started working with PostgreSQL. There are many objective reasons for this, such as:
-<ul>
-<li>the difficulty of the field of system performance in general,</li>
-<li>lack of good \"playground\" environments where people can experience how databases work at a larger scale,</li>
-<li>lack of certain capabilities in Postgres observability tools that are still developing (though, at a good pace),</li>
-<li>insufficiency of good educational materials.</li>
-</ul></p>
-<p>All these barriers are reasonable. They limit the number of engineers possessing well-developed Postgres query optimization skills. However, there is a specific <i>artificial</i> barrier that is rather influential and which is relatively easy to eliminate.</p>
-<p>
-Here it is: the EXPLAIN command has the BUFFERS option disabled by default. I am sure it has to be enabled and used by everyone who needs to do some SQL optimization work.
-</p>"
+description: "Why EXPLAIN (ANALYZE, BUFFERS) is essential for PostgreSQL query optimization: timing alone hides buffer reads, I/O overhead, and scalability bottlenecks."
 tags:
   - Postgres insights
   - SQL optimization

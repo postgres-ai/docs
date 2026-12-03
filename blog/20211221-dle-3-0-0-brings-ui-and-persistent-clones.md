@@ -4,23 +4,7 @@ date: 2021-12-21 15:16:17
 publishDate: 2021-12-21 15:16:17
 linktitle: "DLE 3.0: UI, persistent clones, PostgreSQL 14, more"
 title: "DLE 3.0: UI, persistent clones, PostgreSQL 14, more"
-description: "<div><img src=\"/assets/thumbnails/dle-3.0-blog.png\" alt=\"Database Lab Engine 3.0 by Postgres.ai: UI, persistent clones, PostgreSQL 14, more\"/></div>
-
-<p>The Postgres.ai team is happy to announce the release of version 3.0 of <a href=\"https://github.com/postgres-ai/database-lab\">Database Lab Engine (DLE)</a>, the most advanced open-source software ever released that empowers development, testing, and troubleshooting environments for fast-growing projects. The use of Database Lab Engine 3.0 provides a competitive advantage to companies via implementing the \"Shift-left testing\" approach in software development.</p>
-
-<p>Database Lab Engine is an open-source technology that enables thin cloning for PostgreSQL. Thin clones are exceptionally useful when you need to scale the development process. DLE can manage dozens of independent clones of your database on a single machine, so each engineer or automation process works with their own database provisioned in seconds without extra costs.</p>
-
-<p>Among major changes:</p>
-<ul>
-<li>UI included to the core, it allows working with a single DLE instance</li>
-<li>persistent clones: clones now survive DLE (or VM) restart</li>
-<li>for the \"logical\" data provisioning mode: the ability to switch reset clone's state using a snapshot from different pool/dataset</li>
-<li>better logging, easier configuration</li>
-<li>improvements for the cases when multiple DLEs are running on a single machine</li>
-<li>Support of PostgreSQL 14</li>
-</ul>
-
-<p>Further, we discuss the most requested changes that were implemented in DLE 3.0 – all of them were created based on real-life user experience and invaluable feedback from the growing community of users and contributors.</p>"
+description: "Database Lab Engine 3.0 release notes: built-in web UI for standalone instances, persistent thin clones, PostgreSQL 14 support, and easier multi-DLE setups on one machine."
 weight: 0
 image: /assets/thumbnails/dle-3.0-blog.png
 tags:

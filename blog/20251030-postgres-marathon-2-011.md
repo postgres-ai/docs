@@ -3,6 +3,7 @@ title: "#PostgresMarathon 2-011: Prepared statements and partitioned tables — 
 date: 2025-10-30 23:59:59
 authors: nik
 tags: [Postgres insights, PostgresMarathon, internals, locks, lockmanager, prepared statements, partitioning]
+description: "Benchmarks of plan_cache_mode settings (auto, force_custom_plan, force_generic_plan) on partitioned tables in PostgreSQL 18 to avoid lock explosions."
 ---
 
 In [#PostgresMarathon 2-009](https://postgres.ai/blog/20251028-postgres-marathon-2-009) and [#PostgresMarathon 2-010](https://postgres.ai/blog/20251029-postgres-marathon-2-010), we explored why execution 6 causes a lock explosion when building a generic plan for partitioned tables — the planner must lock all 52 relations because it can't prune without parameter values.

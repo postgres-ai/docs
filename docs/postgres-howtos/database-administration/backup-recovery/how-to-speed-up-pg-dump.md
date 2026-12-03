@@ -19,6 +19,7 @@ tags:
   - large-databases
 difficulty: advanced
 estimated_time: 8 min
+description: "Speed up PostgreSQL pg_dump for large databases using parallel jobs (-j), compression tuning, direct piping without disk I/O, and large-table strategies."
 ---
 
 <img src="/img/postgres-howtos/0008_cover.png" width="600" />
