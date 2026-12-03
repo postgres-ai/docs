@@ -310,6 +310,45 @@
   }
 }
 
+.archiveSection {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #333;
+}
+
+.archiveToggle {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  color: #ccc;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.archiveToggle:hover {
+  border-color: #00ff00;
+  color: #ffffff;
+}
+
+[data-theme='light'] .archiveSection {
+  border-top: 1px solid #dee2e6 !important;
+}
+
+[data-theme='light'] .archiveToggle {
+  color: #212529 !important;
+  border: 1px solid #6c757d !important;
+}
+
+[data-theme='light'] .archiveToggle:hover {
+  border-color: #198754 !important;
+  color: #000000 !important;
+}
+
 /* Dark mode enhancements */
 @media (prefers-color-scheme: dark) {
   .terminal {
