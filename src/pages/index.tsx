@@ -3,6 +3,8 @@ import Layout from '@theme/Layout'
 import Head from '@docusaurus/Head'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 
+import AgentOneLiner from '@site/src/components/AgentOneLiner';
+
 import Home from '../components/Home'
 import JsonLd, { ORGANIZATION } from '../components/JsonLd'
 import { SITE_NAME } from '../config/site'
@@ -52,7 +54,7 @@ function IndexPage() {
       </Head>
       <JsonLd data={ORGANIZATION} />
       <main>
-        <Home signInUrl={signInUrl} testimonials={testimonials} />
+        <Home signInUrl={signInUrl} testimonials={testimonials} monitoringCta={<AgentOneLiner />} />
       </main>
     </Layout>
   )

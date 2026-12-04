@@ -1,4 +1,5 @@
 import React, {type ReactNode} from 'react';
+import AgentOneLiner from '@site/src/components/AgentOneLiner';
 import clsx from 'clsx';
 import {HtmlClassNameProvider, ThemeClassNames} from '@docusaurus/theme-common';
 import {BlogPostProvider, useBlogPost} from '@docusaurus/plugin-content-blog/client';
@@ -34,6 +35,8 @@ function BlogPostPageContent({
       }>
       <ContentVisibility metadata={metadata} />
       <BlogPostItem>{children}</BlogPostItem>
+      {/* `hide_agent_cta: true` hides the agent setup card on this post. */}
+      {!frontMatter.hide_agent_cta && <AgentOneLiner />}
 
       {(nextItem || prevItem) && (
         <BlogPostPaginator nextItem={nextItem} prevItem={prevItem} />
