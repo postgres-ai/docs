@@ -488,6 +488,8 @@ owner-only (`0600`), tightening an existing file with looser permissions.
 
 ## Command: `promql`
 
+**Monitoring v3 (legacy):** In Monitoring v4, `pgai promql` is replaced by `pgai mon sql`. See the [Monitoring v4 SQL query reference](/docs/monitoring/sql-reference) for the command, options, and SQL examples. The PromQL instructions below apply to v3 installations.
+
 Run a PromQL query against a monitoring instance's own metric store,
 through the PostgresAI platform (CLI 0.17+). The platform never connects
 to the instance: it queues the query as a job, the instance picks it up on

@@ -21,9 +21,15 @@ The core components are open source (Apache 2.0): [gitlab.com/postgres-ai/postgr
 - Product page: [PostgresAI monitoring](/products/monitoring)
 - Pricing: [plans](/pricing)
 
+## Query monitoring v4 with SQL
+
+Use `npx pgai mon sql` to query Monitoring v4 telemetry with SQL. See the [SQL query reference](/docs/monitoring/sql-reference) for setup, CLI options, views, metrics, and diagnostic queries.
+
+Monitoring v4 needs CLI version 4.0.0 or later. Until 4.0.0 is released, use `npx pgai@rc`. The Install and Architecture sections below describe monitoring v3. Install docs for monitoring v4 come later.
+
 ## Install
 
-Choose one path. Each path needs `pg_stat_statements` and a monitoring role; see [System requirements](./getting-started/requirements.md).
+These paths install monitoring v3. Choose one path. Each path needs `pg_stat_statements` and a monitoring role; see [System requirements](./getting-started/requirements.md).
 
 | Path | Use it when | Guide |
 |---|---|---|
@@ -35,7 +41,7 @@ Choose one path. Each path needs `pg_stat_statements` and a monitoring role; see
 | Kubernetes | You deploy with Helm | [Helm installation](./getting-started/installation-helm.md) |
 | Your cloud account | You provision in AWS, GCP, or Azure | [Cloud installation](./getting-started/installation-cloud.md) |
 
-To try it without a database of your own, run the demo mode on a Linux machine with Docker:
+To try monitoring v3 without a database of your own, run the demo mode on a Linux machine with Docker:
 
 ```bash
 npx pgai@latest mon local-install --demo
@@ -48,6 +54,8 @@ For a hosted installation, open [PostgresAI Console](https://console.postgres.ai
 To upgrade an existing installation, see [Upgrading the monitoring stack](./getting-started/upgrade.md).
 
 ## Architecture
+
+Monitoring v3 has this architecture:
 
 ```
 your Postgres ──► pgwatch ──► VictoriaMetrics ──► Grafana dashboards
