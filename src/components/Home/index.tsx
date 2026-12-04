@@ -116,7 +116,7 @@ function PodcastStrip() {
   )
 }
 
-function MonitorDiagnose() {
+function MonitorDiagnose({ cta }: { cta?: React.ReactNode }) {
   return (
     <section id="see" className={clsx(styles.section, styles.chapter)} aria-labelledby="see-title">
       <div className="container">
@@ -126,6 +126,7 @@ function MonitorDiagnose() {
           <p className={styles.lede}>Track around 1,000 metrics across queries, indexes, storage and database risks. Prioritized findings explain what needs attention, what to do next, and what to test first.</p>
         </div>
         <DiagnosisScene consoleUrl={CONSOLE} />
+        {cta && <div className={styles.monitorCta}>{cta}</div>}
       </div>
     </section>
   )
@@ -192,7 +193,7 @@ function FinalCta() {
   )
 }
 
-export default function Home({ testimonials }: { signInUrl?: string; testimonials: Testimonial[] }) {
+export default function Home({ testimonials, monitoringCta }: { signInUrl?: string; testimonials: Testimonial[]; monitoringCta?: React.ReactNode }) {
   return (
     <div className={styles.home}>
       <Head>
@@ -204,7 +205,7 @@ export default function Home({ testimonials }: { signInUrl?: string; testimonial
       <Troubles />
       <WorksWith />
       <Proof testimonials={testimonials} />
-      <MonitorDiagnose />
+      <MonitorDiagnose cta={monitoringCta} />
       <TestReview consoleUrl={CONSOLE} />
       <SameRule />
       <Guardrails />

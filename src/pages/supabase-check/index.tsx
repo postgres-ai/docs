@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import AgentOneLiner from '@site/src/components/AgentOneLiner';
 import Layout from '@theme/Layout'
 
 import styles from './styles.module.css'
@@ -135,6 +136,7 @@ function SupabaseCheckPage() {
             </p>
           </div>
         </section>
+        <AgentOneLiner hideLocalDemo />
 
         {/* What We Check Section */}
         <section className={styles.checksSection}>

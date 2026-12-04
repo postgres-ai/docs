@@ -12,6 +12,8 @@ keywords:
   - "database monitoring"
 ---
 
+import AgentOneLiner from '@site/src/components/AgentOneLiner';
+
 # PostgresAI monitoring
 
 PostgresAI monitoring collects the state of your Postgres at short intervals and keeps the history: active sessions and wait events, query statistics, tables and indexes, autovacuum, replication, WAL, and I/O. People read it in Grafana dashboards and checkup reports. AI agents read the same data through the CLI.
@@ -20,6 +22,8 @@ The core components are open source (Apache 2.0): [gitlab.com/postgres-ai/postgr
 
 - Product page: [PostgresAI monitoring](/products/monitoring)
 - Pricing: [plans](/pricing)
+
+<AgentOneLiner hideLocalDemo />
 
 ## Query monitoring v4 with SQL
 

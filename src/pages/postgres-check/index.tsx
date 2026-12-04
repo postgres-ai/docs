@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import AgentOneLiner from '@site/src/components/AgentOneLiner';
 import Layout from '@theme/Layout'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 
@@ -424,6 +425,7 @@ function PostgresCheckPage() {
             </p>
           </div>
         </section>
+        <AgentOneLiner />
 
         {/* What We Check Section */}
         <section className={styles.checksSection}>
