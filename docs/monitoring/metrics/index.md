@@ -8,6 +8,8 @@ sidebar_position: 1
 
 Reference documentation for all metrics collected by PostgresAI monitoring.
 
+For Monitoring v4, use [`npx pgai mon sql`](/docs/monitoring/sql-reference) to query collected metrics and telemetry with SQL. The SQL reference covers the v4 views, metric dictionary, and diagnostic queries; the Prometheus names below describe the v3 stack.
+
 ## Metric sources
 
 PostgresAI monitoring collects metrics from multiple PostgreSQL sources:

@@ -10,6 +10,7 @@ module.exports = {
     ],
     "Monitoring": [
       "monitoring/index",
+      "monitoring/sql-reference",
       {
         type: "category",
         label: "Getting started",
