@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import styles from './styles.module.css';
 
-const COMMAND = 'npx skills add postgres-ai/postgresai --skill postgresai';
+const COMMAND = 'npx pgai skills';
 
 // `hideLocalDemo` drops the Docker demo command where it duplicates or does not fit the page.
 export default function AgentOneLiner({hideLocalDemo = false}: {hideLocalDemo?: boolean}): JSX.Element {
@@ -23,7 +23,7 @@ export default function AgentOneLiner({hideLocalDemo = false}: {hideLocalDemo?: 
   return (
     <aside className={styles.card} aria-label="Connect your AI agent to PostgresAI">
       <div className={styles.title}>Connect your AI agent to PostgresAI</div>
-      <div className={styles.subline}>Paste this into Claude Code, Codex, or Cursor to set up Monitoring v4 and run SQL diagnostics.</div>
+      <div className={styles.subline}>Run this offline to install the PostgresAI skill for Claude Code, Codex, Cursor, OpenCode, or Google Antigravity.</div>
       <div className={styles.commandRow}>
         <code className={styles.command}>{COMMAND.split(' ').map((word, i) => <React.Fragment key={i}>{i > 0 && ' '}<span>{word}</span></React.Fragment>)}</code>
         <button type="button" className={styles.copy} onClick={copyCommand} aria-label="Copy agent setup command">
