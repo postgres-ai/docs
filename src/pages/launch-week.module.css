@@ -867,9 +867,15 @@ a.ledgerTitle:hover {
   color: #000 !important;
 }
 
-:global(html.lw2-chrome .navbar [class*="colorModeToggle"]) {
+:global(html.lw2-chrome .navbar [role="radiogroup"][aria-label="Theme preference"]) {
   background: #0d0d0f !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* The active ColorModeToggle knob; leave other routes and toggle segments unchanged. */
+:global(html.lw2-chrome .navbar [role="radiogroup"][aria-label="Theme preference"] [class*="chip"]) {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 
 :global(html.lw2-chrome .navbar .DocSearch-Button) {
