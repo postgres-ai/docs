@@ -96,14 +96,11 @@ installation page:
 While waiting, you can set up the CLI tools:
 
 ```bash
-# Install CLI
-npm i -g postgresai
-
 # Authenticate
-postgresai auth login
+npx pgai auth login
 
-# Set up MCP for your AI coding tool (Cursor, Claude Code, etc.)
-postgresai mcp install
+# Set up MCP for your AI coding tool (Claude Code, Antigravity, Codex, Cursor, or OpenCode)
+npx pgai@rc mcp install
 ```
 
 ## Step 6. Save Grafana credentials (Scale only)
@@ -186,10 +183,10 @@ The CLI prints the SQL of the same steps for other databases (there, `table_desc
 `SECURITY INVOKER` and there is no `public.pg_statistic`):
 
 ```bash
-npx postgresai@latest prepare-db --print-sql
+npx pgai prepare-db --print-sql
 ```
 
-`npx postgresai@latest unprepare-db` drops the role, the `postgres_ai.pg_statistic` view and the
+`npx pgai unprepare-db` drops the role, the `postgres_ai.pg_statistic` view and the
 `table_describe` function. It leaves the `postgres_ai` schema, `public.pg_statistic` and
 `pg_stat_statements` in place.
 

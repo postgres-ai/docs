@@ -362,14 +362,14 @@ const PRE_LAUNCH_TABS = [
   {
     id: 'cli',
     label: 'CLI',
-    command: 'npm i -g postgresai && pgai --help',
-    note: 'Install the pgai CLI globally to run PostgresAI monitoring, diagnostics, and SQL telemetry from your terminal.',
+    command: 'npx pgai --help',
+    note: 'Run the pgai CLI directly (no global install) for PostgresAI monitoring, diagnostics, and SQL telemetry from your terminal.',
   },
   {
     id: 'mcp',
     label: 'MCP',
-    command: 'npx postgresai mcp install',
-    note: 'Connect read-only PostgresAI MCP tools directly to Claude Code, Cursor, Windsurf, or Codex.',
+    command: 'npx pgai@rc mcp install',
+    note: 'Requires pgai 4.0.0-rc.9+. Connect PostgresAI MCP tools directly to Claude Code, Antigravity, Codex, Cursor, or OpenCode.',
   },
   {
     id: 'console',

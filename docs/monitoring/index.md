@@ -48,7 +48,7 @@ These paths install monitoring v3. Choose one path. Each path needs `pg_stat_sta
 To try monitoring v3 without a database of your own, run the demo mode on a Linux machine with Docker:
 
 ```bash
-npx pgai@latest mon local-install --demo
+npx pgai mon local-install --demo
 ```
 
 Grafana opens on `http://localhost:3000`.
@@ -118,7 +118,7 @@ Overview of all dashboards: [Dashboard overview](./dashboards/index.md).
 ## Use it with an AI agent
 
 - **Agent skill.** The `postgresai` skill deploys monitoring and reports the problems it finds, worst first. For Claude Code: `claude plugin marketplace add postgres-ai/postgresai`, then `claude plugin install pgai@postgresai`.
-- **Metrics from a shell.** `npx pgai@latest promql '<expression>'` runs a PromQL query on a monitoring instance and prints the result. See [`promql` in the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-promql).
+- **Metrics from a shell.** `npx pgai promql '<expression>'` runs a PromQL query on a monitoring instance and prints the result. See [`promql` in the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-promql).
 - **Issues.** The MCP server and the CLI give an agent the issues and action items from PostgresAI Console. See [How to install MCP](/docs/postgresai-howtos/how-to-install-mcp) and [How to work with issues](/docs/postgresai-howtos/how-to-work-with-issues).
 - **Daily checkup reports.** Set up continuous monitoring in [PostgresAI Console](https://console.postgres.ai/addorg), using **Set up with your AI agent** or the [getting-started guide](./getting-started/index.md). Review daily checkup findings and recommended actions in [Console Issues](/docs/postgresai-howtos/how-to-work-with-issues).
 
@@ -154,7 +154,7 @@ Every metric is a SQL query in a public file. Read the definitions:
 The monitoring user has read-only access to metadata. To print the exact SQL that creates the monitoring role, without running it:
 
 ```bash
-npx pgai@latest prepare-db --print-sql
+npx pgai prepare-db --print-sql
 ```
 
 The output shows every `grant` statement.

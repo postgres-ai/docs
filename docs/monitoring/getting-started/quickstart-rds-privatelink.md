@@ -139,7 +139,7 @@ objects are created in whichever database you run the script against.
 To review the exact statements at any time, run:
 
 ```bash
-npx postgresai@latest prepare-db --print-sql
+npx pgai prepare-db --print-sql
 ```
 
 This confirms the minimal, read-only nature of the permissions.
@@ -261,14 +261,11 @@ now being monitored.**
 While waiting, you can set up the CLI tools:
 
 ```bash
-# Install CLI
-npm i -g postgresai
-
 # Authenticate
-postgresai auth login
+npx pgai auth login
 
-# Set up MCP for your AI coding tool (Cursor, Claude Code, etc.)
-postgresai mcp install
+# Set up MCP for your AI coding tool (Claude Code, Antigravity, Codex, Cursor, or OpenCode)
+npx pgai@rc mcp install
 ```
 
 :::note Deployment, Grafana, and Issues are the same across providers
@@ -332,7 +329,7 @@ The `postgres_ai_mon` role is created with read-only, metadata-only access (`pg_
 (`include_optional = false`). To review the exact SQL statements at any time:
 
 ```bash
-npx postgresai@latest prepare-db --print-sql
+npx pgai prepare-db --print-sql
 ```
 
 ### What data is collected from my database?

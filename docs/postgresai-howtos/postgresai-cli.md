@@ -1,195 +1,92 @@
 ---
 title: PostgresAI CLI
 sidebar_label: PostgresAI CLI
-description: Install and use postgresai CLI for authentication, MCP integration, and issues management.
+description: Use the pgai CLI with npx for authentication, MCP integration, PromQL queries, and issues management.
 keywords:
+  - "pgai cli"
   - "postgresai cli"
   - "postgresai monitoring cli"
   - "mcp"
+  - "claude code"
+  - "antigravity"
+  - "codex"
   - "cursor"
+  - "opencode"
 ---
-
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
 
 ## Reference
 
-- [PostgresAI CLI reference (postgresai)](/docs/reference-guides/postgresai-cli-reference)
+- [PostgresAI CLI reference](/docs/reference-guides/postgresai-cli-reference)
 
-## Install (optional)
+## Run without installing
 
-You can run `postgresai` commands without installing, using `npx` or `bunx`. If you prefer to install it globally:
-
-<Tabs groupId="cli-runner">
-<TabItem value="npm" label="npm">
+Run `pgai` commands directly with `npx` (requires Node.js 18+; no global installation needed):
 
 ```bash
-npm install -g postgresai
+npx pgai --help
 ```
 
-</TabItem>
-<TabItem value="homebrew" label="Homebrew (macOS)">
+If you use Bun, `bunx pgai` works the same way. On macOS, you can also install the binary via Homebrew:
 
 ```bash
 brew tap postgres-ai/tap https://gitlab.com/postgres-ai/homebrew-tap.git
 brew install postgresai
 ```
 
-</TabItem>
-</Tabs>
-
 ## Authenticate
 
 Authenticate via browser and store the API key locally:
 
-<Tabs groupId="cli-runner" queryString>
-<TabItem value="cli" label="Installed CLI" default>
-
 ```bash
-postgresai auth login
+npx pgai auth login
 ```
 
-</TabItem>
-<TabItem value="npx" label="npx">
-
-```bash
-npx postgresai@latest auth login
-```
-
-</TabItem>
-<TabItem value="bunx" label="bunx">
-
-```bash
-bunx postgresai@latest auth login
-```
-
-</TabItem>
-</Tabs>
-
-`postgresai login` is a short alias for `postgresai auth login`, with the same options.
+`npx pgai login` is a short alias for `npx pgai auth login`, with the same options.
 
 In the browser, pick one organization, or **All my organizations** to get a
 global token that works across all of them. With a global token, add
 `--org <alias>` or `--org-id <id>` (or set `PGAI_ORG`) to organization-specific
-commands, and run `postgresai orgs` to list the organizations it can reach. See
+commands, and run `npx pgai orgs` to list the organizations it can reach. See
 [organization selection](/docs/reference-guides/postgresai-cli-reference#organization-selection).
 
-## Install MCP (Cursor, Claude Code, Windsurf, Codex)
+## Install MCP (Claude Code, Antigravity, Codex, Cursor, OpenCode)
 
 Install MCP integration for your AI coding tool:
 
-<Tabs groupId="cli-runner" queryString>
-<TabItem value="cli" label="Installed CLI" default>
-
 ```bash
-postgresai mcp install
+npx pgai@rc mcp install
 ```
 
-</TabItem>
-<TabItem value="npx" label="npx">
-
-```bash
-npx postgresai@latest mcp install
-```
-
-</TabItem>
-<TabItem value="bunx" label="bunx">
-
-```bash
-bunx postgresai@latest mcp install
-```
-
-</TabItem>
-</Tabs>
+See [How to install MCP](/docs/postgresai-howtos/how-to-install-mcp) for supported clients and manual configuration snippets.
 
 ## Query metrics with PromQL
 
 Run a PromQL query on a monitoring instance's metric store:
 
 ```bash
-npx postgresai@latest promql 'up' --project <project>
+npx pgai promql 'up' --project <project>
 ```
 
 The platform queues the query and the instance answers on its next poll, so the first answer can
-take up to about 10 minutes; follow-ups within a minute are fast. Options, prerequisites and
+take up to about 10 minutes; follow-ups within a minute are fast. Options, prerequisites, and
 output: [`promql` in the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-promql).
 
 ## Work with issues
 
 List open issues (pass `--status closed` or `--status all` for the rest):
 
-<Tabs groupId="cli-runner" queryString>
-<TabItem value="cli" label="Installed CLI" default>
-
 ```bash
-postgresai issues list
+npx pgai issues list
 ```
-
-</TabItem>
-<TabItem value="npx" label="npx">
-
-```bash
-npx postgresai@latest issues list
-```
-
-</TabItem>
-<TabItem value="bunx" label="bunx">
-
-```bash
-bunx postgresai@latest issues list
-```
-
-</TabItem>
-</Tabs>
 
 View a specific issue:
 
-<Tabs groupId="cli-runner" queryString>
-<TabItem value="cli" label="Installed CLI" default>
-
 ```bash
-postgresai issues view <issue_id>
+npx pgai issues view <issue_id>
 ```
-
-</TabItem>
-<TabItem value="npx" label="npx">
-
-```bash
-npx postgresai@latest issues view <issue_id>
-```
-
-</TabItem>
-<TabItem value="bunx" label="bunx">
-
-```bash
-bunx postgresai@latest issues view <issue_id>
-```
-
-</TabItem>
-</Tabs>
 
 Post a comment:
 
-<Tabs groupId="cli-runner" queryString>
-<TabItem value="cli" label="Installed CLI" default>
-
 ```bash
-postgresai issues post-comment <issue_id> "<comment>"
+npx pgai issues post-comment <issue_id> "<comment>"
 ```
-
-</TabItem>
-<TabItem value="npx" label="npx">
-
-```bash
-npx postgresai@latest issues post-comment <issue_id> "<comment>"
-```
-
-</TabItem>
-<TabItem value="bunx" label="bunx">
-
-```bash
-bunx postgresai@latest issues post-comment <issue_id> "<comment>"
-```
-
-</TabItem>
-</Tabs>

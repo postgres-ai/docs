@@ -21,7 +21,7 @@ statistics, normalized query text, and object sizes. It never reads table data o
 parameter values. To review the exact SQL before running it:
 
 ```bash
-npx postgresai@latest prepare-db --print-sql
+npx pgai prepare-db --print-sql
 ```
 
 See [Permissions](/docs/monitoring/troubleshooting/permissions) and

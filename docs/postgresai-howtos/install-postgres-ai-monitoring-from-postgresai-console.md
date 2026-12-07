@@ -16,7 +16,7 @@ Use [PostgresAI Console](https://console.postgres.ai/) to start the PostgresAI m
 
 - **Monitoring stack**: metrics collection for Postgres, with Grafana dashboards on Scale.
 - **Daily reports as issues**: recurring issue reports with detected problems and recommended actions. These issues can be integrated into a Cursor-based team workflow, including one-click actions from the issue.
-- **MCP integrations via CLI**: MCP is available for Claude Code, Cursor, Windsurf, and Codex.
+- **MCP integrations via CLI**: MCP is available for Claude Code, Antigravity, Codex, Cursor, and OpenCode with pgai 4.0.0-rc.9+; see [Install MCP](/docs/postgresai-howtos/how-to-install-mcp).
 - **Works with Postgres anywhere**: AWS RDS, Google CloudSQL, Heroku Postgres, DigitalOcean Postgres, Supabase, Timescale Cloud, and self-managed Postgres.
 
 ## Prerequisites

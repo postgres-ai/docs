@@ -1,87 +1,67 @@
 ---
 title: How to install MCP for AI coding tools
 sidebar_label: Install MCP
-description: Install MCP integration for Cursor, Claude Code, Windsurf, and Codex.
+description: Install MCP integration for Claude Code, Antigravity, Codex, Cursor, and OpenCode.
 keywords:
+  - "pgai mcp"
   - "postgresai mcp"
   - "mcp integration"
-  - "cursor"
   - "claude code"
-  - "windsurf"
+  - "antigravity"
   - "codex"
+  - "cursor"
+  - "opencode"
 ---
-
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
 
 # How to install MCP for AI coding tools
 
-MCP (Model Context Protocol) allows AI coding tools to interact with PostgresAI services. This guide shows how to install MCP integration for supported tools.
+MCP (Model Context Protocol) lets AI coding tools interact with PostgresAI services. This guide shows how to install the PostgresAI MCP server with `npx pgai` (no global installation required).
 
 ## Supported tools
 
-- Cursor
-- Claude Code
-- Windsurf
-- Codex
+- **Claude Code** (`claude-code`, alias `claude`)
+- **Antigravity** (`antigravity`, alias `agy`)
+- **Codex** (`codex`)
+- **Cursor** (`cursor`)
+- **OpenCode** (`opencode`)
 
 ## Prerequisites
 
-1. Authenticated with PostgresAI (see below)
+- **Node.js 18+** (for `npx`)
+- Authenticated with PostgresAI (see below)
 
 ## Authenticate
 
-<Tabs groupId="cli-runner" queryString>
-<TabItem value="cli" label="Installed CLI" default>
-
 ```bash
-postgresai auth login
+npx pgai auth login
 ```
 
-</TabItem>
-<TabItem value="npx" label="npx">
-
-```bash
-npx postgresai@latest auth login
-```
-
-</TabItem>
-<TabItem value="bunx" label="bunx">
-
-```bash
-bunx postgresai@latest auth login
-```
-
-</TabItem>
-</Tabs>
+This opens your browser to sign in and stores your API key in `~/.config/postgresai/config.json`.
 
 ## Install MCP
 
-Run the following command to install MCP for your AI coding tool:
+The five-client installer is available in **pgai 4.0.0-rc.9+**.
 
-<Tabs groupId="cli-runner" queryString>
-<TabItem value="cli" label="Installed CLI" default>
+:::note Prerelease installation
 
-```bash
-postgresai mcp install
-```
+Use `npx pgai@rc mcp install` while npm's `latest` tag is 4.0.0-rc.6; `rc` provides the five-client installer. To pin the installer, use <code>npx pgai<span>@</span>4.0.0-rc.9 mcp install</code>.
 
-</TabItem>
-<TabItem value="npx" label="npx">
+Older installers can register a transient `~/.npm/_npx/...` executable path that breaks after cache cleanup. Rerun the installer below to replace that entry.
+
+For Claude Code, remove the existing user-scoped entry first: `claude mcp add` exits with an error if `postgresai` already exists.
 
 ```bash
-npx postgresai@latest mcp install
+claude mcp remove -s user postgresai
+npx pgai@rc mcp install claude-code
 ```
 
-</TabItem>
-<TabItem value="bunx" label="bunx">
+:::
+
+Run the following command to configure MCP for your AI coding tool:
 
 ```bash
-bunx postgresai@latest mcp install
+npx pgai@rc mcp install
 ```
-
-</TabItem>
-</Tabs>
 
 Without arguments, `mcp install` prints a numbered menu and asks you to pick a tool:
 
@@ -89,43 +69,101 @@ Without arguments, `mcp install` prints a numbered menu and asks you to pick a t
 Available AI coding tools:
   1. Cursor
   2. Claude Code
-  3. Windsurf
+  3. Antigravity
   4. Codex
-Select your AI coding tool (1-4):
+  5. OpenCode
+Select your AI coding tool (1-5):
 ```
 
-To skip the prompt, pass the client name as an argument: `postgresai mcp install <client>`, where `<client>` is one of `cursor`, `claude-code`, `windsurf`, or `codex`.
+To skip the prompt, pass the client name as an argument:
 
-:::note
+```bash
+npx pgai@rc mcp install <client>
+```
 
-`mcp install` pins the absolute path of the `pgai` binary it was invoked from into the client config. If you ran the command via `npx` or `bunx`, the pinned path points into a per-version package cache that may be garbage-collected. For a stable install, prefer `npm install -g postgresai` (or `brew install postgresai`) before running `mcp install`, or re-run `mcp install` after each CLI upgrade.
+| Client | CLI argument / alias | What `npx pgai@rc mcp install` does |
+|--------|----------------------|----------------------------------|
+| Claude Code | `claude-code` (alias `claude`) | Runs `claude mcp add -s user postgresai -- npx -y pgai mcp start` |
+| Antigravity | `antigravity` (alias `agy`) | Writes `mcpServers.postgresai` to `~/.gemini/config/mcp_config.json` |
+| Codex | `codex` | Runs `codex mcp add postgresai -- npx -y pgai mcp start` |
+| Cursor | `cursor` | Writes `mcpServers.postgresai` to `~/.cursor/mcp.json` |
+| OpenCode | `opencode` | Writes `mcp.postgresai` to `~/.config/opencode/opencode.json` |
+
+:::note Zero global installation required
+
+`npx pgai@rc mcp install` registers `npx -y pgai mcp start` in your client configuration. You do not need to install `postgresai` globally, and the client starts the MCP server cleanly without pinning a transient cache path.
 
 :::
 
 ## Verify installation
 
-After installation, restart your AI coding tool. The PostgresAI MCP server exposes 15 tools (see the [`mcp` section of the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-mcp) for full details):
+After installation, restart your AI coding tool. The PostgresAI MCP server exposes 17 tools in five groups (see the [`mcp` section of the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-mcp) for full details):
 
-- **Issues:** `list_issues`, `view_issue`, `create_issue`, `update_issue` — browse and manage issues in the PostgresAI Console.
-- **Issue comments:** `post_issue_comment`, `update_issue_comment` — comment on issues.
+- **Issues:** `list_issues`, `view_issue`, `create_issue`, `update_issue`, `post_issue_comment`, `update_issue_comment` — browse and manage issues and their comments in PostgresAI Console.
 - **Action items:** `list_action_items`, `view_action_item`, `create_action_item`, `update_action_item` — manage action items on an issue (including the approval workflow).
-- **Reports:** `list_reports`, `list_report_files`, `get_report_data` — list and read checkup reports stored in the Console.
+- **Reports:** `list_reports`, `list_report_files`, `get_report_data` — list and read checkup reports stored in PostgresAI Console.
+- **Monitoring:** `deploy_monitoring`, `mon_sql` — deploy PostgresAI Cloud monitoring for a database and run read-only DuckDB SQL over monitoring telemetry.
 - **Files:** `upload_file`, `download_file` — upload local files to PostgresAI storage and download them back.
 
-To check the install landed, inspect the client config file. For Cursor:
+To check the install landed, inspect your client config file. For Cursor (`~/.cursor/mcp.json`) or Antigravity (`~/.gemini/config/mcp_config.json`):
 
 ```bash
 cat ~/.cursor/mcp.json
 ```
 
-You should see a `postgresai` entry under `mcpServers` with `command` pointing at the `pgai` binary and `args: ["mcp", "start"]`.
+You should see a `postgresai` entry under `mcpServers` with `"command": "npx"` and `"args": ["-y", "pgai", "mcp", "start"]`.
 
-If you authenticated with a global token (**All my organizations**), every tool call needs an `org_id` argument; the server does not assume an organization. Run `postgresai orgs` to list the ids your token can reach.
+If you authenticated with a global token (**All my organizations**), every organization-scoped tool call needs an `org_id` argument; the server does not assume an organization. Run `npx pgai orgs` to list the IDs your token can reach.
 
 ## Manual configuration
 
-If you prefer to wire up MCP by hand, edit the client config and add a `postgresai` entry under `mcpServers`. See the [`mcp install` section of the CLI reference](/docs/reference-guides/postgresai-cli-reference#mcp-install) for the exact JSON shape.
+If you prefer to configure MCP by hand:
+
+### Claude Code and Codex
+
+```bash
+# Claude Code
+claude mcp add -s user postgresai -- npx -y pgai mcp start
+
+# Codex
+codex mcp add postgresai -- npx -y pgai mcp start
+```
+
+### Cursor and Antigravity
+
+Add a `postgresai` entry under `mcpServers` in `~/.cursor/mcp.json` (Cursor) or `~/.gemini/config/mcp_config.json` (Antigravity):
+
+```json
+{
+  "mcpServers": {
+    "postgresai": {
+      "command": "npx",
+      "args": ["-y", "pgai", "mcp", "start"]
+    }
+  }
+}
+```
+
+### OpenCode
+
+Add a `postgresai` entry under `mcp` in `~/.config/opencode/opencode.json`:
+
+```json
+{
+  "mcp": {
+    "postgresai": {
+      "type": "local",
+      "command": ["npx", "-y", "pgai", "mcp", "start"],
+      "enabled": true
+    }
+  }
+}
+```
+
+OpenCode uses `environment` for environment overrides, not `env` (used by `mcpServers` clients).
+
+See the [`mcp install` section of the CLI reference](/docs/reference-guides/postgresai-cli-reference#mcp-install) for environment overrides (such as pointing to a non-production endpoint).
 
 ## Next steps
 
-- [How to work with issues](/docs/postgresai-howtos/how-to-work-with-issues) - Learn how to manage issue reports in AI coding tools
+- [How to work with issues](/docs/postgresai-howtos/how-to-work-with-issues) — manage issue reports in AI coding tools
