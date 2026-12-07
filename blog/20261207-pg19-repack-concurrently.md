@@ -4,7 +4,7 @@ date: 2026-12-07 09:00:00
 slug: 20261207-pg19-repack-concurrently
 authors: [nik]
 description: "Postgres 19 adds built-in online table compaction. We benchmarked REPACK (CONCURRENTLY) against pg_repack and pg_squeeze under load, long blockers, and autovacuum."
-image: /assets/blog/20261203-repack-og.png
+image: /assets/blog/20261207-repack-og.png
 hide_cover_image: true
 tags: [Postgres insights, PostgreSQL 19, bloat, REPACK, pg_repack, benchmarks, Postgres.FM]
 ---
@@ -182,11 +182,11 @@ from pg_replication_slots where slot_name like 'pg_repack_%';
 - **Committed to Postgres 20 (`master`):** [logical decoding setup phases](https://github.com/postgres/postgres/commit/51ae21aa31) in `pg_stat_progress_repack`, and [refactoring `REPACK`'s existing unrelated-table filtering](https://github.com/postgres/postgres/commit/f7f7101e7a) (`change_useless_for_repack()` in PG 19.0) into a generic output-plugin callback.
 - **Backported for Postgres 19.1:** [parallel build fix for exclusion constraint indexes](https://github.com/postgres/postgres/commit/a2dad10797).
 - **Active on `pgsql-hackers` / CommitFest:** [CF 7369](https://commitfest.postgresql.org/patch/7369/) ([thread](https://www.postgresql.org/message-id/flat/CAGRkXqQTRvmJJBjLmLa0boO1S78nz46s=B3htYMFTkSW-FS18Q@mail.gmail.com)) by Shihao Zhong (with follow-up patches by Antonín Houska) targets non-blocking final lock waits; I also [proposed a warning for the Postgres 19 docs](https://www.postgresql.org/message-id/CAM527d_Uc0yRTBHQWCz5vGg+pOeGxW7Bt5hkcirLmSCntCD6Qg@mail.gmail.com) in the same thread.
-- **Still open for PG 20+:** live `.fileset` spill bytes in `pg_stat_progress_repack`, and write/WAL pacing during table copy and index rebuilds. Throttling is not trivial because the copy uses tuple-by-tuple `heap_insert` rather than `VACUUM`'s page loop, yet it is needed to avoid `LWLock:WALWrite` dips on hot OLTP servers.
+- **Still open for PG 20+:** live `.fileset` spill bytes in `pg_stat_progress_repack`, and write/WAL pacing during table copy and index rebuilds. Throttling is not trivial because the copy uses tuple-by-tuple `heap_insert` rather than `VACUUM`'s page loop, yet it would be great to have so compaction does not saturate disk or WAL I/O on busy OLTP servers.
 
 ## Wrapping up
 
-**TL;DR:** Postgres 19 `REPACK (CONCURRENTLY)` is a major step forward -- built into core, much faster than `pg_repack`, clean under autovacuum, and tiny slot lag on fast storage. On large, busy tables, treat it carefully: run a priority-based terminator script (or `lock_timeout` plan), pick a low-write window, and follow up with `VACUUM (ANALYZE)`.
+Postgres 19 `REPACK (CONCURRENTLY)` is a major step forward -- built into core, much faster than `pg_repack`, clean under autovacuum, and tiny slot lag on fast storage. On large, busy tables, treat it carefully: run a priority-based terminator script (or `lock_timeout` plan), pick a low-write window, and follow up with `VACUUM (ANALYZE)`.
 
 This entire 35-run study was executed by [DBLab Forge](/products/dblab-forge) on my request. You can browse every run, chart, and wait-event breakdown in the [full DBLab Forge HTML report](https://console.postgres.ai/shared/brief/01a22e1d-4f42-7e46-996e-6664e89d0fc2).
 
