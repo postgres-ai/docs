@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 365" width="760" height="365" role="img" aria-labelledby="t d">
+<title id="t">Fighting table bloat in Postgres: timeline (2002-2026)</title>
+<desc id="d">Timeline of Postgres bloat-removal tools. In core: 2002 lazy VACUUM (PG 7.2), 2010 VACUUM FULL rewrite (PG 9.0), 2026 REPACK (CONCURRENTLY) (PG 19). Third-party: 2008 pg_reorg (NTT), 2012 pg_repack (fork of pg_reorg), 2014 pgcompacttable by Maxim Boguk (Data Egret), 2016 pg_squeeze by Antonin Houska (Cybertec).</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}</style>
+<rect width="760" height="365" rx="10" fill="#fcfcfb"/>
+
+<circle cx="34" cy="30" r="5" fill="#15803d"/>
+<text x="46" y="34" font-size="13" font-weight="700" fill="#15803d">In Postgres core</text>
+<circle cx="192" cy="30" r="5" fill="#c4470a"/>
+<text x="204" y="34" font-size="13" font-weight="700" fill="#c4470a">Third-party tools</text>
+<text x="726" y="34" font-size="12" fill="#5f5f5a" text-anchor="end">25 years of fighting table bloat</text>
+
+<line x1="36" y1="188" x2="724" y2="188" stroke="#8a8984" stroke-width="2"/>
+<line x1="48.0" y1="183" x2="48.0" y2="193" stroke="#8a8984" stroke-width="1"/><text x="48.0" y="209" font-size="12" fill="#5f5f5a" text-anchor="middle">2000</text>
+<line x1="169.5" y1="183" x2="169.5" y2="193" stroke="#8a8984" stroke-width="1"/><text x="169.5" y="209" font-size="12" fill="#5f5f5a" text-anchor="middle">2005</text>
+<line x1="291.0" y1="183" x2="291.0" y2="193" stroke="#8a8984" stroke-width="1"/><text x="291.0" y="209" font-size="12" fill="#5f5f5a" text-anchor="middle">2010</text>
+<line x1="412.4" y1="183" x2="412.4" y2="193" stroke="#8a8984" stroke-width="1"/><text x="412.4" y="209" font-size="12" fill="#5f5f5a" text-anchor="middle">2015</text>
+<line x1="533.9" y1="183" x2="533.9" y2="193" stroke="#8a8984" stroke-width="1"/><text x="533.9" y="209" font-size="12" fill="#5f5f5a" text-anchor="middle">2020</text>
+<line x1="655.4" y1="183" x2="655.4" y2="193" stroke="#8a8984" stroke-width="1"/><text x="655.4" y="209" font-size="12" fill="#5f5f5a" text-anchor="middle">2025</text>
+
+<!-- CORE: 2002 lazy VACUUM (PG 7.2) -->
+<line x1="96.6" y1="188" x2="96.6" y2="122" stroke="#15803d" stroke-width="2"/>
+<circle cx="96.6" cy="188" r="6" fill="#15803d"/>
+<text x="96.6" y="76" font-size="13" font-weight="700" fill="#15803d">2002</text>
+<text x="96.6" y="95" font-size="14" font-weight="700" fill="#141414">lazy VACUUM</text>
+<text x="96.6" y="112" font-size="12" fill="#5f5f5a">PG 7.2</text>
+
+<!-- CORE: 2010 VACUUM FULL rewrite -->
+<line x1="291.0" y1="188" x2="291.0" y2="122" stroke="#15803d" stroke-width="2"/>
+<circle cx="291.0" cy="188" r="6" fill="#15803d"/>
+<text x="291.0" y="76" font-size="13" font-weight="700" fill="#15803d">2010</text>
+<text x="291.0" y="95" font-size="14" font-weight="700" fill="#141414">VACUUM FULL rewrite</text>
+<text x="291.0" y="112" font-size="12" fill="#5f5f5a">PG 9.0 (ACCESS EXCLUSIVE)</text>
+
+<!-- CORE: 2026 REPACK (CONCURRENTLY) -->
+<line x1="679.7" y1="188" x2="679.7" y2="122" stroke="#15803d" stroke-width="2.5"/>
+<circle cx="679.7" cy="188" r="7.5" fill="#15803d"/>
+<text x="679.7" y="76" font-size="13" font-weight="700" fill="#15803d" text-anchor="end">2026</text>
+<text x="679.7" y="95" font-size="15" font-weight="700" fill="#141414" text-anchor="end">REPACK (CONCURRENTLY)</text>
+<text x="679.7" y="112" font-size="12" fill="#5f5f5a" text-anchor="end">PG 19 (built-in online)</text>
+
+<!-- THIRD-PARTY: 2008 pg_reorg -->
+<line x1="242.4" y1="188" x2="242.4" y2="232" stroke="#c4470a" stroke-width="2"/>
+<circle cx="242.4" cy="188" r="6" fill="#c4470a"/>
+<text x="236.4" y="248" font-size="13" font-weight="700" fill="#c4470a" text-anchor="end">2008</text>
+<text x="236.4" y="266" font-size="14" font-weight="700" fill="#141414" text-anchor="end">pg_reorg</text>
+<text x="236.4" y="282" font-size="12" fill="#5f5f5a" text-anchor="end">NTT</text>
+
+<!-- THIRD-PARTY: 2012 pg_repack -->
+<line x1="339.6" y1="188" x2="339.6" y2="290" stroke="#c4470a" stroke-width="2"/>
+<circle cx="339.6" cy="188" r="6" fill="#c4470a"/>
+<text x="333.6" y="306" font-size="13" font-weight="700" fill="#c4470a" text-anchor="end">2012</text>
+<text x="333.6" y="324" font-size="14" font-weight="700" fill="#141414" text-anchor="end">pg_repack</text>
+<text x="333.6" y="340" font-size="12" fill="#5f5f5a" text-anchor="end">fork of pg_reorg</text>
+
+<!-- THIRD-PARTY: 2014 pgcompacttable -->
+<line x1="388.1" y1="188" x2="388.1" y2="290" stroke="#c4470a" stroke-width="2"/>
+<circle cx="388.1" cy="188" r="6" fill="#c4470a"/>
+<text x="396.1" y="306" font-size="13" font-weight="700" fill="#c4470a">2014</text>
+<text x="396.1" y="324" font-size="14" font-weight="700" fill="#141414">pgcompacttable</text>
+<text x="396.1" y="340" font-size="12" fill="#5f5f5a">by Maxim Boguk</text>
+
+<!-- THIRD-PARTY: 2016 pg_squeeze -->
+<line x1="436.7" y1="188" x2="436.7" y2="232" stroke="#c4470a" stroke-width="2"/>
+<circle cx="436.7" cy="188" r="6" fill="#c4470a"/>
+<text x="444.7" y="248" font-size="13" font-weight="700" fill="#c4470a">2016</text>
+<text x="444.7" y="266" font-size="14" font-weight="700" fill="#141414">pg_squeeze</text>
+<text x="444.7" y="282" font-size="12" fill="#5f5f5a">by Antonín Houska</text>
+</svg>

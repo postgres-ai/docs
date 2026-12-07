@@ -15,8 +15,9 @@ const DUMP_EPISODE = 'https://postgres.fm/episodes/dump-restore-done-now-what'
 const TEMP_POST = '/blog/20261118-hidden-costs-of-create-temp-table'
 const TEMP_BRIEF = 'https://console.postgres.ai/shared/brief/dfe99713-f5a8-483b-9aab-1606a883b75d'
 const TEMP_EPISODE = 'https://postgres.fm/episodes/the-hidden-costs-of-create-temp-table'
-const EXT_BRIEF = 'https://console.postgres.ai/shared/brief/c501d438-b872-4705-89a6-bdab30ea1680'
-const EXT_EPISODE = 'https://postgres.fm/episodes/extensions-on-demand'
+const REPACK_POST = '/blog/20261207-pg19-repack-concurrently'
+const REPACK_BRIEF = 'https://console.postgres.ai/shared/brief/01a22e1d-4f42-7e46-996e-6664e89d0fc2'
+const REPACK_EPISODE = 'https://postgres.fm/episodes/postgres-19-repack-concurrently-rip-pg_repack'
 
 type Study = {
   // Postgres.FM episode number and air date.
@@ -68,6 +69,21 @@ const METHOD = [
 // Newest first. Every number is copied from the post or the brief it links to.
 const STUDIES: Study[] = [
   {
+    episode: 199,
+    date: 'December 4, 2026',
+    episodeUrl: REPACK_EPISODE,
+    question: 'Does Postgres 19 REPACK (CONCURRENTLY) replace pg_repack?',
+    headline: '17× faster · 336× less lag',
+    headlineNote:
+      '61.2 s vs 1,046.4 s for pg_repack at 30,000 TPS (23.94 GiB), and 15.7 MiB vs 5,270.4 MiB peak slot lag vs pg_squeeze at 5,000 TPS (local NVMe). Postgres 19.0, 35 verified runs.',
+    facts: [
+      'Against a 60 s SELECT with lock_timeout = 0, final ACCESS EXCLUSIVE swap froze OLTP at 0.0 TPS for 57 s; with lock_timeout = 2s, PG 19 discards 100% of the copy (0 retries).',
+      'Handled regular and wraparound autovacuum at ~2,000 TPS uninterrupted, while pg_repack (--no-kill-backend --wait-timeout 45) dropped OLTP to ~16 TPS for 44–45 s.',
+    ],
+    post: REPACK_POST,
+    brief: REPACK_BRIEF,
+  },
+  {
     episode: 196,
     date: 'November 13, 2026',
     episodeUrl: TEMP_EPISODE,
@@ -81,20 +97,6 @@ const STUDIES: Study[] = [
     ],
     post: TEMP_POST,
     brief: TEMP_BRIEF,
-  },
-  {
-    episode: 195,
-    date: 'November 6, 2026',
-    episodeUrl: EXT_EPISODE,
-    question: 'Does an extension in its own image avoid the restart?',
-    headline: '192–193 s',
-    headlineNote:
-      'without new read-write connections: CloudNativePG restart with persistent sessions, for an extension image and for a fat image alike. Medians of 5.',
-    facts: [
-      'With switchover instead, the longest read-write outage was 6.4 s and 6.5 s.',
-      '18 PGDG extensions take 98 MiB as one image layer; the CloudNativePG pgvector image, 0.31 MiB.',
-    ],
-    brief: EXT_BRIEF,
   },
   {
     episode: 194,
@@ -129,14 +131,14 @@ const STUDIES: Study[] = [
 
 const VIDEOS = [
   {
+    id: 'Xl6sYpE8U6A',
+    title: 'Postgres.FM episode 199: Postgres 19 REPACK (CONCURRENTLY): RIP pg_repack?',
+    link: REPACK_EPISODE,
+  },
+  {
     id: 'gAdhpYewLZ8',
     title: 'Postgres.FM episode 196: The hidden costs of CREATE TEMP TABLE',
     link: TEMP_EPISODE,
-  },
-  {
-    id: '7oeAAqU00zk',
-    title: 'Postgres.FM episode 195: Extensions on demand',
-    link: EXT_EPISODE,
   },
   {
     id: 'gf8e3JkQ_8M',
@@ -298,7 +300,7 @@ const DBLabForge = () => {
           <h2 className={styles.sectionTitle}>Watch the discussions</h2>
           <p className={styles.sectionLead}>
             Kirk Wolak and Nikolay Samokhvalov discuss each study on
-            Postgres.FM; in episode 195, with Álvaro Hernández of StackGres.
+            Postgres.FM.
           </p>
           <div className={styles.videos}>
             {VIDEOS.map((video) => (

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 495" width="440" height="495" role="img" aria-labelledby="t d">
+<title id="t">Lock Gantt and schematic ASH for Case F1 (REPACK CONCURRENTLY, lock_timeout = 0)</title>
+<desc id="d">Under a 60-second SELECT at 2,000 TPS with lock_timeout=0, REPACK (CONCURRENTLY) waits 57 s for ACCESS EXCLUSIVE at the final swap and queues all 16 OLTP clients on Lock:relation (0.0 TPS, 104,253 skipped transactions). Setting lock_timeout='2s' caps the lock wait at 2 s (not cutover hold time) and discards 100% of the copy because PG 19 has 0 retries.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}.m{font-family:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace}</style>
+<rect width="440" height="495" rx="10" fill="#202124"/>
+
+<text x="18" y="28" font-size="12.5" font-weight="700" fill="#f07135" class="m">LOCK GANTT (CASE F1 · lock_timeout = 0)</text>
+
+
+<line x1="108.0" y1="42" x2="108.0" y2="362" stroke="#343538" stroke-width="1"/>
+<line x1="152.9" y1="42" x2="152.9" y2="362" stroke="#343538" stroke-width="1"/>
+<line x1="197.7" y1="42" x2="197.7" y2="362" stroke="#343538" stroke-width="1"/>
+<line x1="242.6" y1="42" x2="242.6" y2="362" stroke="#343538" stroke-width="1"/>
+<line x1="287.4" y1="42" x2="287.4" y2="362" stroke="#343538" stroke-width="1"/>
+<line x1="332.3" y1="42" x2="332.3" y2="362" stroke="#343538" stroke-width="1"/>
+<line x1="377.1" y1="42" x2="377.1" y2="362" stroke="#343538" stroke-width="1"/>
+<line x1="422.0" y1="42" x2="422.0" y2="362" stroke="#343538" stroke-width="1"/>
+
+<text x="18" y="69" font-size="13" font-weight="700" fill="#e6e6e1">60 s SELECT</text>
+<text x="18" y="84" font-size="11" fill="#a3a39d">ACCESS SHARE</text>
+
+<text x="18" y="114" font-size="13" font-weight="700" fill="#e6e6e1">REPACK</text>
+<text x="18" y="129" font-size="11" fill="#a3a39d">final swap</text>
+
+<text x="18" y="159" font-size="13" font-weight="700" fill="#e6e6e1">16 clients</text>
+<text x="18" y="174" font-size="11" fill="#a3a39d">2,000 TPS</text>
+
+<rect x="108" y="52" width="314" height="28" rx="6" fill="#141518"/>
+<rect x="108" y="97" width="314" height="28" rx="6" fill="#141518"/>
+<rect x="108" y="142" width="314" height="28" rx="6" fill="#141518"/>
+
+<rect x="130.4" y="52" width="269.1" height="28" rx="6" fill="#52647d"/>
+<text x="138.9" y="70" font-size="12" font-weight="700" fill="#ffffff">ACCESS SHARE (60 s)</text>
+
+<rect x="108.0" y="97" width="35.9" height="28" rx="6" fill="#34d399"/>
+<rect x="143.9" y="97" width="255.7" height="28" rx="6" fill="#c4470a"/>
+<text x="152.4" y="115" font-size="12" font-weight="700" fill="#ffffff">waits ACCESS EXCL. (57 s)</text>
+<rect x="399.6" y="97" width="6.0" height="28" rx="3" fill="#34d399"/>
+
+<rect x="108.0" y="142" width="35.9" height="28" rx="6" fill="#34d399"/>
+<rect x="143.9" y="142" width="255.7" height="28" rx="6" fill="#dc2626"/>
+<text x="152.4" y="160" font-size="12" font-weight="700" fill="#ffffff">0.0 TPS (57 s freeze)</text>
+<rect x="399.6" y="142" width="22.4" height="28" rx="6" fill="#34d399"/>
+
+<line x1="18" y1="188" x2="422" y2="188" stroke="#343538" stroke-width="1"/>
+
+<text x="18" y="210" font-size="12" font-weight="700" fill="#f87171" class="m">ASH · SCHEMATIC (FROM CASE F1)</text>
+<g transform="translate(18, 215)"><rect x="0" y="1" width="10" height="10" rx="2" fill="#34d399"/><text x="14" y="10" font-size="11" fill="#e6e6e1" class="m">CPU*</text><rect x="60" y="1" width="10" height="10" rx="2" fill="#f87171"/><text x="74" y="10" font-size="11" fill="#e6e6e1" class="m">Lock:relation (16 OLTP + REPACK)</text></g>
+
+<line x1="108" y1="244" x2="422" y2="244" stroke="#343538" stroke-width="1"/>
+<line x1="108" y1="303" x2="422" y2="303" stroke="#343538" stroke-width="1"/>
+<line x1="108" y1="362" x2="422" y2="362" stroke="#6d6c68" stroke-width="1"/>
+<text x="98" y="248" font-size="12" fill="#a3a39d" text-anchor="end">20</text>
+<text x="98" y="307" font-size="12" fill="#a3a39d" text-anchor="end">10</text>
+<text x="98" y="366" font-size="12" fill="#a3a39d" text-anchor="end">0</text>
+<text x="18" y="296" font-size="12" fill="#a3a39d">Active</text>
+<text x="18" y="312" font-size="12" fill="#a3a39d">sessions</text>
+
+<rect x="108.0" y="350.2" width="3.6" height="11.8" fill="#34d399"/><rect x="112.5" y="348.7" width="3.6" height="13.3" fill="#34d399"/><rect x="117.0" y="347.2" width="3.6" height="14.8" fill="#34d399"/><rect x="121.5" y="350.2" width="3.6" height="11.8" fill="#34d399"/><rect x="125.9" y="348.7" width="3.6" height="13.3" fill="#34d399"/><rect x="130.4" y="341.4" width="3.6" height="20.7" fill="#34d399"/><rect x="134.9" y="344.3" width="3.6" height="17.7" fill="#34d399"/><rect x="139.4" y="342.8" width="3.6" height="19.2" fill="#34d399"/><rect x="143.9" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="143.9" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="148.4" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="148.4" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="152.9" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="152.9" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="157.3" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="157.3" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="161.8" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="161.8" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="166.3" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="166.3" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="170.8" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="170.8" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="175.3" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="175.3" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="179.8" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="179.8" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="184.3" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="184.3" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="188.7" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="188.7" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="193.2" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="193.2" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="197.7" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="197.7" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="202.2" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="202.2" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="206.7" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="206.7" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="211.2" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="211.2" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="215.7" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="215.7" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="220.1" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="220.1" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="224.6" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="224.6" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="229.1" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="229.1" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="233.6" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="233.6" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="238.1" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="238.1" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="242.6" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="242.6" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="247.1" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="247.1" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="251.5" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="251.5" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="256.0" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="256.0" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="260.5" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="260.5" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="265.0" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="265.0" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="269.5" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="269.5" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="274.0" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="274.0" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="278.5" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="278.5" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="282.9" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="282.9" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="287.4" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="287.4" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="291.9" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="291.9" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="296.4" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="296.4" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="300.9" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="300.9" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="305.4" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="305.4" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="309.9" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="309.9" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="314.3" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="314.3" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="318.8" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="318.8" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="323.3" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="323.3" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="327.8" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="327.8" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="332.3" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="332.3" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="336.8" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="336.8" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="341.3" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="341.3" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="345.7" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="345.7" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="350.2" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="350.2" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="354.7" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="354.7" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="359.2" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="359.2" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="363.7" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="363.7" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="368.2" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="368.2" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="372.7" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="372.7" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="377.1" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="377.1" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="381.6" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="381.6" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="386.1" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="386.1" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="390.6" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="390.6" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="395.1" y="356.1" width="3.6" height="5.9" fill="#34d399"/><rect x="395.1" y="255.8" width="3.6" height="100.3" fill="#f87171"/><rect x="399.6" y="294.1" width="3.6" height="67.9" fill="#34d399"/><rect x="404.1" y="326.6" width="3.6" height="35.4" fill="#34d399"/><rect x="408.5" y="349.6" width="3.6" height="12.4" fill="#34d399"/><rect x="413.0" y="351.4" width="3.6" height="10.6" fill="#34d399"/><rect x="417.5" y="349.6" width="3.6" height="12.4" fill="#34d399"/>
+<line x1="108" y1="267.6" x2="422" y2="267.6" stroke="#a3a39d" stroke-dasharray="4 4" stroke-width="1" opacity="0.6"/>
+<text x="108.0" y="380" font-size="12" fill="#a3a39d" text-anchor="middle">0s</text>
+<text x="152.9" y="380" font-size="12" fill="#a3a39d" text-anchor="middle">10s</text>
+<text x="197.7" y="380" font-size="12" fill="#a3a39d" text-anchor="middle">20s</text>
+<text x="242.6" y="380" font-size="12" fill="#a3a39d" text-anchor="middle">30s</text>
+<text x="287.4" y="380" font-size="12" fill="#a3a39d" text-anchor="middle">40s</text>
+<text x="332.3" y="380" font-size="12" fill="#a3a39d" text-anchor="middle">50s</text>
+<text x="377.1" y="380" font-size="12" fill="#a3a39d" text-anchor="middle">60s</text>
+<text x="422.0" y="380" font-size="12" fill="#a3a39d" text-anchor="middle">70s</text>
+
+<rect x="18" y="396" width="404" height="62" rx="8" fill="#282a2e" stroke="#343538" stroke-width="1"/>
+<text x="220.0" y="420" font-size="11" font-weight="600" fill="#e6e6e1" text-anchor="middle">lock_timeout = '2s' (0-TPS check): aborts at 3.42 s, 0 retries.</text>
+<text x="220.0" y="443" font-size="10.5" fill="#a3a39d" text-anchor="middle">Caps lock wait only, not cutover hold. *CPU/uninstrumented.</text>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 470" width="440" height="470" role="img" aria-labelledby="t d">
+<title id="t">Case T3 at 30,000 TPS (23.94 GiB table, Postgres 19.0): real 1s TPS trace and LWLock:WALWrite dip</title>
+<desc id="d">Measured 1-second TPS trace at 30,000 TPS on a 23.94 GiB table. REPACK (CONCURRENTLY) finishes in 61.2 s (17x faster than pg_repack at 1,046.4 s), but hits LWLock:WALWrite mid-copy (19 s OLTP dip, 36,021 skipped transactions) and briefly drops to 0 TPS at the ~60 s swap before flushing at 74,986 TPS. pg_repack stays steady at 30k TPS with 0 skipped transactions, finishing 446 s after the 600 s load window ended.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}.m{font-family:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace}</style>
+<rect width="440" height="470" rx="10" fill="#fcfcfb"/>
+
+<line x1="58" y1="22" x2="74" y2="22" stroke="#c4470a" stroke-width="3"/><text x="80" y="26" font-size="12" font-weight="700" fill="#141414">REPACK TPS (1 s)</text><rect x="204" y="16" width="11" height="11" rx="2" fill="#dc2626"/><text x="220" y="26" font-size="12" font-weight="700" fill="#141414">Missed tx/s</text><line x1="58" y1="42" x2="74" y2="42" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 4"/><text x="80" y="46" font-size="12" font-weight="700" fill="#141414">30k target (pg_repack steady)</text>
+<text x="50" y="68" font-size="11.5" fill="#5f5f5a" text-anchor="end">TPS</text>
+<line x1="58" y1="286.0" x2="422" y2="286.0" stroke="#8a8984" stroke-width="1"/><text x="50" y="290.0" font-size="12" fill="#5f5f5a" text-anchor="end">0</text><line x1="58" y1="221.0" x2="422" y2="221.0" stroke="#e5e4df" stroke-width="1"/><text x="50" y="225.0" font-size="12" fill="#5f5f5a" text-anchor="end">25k</text><line x1="58" y1="156.0" x2="422" y2="156.0" stroke="#e5e4df" stroke-width="1"/><text x="50" y="160.0" font-size="12" fill="#5f5f5a" text-anchor="end">50k</text><line x1="58" y1="91.0" x2="422" y2="91.0" stroke="#e5e4df" stroke-width="1"/><text x="50" y="95.0" font-size="12" fill="#5f5f5a" text-anchor="end">75k</text>
+
+<!-- 30,000 TPS target / pg_repack steady line -->
+<line x1="58" y1="208.0" x2="422" y2="208.0" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" opacity="0.8"/>
+
+<!-- Real 1s REPACK TPS area & line + skipped tx bars -->
+<path d="M 63.0 213.0 L 68.0 208.8 L 73.0 208.3 L 77.9 208.0 L 82.9 208.4 L 87.9 208.4 L 92.9 208.3 L 97.9 208.9 L 102.9 207.6 L 107.9 207.8 L 112.8 207.6 L 117.8 221.1 L 122.8 194.3 L 127.8 208.8 L 132.8 208.3 L 137.8 207.2 L 142.8 241.9 L 147.8 267.7 L 152.7 264.3 L 157.7 263.6 L 162.7 219.9 L 167.7 256.6 L 172.7 270.9 L 177.7 268.2 L 182.7 260.3 L 187.6 243.3 L 192.6 166.5 L 197.6 254.7 L 202.6 156.6 L 207.6 153.9 L 212.6 158.1 L 217.6 168.2 L 222.5 146.6 L 227.5 150.9 L 232.5 157.2 L 237.5 187.3 L 242.5 208.2 L 247.5 208.2 L 252.5 208.0 L 257.5 208.7 L 262.4 207.7 L 267.4 207.5 L 272.4 208.8 L 277.4 241.3 L 282.4 174.3 L 287.4 207.9 L 292.4 208.2 L 297.3 208.5 L 302.3 208.3 L 307.3 208.5 L 312.3 207.8 L 317.3 222.6 L 322.3 193.0 L 327.3 208.0 L 332.2 208.8 L 337.2 208.8 L 342.2 208.1 L 347.2 255.9 L 352.2 286.0 L 357.2 286.0 L 362.2 286.0 L 367.2 269.3 L 372.1 100.5 L 377.1 91.0 L 382.1 105.1 L 387.1 191.3 L 392.1 208.0 L 397.1 207.5 L 402.1 208.1 L 407.0 208.8 L 412.0 207.9 L 417.0 207.4 L 422.0 207.8 L 422.0 286.0 L 63.0 286.0 Z" fill="rgba(196,71,10,0.12)"/>
+<rect x="173.3" y="285.6" width="3.8" height="0.4" rx="2" fill="#dc2626" opacity="0.82"/><rect x="178.3" y="236.1" width="3.8" height="49.9" rx="2" fill="#dc2626" opacity="0.82"/><rect x="183.3" y="244.5" width="3.8" height="41.5" rx="2" fill="#dc2626" opacity="0.82"/><rect x="193.2" y="284.2" width="3.8" height="1.8" rx="2" fill="#dc2626" opacity="0.82"/>
+<path d="M 63.0 213.0 L 68.0 208.8 L 73.0 208.3 L 77.9 208.0 L 82.9 208.4 L 87.9 208.4 L 92.9 208.3 L 97.9 208.9 L 102.9 207.6 L 107.9 207.8 L 112.8 207.6 L 117.8 221.1 L 122.8 194.3 L 127.8 208.8 L 132.8 208.3 L 137.8 207.2 L 142.8 241.9 L 147.8 267.7 L 152.7 264.3 L 157.7 263.6 L 162.7 219.9 L 167.7 256.6 L 172.7 270.9 L 177.7 268.2 L 182.7 260.3 L 187.6 243.3 L 192.6 166.5 L 197.6 254.7 L 202.6 156.6 L 207.6 153.9 L 212.6 158.1 L 217.6 168.2 L 222.5 146.6 L 227.5 150.9 L 232.5 157.2 L 237.5 187.3 L 242.5 208.2 L 247.5 208.2 L 252.5 208.0 L 257.5 208.7 L 262.4 207.7 L 267.4 207.5 L 272.4 208.8 L 277.4 241.3 L 282.4 174.3 L 287.4 207.9 L 292.4 208.2 L 297.3 208.5 L 302.3 208.3 L 307.3 208.5 L 312.3 207.8 L 317.3 222.6 L 322.3 193.0 L 327.3 208.0 L 332.2 208.8 L 337.2 208.8 L 342.2 208.1 L 347.2 255.9 L 352.2 286.0 L 357.2 286.0 L 362.2 286.0 L 367.2 269.3 L 372.1 100.5 L 377.1 91.0 L 382.1 105.1 L 387.1 191.3 L 392.1 208.0 L 397.1 207.5 L 402.1 208.1 L 407.0 208.8 L 412.0 207.9 L 417.0 207.4 L 422.0 207.8" fill="none" stroke="#c4470a" stroke-width="2.4" stroke-linejoin="round"/>
+
+<!-- LWLock:WALWrite callout -->
+<line x1="175.2" y1="164.8" x2="175.2" y2="266.5" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="107.2" y="138.8" width="136" height="24" rx="6" fill="#f4f3ef" stroke="#e5e4df" stroke-width="1"/>
+<text x="175.2" y="154.8" font-size="10.5" font-weight="700" fill="#dc2626" text-anchor="middle" class="m">LWLock:WALWrite</text>
+
+<!-- Final swap + 74,986 TPS flush callout -->
+<text x="369.1" y="94.0" font-size="10.5" font-weight="700" fill="#c4470a" text-anchor="end">after swap: 74,986 TPS ↑</text>
+
+<text x="58.0" y="306" font-size="12" fill="#5f5f5a" text-anchor="middle">0 s</text>
+<text x="157.7" y="306" font-size="12" fill="#5f5f5a" text-anchor="middle">20 s</text>
+<text x="257.5" y="306" font-size="12" fill="#5f5f5a" text-anchor="middle">40 s</text>
+<text x="357.2" y="306" font-size="12" fill="#5f5f5a" text-anchor="middle">60 s</text>
+
+<rect x="20" y="320" width="400" height="62" rx="8" fill="#f4f3ef" stroke="#e5e4df" stroke-width="1"/>
+<text x="34" y="342" font-size="12.5" font-weight="700" fill="#c4470a">REPACK: 61.2 s (17× faster)</text>
+<text x="406" y="342" font-size="12.5" font-weight="700" fill="#dc2626" text-anchor="end">19 s WAL dip</text>
+<text x="34" y="364" font-size="11.5" fill="#5f5f5a">36,021 missed OLTP tx · no built-in throttling</text>
+
+<rect x="20" y="392" width="400" height="62" rx="8" fill="#f4f3ef" stroke="#e5e4df" stroke-width="1"/>
+<text x="34" y="414" font-size="12.5" font-weight="700" fill="#2563eb">pg_repack: 1,046.4 s</text>
+<text x="406" y="414" font-size="12.5" font-weight="700" fill="#2563eb" text-anchor="end">0 missed tx</text>
+<text x="34" y="436" font-size="11.5" fill="#5f5f5a">Missed 600 s load window (+446 s tail at 0 TPS)</text>
+
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="t d">
+<title id="t">Autovacuum collisions: measured 1s OLTP TPS (Case F2, Postgres 19.0)</title>
+<desc id="d">Measured 1-second OLTP TPS at 2,000 TPS target with deadlock_timeout=1s. Under regular autovacuum, REPACK (CONCURRENTLY) stays at ~2,000 TPS and finishes in 2.74 s; under wraparound autovacuum it stays at ~2,000 TPS while waiting 86.1 s. In both cases, pg_repack (--no-kill-backend --wait-timeout 45) drops OLTP to ~16 TPS for 44-45 s, skips the table, and exits 0.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}</style>
+<rect width="760" height="340" rx="10" fill="#fcfcfb"/>
+
+<line x1="54" y1="26" x2="72" y2="26" stroke="#c4470a" stroke-width="3"/>
+<text x="78" y="30" font-size="13" font-weight="700" fill="#141414">REPACK (CONCURRENTLY)</text>
+<line x1="258" y1="26" x2="276" y2="26" stroke="#2563eb" stroke-width="3"/>
+<text x="282" y="30" font-size="13" font-weight="700" fill="#141414">pg_repack (--no-kill-backend, 45 s)</text>
+<text x="728" y="30" font-size="12" fill="#5f5f5a" text-anchor="end">Measured 1 s OLTP TPS</text>
+
+<text x="54" y="62" font-size="13.5" font-weight="700" fill="#141414">Regular autovacuum</text>
+<line x1="54" y1="266.0" x2="356" y2="266.0" stroke="#8a8984" stroke-width="1"/>
+<text x="47" y="270.0" font-size="11.5" fill="#5f5f5a" text-anchor="end">0</text>
+<line x1="54" y1="196.8" x2="356" y2="196.8" stroke="#e5e4df" stroke-width="1"/>
+<text x="47" y="200.8" font-size="11.5" fill="#5f5f5a" text-anchor="end">1k</text>
+<line x1="54" y1="127.5" x2="356" y2="127.5" stroke="#e5e4df" stroke-width="1"/>
+<text x="47" y="131.5" font-size="11.5" fill="#5f5f5a" text-anchor="end">2k</text>
+<text x="54.0" y="283" font-size="11" fill="#5f5f5a" text-anchor="middle">0s</text>
+<text x="136.4" y="283" font-size="11" fill="#5f5f5a" text-anchor="middle">15s</text>
+<text x="218.7" y="283" font-size="11" fill="#5f5f5a" text-anchor="middle">30s</text>
+<text x="301.1" y="283" font-size="11" fill="#5f5f5a" text-anchor="middle">45s</text>
+<path d="M 59.5 129.3 L 65.0 129.8 L 70.5 130.2 L 76.0 257.5 L 81.5 263.8 L 86.9 263.8 L 92.4 264.9 L 97.9 264.9 L 103.4 264.9 L 108.9 264.9 L 114.4 264.9 L 119.9 264.9 L 125.4 264.9 L 130.9 264.9 L 136.4 264.9 L 141.9 264.9 L 147.3 264.9 L 152.8 264.9 L 158.3 264.9 L 163.8 264.9 L 169.3 264.9 L 174.8 264.9 L 180.3 264.9 L 185.8 264.9 L 191.3 264.9 L 196.8 264.9 L 202.3 264.9 L 207.7 264.9 L 213.2 264.9 L 218.7 264.9 L 224.2 264.9 L 229.7 264.9 L 235.2 264.9 L 240.7 264.9 L 246.2 264.9 L 251.7 264.9 L 257.2 264.9 L 262.7 264.9 L 268.1 264.9 L 273.6 264.9 L 279.1 264.9 L 284.6 264.9 L 290.1 264.9 L 295.6 264.9 L 301.1 264.9 L 306.6 264.9 L 312.1 264.9 L 317.6 264.9 L 323.1 264.9 L 328.5 86.0 L 334.0 86.0 L 339.5 127.6 L 345.0 127.4 L 350.5 126.6 L 350.5 266.0 L 59.5 266.0 Z" fill="rgba(37,99,235,0.12)"/>
+<path d="M 59.5 129.3 L 65.0 129.8 L 70.5 130.2 L 76.0 257.5 L 81.5 263.8 L 86.9 263.8 L 92.4 264.9 L 97.9 264.9 L 103.4 264.9 L 108.9 264.9 L 114.4 264.9 L 119.9 264.9 L 125.4 264.9 L 130.9 264.9 L 136.4 264.9 L 141.9 264.9 L 147.3 264.9 L 152.8 264.9 L 158.3 264.9 L 163.8 264.9 L 169.3 264.9 L 174.8 264.9 L 180.3 264.9 L 185.8 264.9 L 191.3 264.9 L 196.8 264.9 L 202.3 264.9 L 207.7 264.9 L 213.2 264.9 L 218.7 264.9 L 224.2 264.9 L 229.7 264.9 L 235.2 264.9 L 240.7 264.9 L 246.2 264.9 L 251.7 264.9 L 257.2 264.9 L 262.7 264.9 L 268.1 264.9 L 273.6 264.9 L 279.1 264.9 L 284.6 264.9 L 290.1 264.9 L 295.6 264.9 L 301.1 264.9 L 306.6 264.9 L 312.1 264.9 L 317.6 264.9 L 323.1 264.9 L 328.5 86.0 L 334.0 86.0 L 339.5 127.6 L 345.0 127.4 L 350.5 126.6" fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round"/>
+<path d="M 59.5 132.7 L 65.0 132.5 L 70.5 126.5 L 76.0 128.3 L 81.5 125.2 L 86.9 128.9 L 92.4 127.3 L 97.9 130.9 L 103.4 123.8 L 108.9 128.3" fill="none" stroke="#c4470a" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="108.9" cy="128.3" r="4.5" fill="#c4470a"/>
+<text x="116.9" y="132.3" font-size="11" font-weight="600" fill="#c4470a">run ends (10 s)</text>
+<text x="196.8" y="104.0" font-size="11.5" font-weight="700" fill="#c4470a" text-anchor="middle">REPACK: ~2,000 TPS (2.74 s)</text>
+<text x="199.5" y="236.9" font-size="11.5" font-weight="700" fill="#2563eb" text-anchor="middle">pg_repack: 15.9 TPS for 45 s</text>
+<line x1="386" y1="54" x2="386" y2="288" stroke="#e5e4df" stroke-width="1"/>
+<text x="424" y="62" font-size="13.5" font-weight="700" fill="#141414">Wraparound-prevention autovacuum</text>
+<line x1="424" y1="266.0" x2="728" y2="266.0" stroke="#8a8984" stroke-width="1"/>
+<text x="417" y="270.0" font-size="11.5" fill="#5f5f5a" text-anchor="end">0</text>
+<line x1="424" y1="196.8" x2="728" y2="196.8" stroke="#e5e4df" stroke-width="1"/>
+<text x="417" y="200.8" font-size="11.5" fill="#5f5f5a" text-anchor="end">1k</text>
+<line x1="424" y1="127.5" x2="728" y2="127.5" stroke="#e5e4df" stroke-width="1"/>
+<text x="417" y="131.5" font-size="11.5" fill="#5f5f5a" text-anchor="end">2k</text>
+<text x="424.0" y="283" font-size="11" fill="#5f5f5a" text-anchor="middle">0s</text>
+<text x="525.3" y="283" font-size="11" fill="#5f5f5a" text-anchor="middle">30s</text>
+<text x="626.7" y="283" font-size="11" fill="#5f5f5a" text-anchor="middle">60s</text>
+<text x="728.0" y="283" font-size="11" fill="#5f5f5a" text-anchor="middle">90s</text>
+<path d="M 427.4 131.6 L 430.8 125.4 L 434.1 125.1 L 437.5 250.2 L 440.9 263.8 L 444.3 263.8 L 447.6 264.9 L 451.0 264.9 L 454.4 264.9 L 457.8 264.9 L 461.2 264.9 L 464.5 264.9 L 467.9 264.9 L 471.3 264.9 L 474.7 264.9 L 478.0 264.9 L 481.4 264.9 L 484.8 264.9 L 488.2 264.9 L 491.6 264.9 L 494.9 264.9 L 498.3 264.9 L 501.7 264.9 L 505.1 264.9 L 508.4 264.9 L 511.8 264.9 L 515.2 264.9 L 518.6 264.9 L 522.0 264.9 L 525.3 264.9 L 528.7 264.9 L 532.1 264.9 L 535.5 264.9 L 538.8 264.9 L 542.2 264.9 L 545.6 264.9 L 549.0 264.9 L 552.4 264.9 L 555.7 264.9 L 559.1 264.9 L 562.5 264.9 L 565.9 264.9 L 569.2 264.9 L 572.6 264.9 L 576.0 264.9 L 579.4 264.9 L 582.8 264.9 L 586.1 264.9 L 589.5 86.0 L 592.9 86.0 L 596.3 129.5 L 599.6 132.3 L 603.0 117.8 L 603.0 266.0 L 427.4 266.0 Z" fill="rgba(37,99,235,0.12)"/>
+<path d="M 427.4 131.6 L 430.8 125.4 L 434.1 125.1 L 437.5 250.2 L 440.9 263.8 L 444.3 263.8 L 447.6 264.9 L 451.0 264.9 L 454.4 264.9 L 457.8 264.9 L 461.2 264.9 L 464.5 264.9 L 467.9 264.9 L 471.3 264.9 L 474.7 264.9 L 478.0 264.9 L 481.4 264.9 L 484.8 264.9 L 488.2 264.9 L 491.6 264.9 L 494.9 264.9 L 498.3 264.9 L 501.7 264.9 L 505.1 264.9 L 508.4 264.9 L 511.8 264.9 L 515.2 264.9 L 518.6 264.9 L 522.0 264.9 L 525.3 264.9 L 528.7 264.9 L 532.1 264.9 L 535.5 264.9 L 538.8 264.9 L 542.2 264.9 L 545.6 264.9 L 549.0 264.9 L 552.4 264.9 L 555.7 264.9 L 559.1 264.9 L 562.5 264.9 L 565.9 264.9 L 569.2 264.9 L 572.6 264.9 L 576.0 264.9 L 579.4 264.9 L 582.8 264.9 L 586.1 264.9 L 589.5 86.0 L 592.9 86.0 L 596.3 129.5 L 599.6 132.3 L 603.0 117.8" fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round"/>
+<path d="M 427.4 134.2 L 430.8 127.9 L 434.1 128.8 L 437.5 128.9 L 440.9 123.5 L 444.3 131.8 L 447.6 130.0 L 451.0 129.3 L 454.4 131.2 L 457.8 122.6 L 461.2 129.5 L 464.5 120.3 L 467.9 129.1 L 471.3 134.7 L 474.7 126.9 L 478.0 122.3 L 481.4 127.8 L 484.8 131.4 L 488.2 134.3 L 491.6 127.0 L 494.9 127.9 L 498.3 133.6 L 501.7 127.0 L 505.1 127.5 L 508.4 128.2 L 511.8 123.7 L 515.2 124.4 L 518.6 121.2 L 522.0 125.5 L 525.3 124.6 L 528.7 125.5 L 532.1 126.9 L 535.5 127.3 L 538.8 130.4 L 542.2 125.2 L 545.6 124.8 L 549.0 123.9 L 552.4 127.1 L 555.7 127.2 L 559.1 128.8 L 562.5 128.1 L 565.9 124.7 L 569.2 132.6 L 572.6 125.3 L 576.0 126.8 L 579.4 126.0 L 582.8 124.8 L 586.1 124.6 L 589.5 130.2 L 592.9 124.8 L 596.3 121.6 L 599.6 130.7 L 603.0 132.2 L 606.4 134.3 L 609.8 136.2 L 613.2 128.7 L 616.5 124.7 L 619.9 122.2 L 623.3 132.9 L 626.7 122.6 L 630.0 130.0 L 633.4 125.8 L 636.8 130.0 L 640.2 128.1 L 643.6 125.5 L 646.9 126.9 L 650.3 128.7 L 653.7 123.8 L 657.1 132.0 L 660.4 128.9 L 663.8 130.5 L 667.2 129.2 L 670.6 126.9 L 674.0 127.5 L 677.3 128.6 L 680.7 125.2 L 684.1 125.9 L 687.5 128.4 L 690.8 127.0 L 694.2 128.7 L 697.6 122.1 L 701.0 130.0 L 704.4 129.3 L 707.7 131.1 L 711.1 127.5 L 714.5 129.5 L 717.9 127.5 L 721.2 124.6 L 724.6 126.8 L 728.0 150.0" fill="none" stroke="#c4470a" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="505.1" y="104.0" font-size="11.5" font-weight="700" fill="#c4470a" text-anchor="middle">REPACK: ~2,000 TPS (waits 86.1 s)</text>
+<text x="513.5" y="236.9" font-size="11" font-weight="700" fill="#2563eb" text-anchor="middle">16.0 TPS (44 s)</text>
+
+<text x="380" y="318" font-size="12" fill="#5f5f5a" text-anchor="middle">Case F2 (0.91 GiB, 2,000 TPS target, deadlock_timeout = 1 s) · pg_repack gave up and exited 0 in both runs</text>
+</svg>
