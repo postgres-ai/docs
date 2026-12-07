@@ -109,10 +109,17 @@ body #__blog-post-container .pgai-longread .pgai-hero-deck {
 #__blog-post-container .pgai-longread > .pgai-table > table { width: 100%; }
 
 @media (max-width: 600px) {
-  /* A long SQL phrase must not consume the phone's whole table viewport. */
+  /* Long unbroken paths/identifiers in inline code must wrap instead of widening the page. */
+  .pgai-longread :is(p, li, blockquote, summary) code {
+    overflow-wrap: anywhere;
+  }
+  /* Keep the first column readable while still wrapping very long SQL phrases. */
+  body #__blog-post-container .pgai-longread .pgai-table table :is(th, td):first-child {
+    min-width: 10.5rem;
+  }
   body #__blog-post-container .pgai-longread .pgai-table table td:first-child code {
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 
