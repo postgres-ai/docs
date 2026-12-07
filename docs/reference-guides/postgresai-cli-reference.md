@@ -30,10 +30,10 @@ on ephemeral DBLab clones, managing DBLab clones, branches, and snapshots,
 running PromQL queries against a monitoring instance, and exposing
 PostgresAI tools to AI coding clients over MCP.
 
-The CLI is published as the `postgresai` npm package and ships two
-equivalent binaries: `postgresai` (canonical) and `pgai` (short alias).
-Both names accept exactly the same commands and options; this page uses
-`postgresai` throughout.
+The CLI is published as two equivalent npm packages (`pgai` and `postgresai`)
+that provide the `pgai` and `postgresai` binaries. Run it directly with
+`npx pgai` (no global installation required). Both names accept the same
+commands and options; command examples below work with `npx pgai <command>`.
 
 ## Requirements
 
@@ -42,39 +42,39 @@ error rather than breaking partway through a command.
 
 ## Getting started
 
-To install and authenticate, see the [PostgresAI CLI how-to](/docs/postgresai-howtos/postgresai-cli).
+To authenticate and get started, see the [PostgresAI CLI how-to](/docs/postgresai-howtos/postgresai-cli).
 
 ## Synopsis
 
 <Tabs groupId="cli-runner" queryString>
-<TabItem value="cli" label="Installed CLI" default>
+<TabItem value="npx" label="npx" default>
 
 ```bash
-postgresai [global options] <command> [command options] [arguments...]
-# or, equivalently:
-pgai [global options] <command> [command options] [arguments...]
-```
-
-</TabItem>
-<TabItem value="npx" label="npx">
-
-```bash
-npx postgresai@latest [global options] <command> [command options] [arguments...]
+npx pgai [global options] <command> [command options] [arguments...]
 ```
 
 </TabItem>
 <TabItem value="bunx" label="bunx">
 
 ```bash
-bunx postgresai@latest [global options] <command> [command options] [arguments...]
+bunx pgai [global options] <command> [command options] [arguments...]
+```
+
+</TabItem>
+<TabItem value="cli" label="Installed CLI">
+
+```bash
+pgai [global options] <command> [command options] [arguments...]
+# or, equivalently:
+postgresai [global options] <command> [command options] [arguments...]
 ```
 
 </TabItem>
 </Tabs>
 
-Run `postgresai --help` to list available commands and global options.
-For command-specific help, run `postgresai <command> --help` (works for
-nested subcommands too, e.g. `postgresai mon targets --help`).
+Run `npx pgai --help` to list available commands and global options.
+For command-specific help, run `npx pgai <command> --help` (works for
+nested subcommands too, e.g. `npx pgai mon targets --help`).
 
 ## Global options
 
@@ -175,24 +175,24 @@ required view(s), and grant permissions. The command is idempotent.
 **Usage**
 
 <Tabs groupId="cli-runner" queryString>
-<TabItem value="cli" label="Installed CLI" default>
+<TabItem value="npx" label="npx" default>
 
 ```bash
-postgresai prepare-db [conn] [options]
-```
-
-</TabItem>
-<TabItem value="npx" label="npx">
-
-```bash
-npx postgresai@latest prepare-db [conn] [options]
+npx pgai prepare-db [conn] [options]
 ```
 
 </TabItem>
 <TabItem value="bunx" label="bunx">
 
 ```bash
-bunx postgresai@latest prepare-db [conn] [options]
+bunx pgai prepare-db [conn] [options]
+```
+
+</TabItem>
+<TabItem value="cli" label="Installed CLI">
+
+```bash
+pgai prepare-db [conn] [options]
 ```
 
 </TabItem>
@@ -569,15 +569,15 @@ error text.
 ## Command: `login`
 
 Authenticate via browser (OAuth) or store an API key directly. This is
-the shortest form of `postgresai auth login`; both commands use the same
+the shortest form of `npx pgai auth login`; both commands use the same
 options and behavior.
 
 **Usage**
 
 ```bash
-postgresai login                            # OAuth via browser
-postgresai login --set-key <key>            # store an API key directly
-postgresai login --port 7777 --debug        # use a fixed callback port with debug output
+npx pgai login                            # OAuth via browser
+npx pgai login --set-key <key>            # store an API key directly
+npx pgai login --port 7777 --debug        # use a fixed callback port with debug output
 ```
 
 **Options**
@@ -598,13 +598,13 @@ organization ID and default project are removed, and the command prints
 ## Command: `auth`
 
 Authentication and API-key management. `auth` is a command group; the
-default subcommand is `login`, so plain `postgresai auth` triggers an
+default subcommand is `login`, so plain `npx pgai auth` triggers an
 OAuth flow.
 
 **Usage**
 
 ```bash
-postgresai auth [subcommand] [options]
+npx pgai auth [subcommand] [options]
 ```
 
 **Subcommands**
@@ -616,9 +616,9 @@ postgresai auth [subcommand] [options]
 ### Subcommand: `auth login`
 
 ```bash
-postgresai auth                              # OAuth via browser
-postgresai auth --set-key <key>              # store an API key directly
-postgresai auth login --port 7777 --debug    # explicit form
+npx pgai auth login                          # OAuth via browser
+npx pgai auth --set-key <key>                # store an API key directly
+npx pgai auth login --port 7777 --debug      # explicit form
 ```
 
 For a shorter equivalent, use the top-level [`login`](#command-login)
@@ -634,8 +634,8 @@ The browser flow opens your default browser (OAuth with PKCE), prompts
 for organization selection, and writes the resulting API key to
 `~/.config/postgresai/config.json`.
 
-`postgresai login` is also available as a top-level alias for
-`postgresai auth login` (same options).
+`npx pgai login` is also available as a top-level alias for
+`npx pgai auth login` (same options).
 
 ## Command: `orgs`
 
@@ -1160,7 +1160,7 @@ MCP (Model Context Protocol) server integration for AI coding tools.
 **Usage**
 
 ```bash
-postgresai mcp <subcommand> [options]
+npx pgai mcp <subcommand> [options]
 ```
 
 **Subcommands**
@@ -1171,66 +1171,81 @@ postgresai mcp <subcommand> [options]
 ### `mcp start`
 
 ```bash
-postgresai mcp start [--debug]
+npx pgai mcp start [--debug]
 ```
 
 Starts an MCP server over stdio. Intended to be launched by an MCP
-client (e.g. Cursor, Claude Code) rather than invoked directly.
+client (Claude Code, Antigravity, Codex, Cursor, or OpenCode) rather
+than invoked directly.
 
 ### `mcp install`
 
+The five-client installer is available in **pgai 4.0.0-rc.9+**. Use the prerelease command below; see [prerelease installation and older cache paths](/docs/postgresai-howtos/how-to-install-mcp#install-mcp) for version selection and migration.
+
 ```bash
-postgresai mcp install [client]
+npx pgai@rc mcp install [client]
 ```
 
-Installs an `mcpServers.postgresai` entry pointing at the **absolute
-path of the `pgai` binary that invoked `mcp install`**, with `mcp
-start` as its arguments.
+Registers `npx -y pgai mcp start` with your AI coding tool so no global
+installation is required.
 
 `client` may be one of:
 
-- `cursor` — writes to `~/.cursor/mcp.json`.
-- `claude-code` — runs `claude mcp add -s user postgresai <pgai> mcp start`.
-- `windsurf` — writes to `~/.windsurf/mcp.json`.
-- `codex` — writes to `~/.codex/mcp.json`.
+- `claude-code` (alias `claude`) — runs `claude mcp add -s user postgresai -- npx -y pgai mcp start`.
+- `antigravity` (alias `agy`) — writes `mcpServers.postgresai` to `~/.gemini/config/mcp_config.json`.
+- `codex` — runs `codex mcp add postgresai -- npx -y pgai mcp start`.
+- `cursor` — writes `mcpServers.postgresai` to `~/.cursor/mcp.json`.
+- `opencode` — writes `mcp.postgresai` to `~/.config/opencode/opencode.json`.
 
 If `client` is omitted, you are prompted to choose interactively
-(1=Cursor, 2=Claude Code, 3=Windsurf, 4=Codex).
+(1=Cursor, 2=Claude Code, 3=Antigravity, 4=Codex, 5=OpenCode).
 
 :::note
 
-The pinned `command` path is the absolute path resolved at install
-time. When `mcp install` is run via `npx` or `bunx`, that path points
-into the package cache and may be garbage-collected. For a stable
-install, run `mcp install` from a globally installed CLI
-(`npm install -g postgresai` or `brew install postgresai`), or re-run
-`mcp install` after each CLI upgrade.
+`npx pgai@rc mcp install` registers `npx -y pgai mcp start` cleanly in the
+client configuration, with zero global installation required and no
+pinned transient cache path. Older installers can register `~/.npm/_npx/...`
+paths that break after cache cleanup; rerun the installer above to replace them.
+
+For Claude Code, remove the existing user-scoped entry first: `claude mcp add` exits with an error if `postgresai` already exists.
+
+```bash
+claude mcp remove -s user postgresai
+npx pgai@rc mcp install claude-code
+```
 
 :::
 
-A typical Cursor entry written by `mcp install` looks like:
+A Cursor (`~/.cursor/mcp.json`) or Antigravity (`~/.gemini/config/mcp_config.json`)
+entry written by `mcp install` looks like:
 
 ```json
 {
   "mcpServers": {
     "postgresai": {
-      "command": "<absolute-path-to-pgai>",
-      "args": ["mcp", "start"]
+      "command": "npx",
+      "args": ["-y", "pgai", "mcp", "start"]
     }
   }
 }
 ```
 
-The `command` value is the absolute path resolved by `mcp install` at
-install time. Typical values:
+An OpenCode (`~/.config/opencode/opencode.json`) entry looks like:
 
-- `/opt/homebrew/bin/pgai` — Homebrew on Apple Silicon macOS
-- `/usr/local/bin/pgai` — Homebrew on Intel macOS or `npm install -g` on Linux/macOS
-- `~/.nvm/versions/node/<version>/bin/pgai` — `npm install -g` under nvm
-- `~/.npm/_npx/<hash>/node_modules/.bin/pgai` — invoked via `npx` (ephemeral; see the note above)
+```json
+{
+  "mcp": {
+    "postgresai": {
+      "type": "local",
+      "command": ["npx", "-y", "pgai", "mcp", "start"],
+      "enabled": true
+    }
+  }
+}
+```
 
 To point the server at a non-production endpoint, add an `env` block
-manually:
+inside the server entry for `mcpServers` clients:
 
 ```json
 "env": {
@@ -1239,14 +1254,22 @@ manually:
 }
 ```
 
+For OpenCode, use `environment` inside `mcp.postgresai` instead of `env`:
+
+```json
+"environment": {
+  "PGAI_API_BASE_URL": "https://v2.postgres.ai/api/general/",
+  "PGAI_UI_BASE_URL": "https://console-dev.postgres.ai"
+}
+```
+
 **MCP tools exposed**
 
-The 0.18 MCP server registers 16 tools in five groups. It has no metrics tool: query metrics with
-[`promql`](#command-promql).
+The MCP server registers 17 tools in five groups (including read-only DuckDB SQL over Monitoring v4 telemetry via `mon_sql`).
 
 *Issues:*
 
-- `list_issues` — same JSON as `postgresai issues list`.
+- `list_issues` — same JSON as `npx pgai issues list`.
 - `view_issue` — view a single issue with its comments.
 - `create_issue` — create a new issue.
 - `update_issue` — update title / description / status / labels.
@@ -1268,18 +1291,19 @@ The 0.18 MCP server registers 16 tools in five groups. It has no metrics tool: q
 
 *Monitoring:*
 
-- `deploy_monitoring` — put a database under PostgresAI Cloud monitoring, the same as `postgresai mon deploy`. A billed box is provisioned only with `yes: true`; without it the result is `action_required` with the price.
+- `deploy_monitoring` — put a database under PostgresAI Cloud monitoring, the same as `npx pgai mon deploy`. A billed box is provisioned only with `yes: true`; without it the result is `action_required` with the price.
+- `mon_sql` — run read-only DuckDB SQL over PostgresAI Monitoring v4 Parquet telemetry (`wait_events`, locks, `pg_stat_statements`, host metrics), matching `npx pgai mon sql`.
 
 *Files:*
 
 - `upload_file` — upload a local file and return the storage URL plus a ready-to-paste markdown link.
 - `download_file` — download a file from storage.
 
-**Organization (`org_id`).** Every tool takes an optional numeric `org_id`
+**Organization (`org_id`).** Every organization-scoped tool takes an optional numeric `org_id`
 argument. With a per-organization token it falls back to the stored
 organization ID; with a **global token it is required** — the server does not
-assume an organization. Run [`postgresai orgs`](#command-orgs) to find the
-ids. As in the CLI, `list_issues` and `view_issue` return `status` as
+assume an organization. Run [`npx pgai orgs`](#command-orgs) to find the
+IDs. As in the CLI, `list_issues` and `view_issue` return `status` as
 `open` / `closed`; unlike the CLI, `list_issues` without `status` returns
 both open and closed issues (pass `status: "open"` to match the CLI
 default).
@@ -1412,7 +1436,7 @@ path joining.
 For production (uses default URLs):
 
 ```bash
-postgresai auth --debug
+npx pgai auth --debug
 ```
 
 For staging / development environments:
@@ -1421,20 +1445,20 @@ For staging / development environments:
 # Linux / macOS (bash, zsh)
 export PGAI_API_BASE_URL=https://v2.postgres.ai/api/general/
 export PGAI_UI_BASE_URL=https://console-dev.postgres.ai
-postgresai auth --debug
+npx pgai auth --debug
 ```
 
 ```powershell
 # Windows PowerShell
 $env:PGAI_API_BASE_URL = "https://v2.postgres.ai/api/general/"
 $env:PGAI_UI_BASE_URL = "https://console-dev.postgres.ai"
-postgresai auth --debug
+npx pgai auth --debug
 ```
 
 Via CLI options (overrides environment variables):
 
 ```bash
-postgresai auth --debug \
+npx pgai auth --debug \
   --api-base-url https://v2.postgres.ai/api/general/ \
   --ui-base-url https://console-dev.postgres.ai
 ```

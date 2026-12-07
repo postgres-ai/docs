@@ -386,7 +386,7 @@ docker exec sink-postgres psql -U postgres -d measurements -c \
 Then open Grafana and confirm dashboards render data, and run the stack health check:
 
 ```bash
-npx postgresai@latest mon health
+npx pgai mon health
 ```
 
 ### Post-migration: restore query-text collection on the fresh `sink-postgres`
@@ -538,14 +538,14 @@ prefer the CLI, run `mon stop` first so the next `mon start` sees no running con
 performs `up -d`.
 
 ```bash
-# From the monitoring directory (~/.config/postgresai/monitoring by default for npx/global installs)
+# From the monitoring directory (~/.config/postgresai/monitoring by default for npx installs)
 $EDITOR .env                              # set PGAI_TAG=0.17.0 FIRST — see note below
-npx postgresai@latest mon update          # migrate .env + pull images (recreates only sink-prometheus)
-npx postgresai@latest mon update-config   # regenerate pgwatch sources.yml
+npx pgai@latest mon update                # migrate .env + pull images (recreates only sink-prometheus)
+npx pgai@latest mon update-config         # regenerate pgwatch sources.yml
 # ⚠️ 0.15.0 only: complete the PostgreSQL 15 → 17 migration BEFORE this bring-up.
 #    See "PostgreSQL 15 → 17 major-version migration" above.
 docker compose up -d                      # recreate containers to apply the pulled images
-# (CLI alternative: `npx postgresai@latest mon stop && npx postgresai@latest mon start`)
+# (CLI alternative: `npx pgai mon stop && npx pgai mon start`)
 docker compose restart sink-prometheus    # 0.17: reread the scrape config (see "What changes in 0.17")
 ```
 
@@ -590,7 +590,7 @@ It recreates no other container, so no new image or key takes effect. Either way
 upgrade command — use `mon update`.
 
 **0.16 and earlier CLIs dropped every other key**, so run `local-install` with the 0.17 CLI
-(`npx postgresai@latest`). If an older `local-install` already dropped your settings, re-apply them
+(`npx pgai@latest`). If an older `local-install` already dropped your settings, re-apply them
 to `.env` and run `docker compose up -d` so the affected containers are recreated with the restored
 values (`mon restart` does not pick up changed container env vars, and a bare `postgresai mon start`
 is a no-op on a running stack).
@@ -603,7 +603,7 @@ See [System requirements](/docs/monitoring/getting-started/requirements#cli-runt
 
 ### Bundled `docker-compose.yml` refresh for non-git (npx) installs
 
-If you installed via `npx postgresai@latest` or a global npm install, your project directory is **not**
+If you installed via `npx pgai` or a global npm install, your project directory is **not**
 a git checkout, so `git pull` cannot bring in the new compose file. `docker-compose.yml` is a
 version-coupled asset — for example, 0.15 wires `VM_AUTH_*` into the VictoriaMetrics service and
 the Grafana datasource — and a stale compose would leave that wiring missing and blank all
@@ -701,8 +701,8 @@ All stack images are version-pinned (no `:latest`) for reproducible upgrades —
 ## Verify the upgrade
 
 ```bash
-npx postgresai@latest mon health
-npx postgresai@latest mon status
+npx pgai mon health
+npx pgai mon status
 ```
 
 Then open Grafana and confirm dashboards render data. If panels are empty after the upgrade,

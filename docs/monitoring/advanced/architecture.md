@@ -323,7 +323,7 @@ Review exactly what is collected:
 
 ```bash
 # See exact SQL for creating monitoring role
-npx postgresai@latest prepare-db --print-sql
+npx pgai prepare-db --print-sql
 ```
 
 ## Security architecture

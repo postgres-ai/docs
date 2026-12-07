@@ -24,7 +24,7 @@ All commands work with both `npx` and `bunx`. The CLI is written in TypeScript a
 Before starting the monitoring stack, configure your PostgreSQL instance:
 
 ```bash
-PGPASSWORD=your_password npx postgresai@latest prepare-db "postgresql://postgres@localhost:5432/mydb"
+PGPASSWORD=your_password npx pgai prepare-db "postgresql://postgres@localhost:5432/mydb"
 ```
 
 ### What prepare-db does
@@ -36,7 +36,7 @@ PGPASSWORD=your_password npx postgresai@latest prepare-db "postgresql://postgres
 ### prepare-db options
 
 ```bash
-npx postgresai@latest prepare-db [connection] [options]
+npx pgai prepare-db [connection] [options]
 
 Options:
   --monitoring-user <name>       Monitoring username (default: postgres_ai_mon)
@@ -63,7 +63,7 @@ postgresql://postgres_ai_mon:auto_generated_pass@localhost:5432/mydb
 ### Demo mode (no target database)
 
 ```bash
-npx postgresai@latest mon local-install --demo
+npx pgai mon local-install --demo
 ```
 
 Starts a complete stack with a sample PostgreSQL database seeded with a small demo dataset (a
@@ -72,14 +72,14 @@ Starts a complete stack with a sample PostgreSQL database seeded with a small de
 ### Production mode
 
 ```bash
-npx postgresai@latest mon local-install \
+npx pgai mon local-install \
   --db-url postgresql://postgres_ai_mon:pass@host:5432/mydb
 ```
 
 ### local-install options
 
 ```bash
-npx postgresai@latest mon local-install [options]
+npx pgai mon local-install [options]
 
 Options:
   --demo                demo mode with sample database (default: false)
@@ -116,7 +116,7 @@ monitoring directory's name): it is the PostgresAI Console project, saved as `pr
 `.pgwatch-config`.
 For `--api-key`, use a per-organization token. The key is saved in `.pgwatch-config` on the
 monitoring host and also replaces the key stored in the CLI configuration file (if you use a global
-token with the CLI on this machine, run `postgresai auth login` again afterwards). The report uploader and `instance-jobs` send no organization selector: a
+token with the CLI on this machine, run `npx pgai auth login` again afterwards). The report uploader and `instance-jobs` send no organization selector: a
 global token registers the instance (with `--org`), but then report uploads fall back to
 local-only and `instance-jobs` cannot poll for work.
 
@@ -143,10 +143,10 @@ and posts the result back. It is off by default.
 
 ```bash
 # Running stack. Turn the channel on: writes COMPOSE_PROFILES=instance-jobs to .env and starts the container
-npx postgresai@latest mon local-install --instance-jobs
+npx pgai mon local-install --instance-jobs
 
 # Turn it off: removes the profile AND the running container
-npx postgresai@latest mon local-install --no-instance-jobs
+npx pgai mon local-install --no-instance-jobs
 ```
 
 On a running stack, both write `.env` (as described above) and start or remove the container;
@@ -191,7 +191,7 @@ Navigate to **Dashboards — Browse — postgres_ai** to see your monitoring das
 ### Check status
 
 ```bash
-npx postgresai@latest mon status
+npx pgai mon status
 ```
 
 Output is the Docker Compose service table for the monitoring stack, including `grafana-with-datasources`, `sink-postgres`, `sink-prometheus`, `pgwatch-postgres`, `pgwatch-prometheus`, and `flask-pgss-api`.
@@ -199,7 +199,7 @@ Output is the Docker Compose service table for the monitoring stack, including `
 ### Stop stack
 
 ```bash
-npx postgresai@latest mon stop
+npx pgai mon stop
 ```
 
 ### View logs

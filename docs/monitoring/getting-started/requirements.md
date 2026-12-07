@@ -175,7 +175,7 @@ cluster-wide `pg_stat_statements` collection depends on it.
 :::tip Review exact permissions
 To see the complete SQL used to create the monitoring role:
 ```bash
-npx postgresai@latest prepare-db --print-sql
+npx pgai prepare-db --print-sql
 ```
 This transparency lets you verify the minimal, read-only nature of the permissions before running.
 :::
@@ -195,8 +195,8 @@ For managed databases, use the master/admin user to run `prepare-db`:
 
 ```bash
 # RDS
-npx postgresai@latest prepare-db postgresql://master_user:pass@instance.region.rds.amazonaws.com:5432/postgres
+npx pgai prepare-db postgresql://master_user:pass@instance.region.rds.amazonaws.com:5432/postgres
 
 # CloudSQL
-npx postgresai@latest prepare-db postgresql://postgres:pass@/dbname?host=/cloudsql/project:region:instance
+npx pgai prepare-db postgresql://postgres:pass@/dbname?host=/cloudsql/project:region:instance
 ```

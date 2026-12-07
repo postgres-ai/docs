@@ -34,14 +34,13 @@ also lands in the Joe history in the PostgresAI Console.
 - Your user must hold the **AllFeaturesUser** or **Admin** role in the
   organization — Joe CLI commands are rejected with `403 Forbidden` otherwise.
 
-The CLI is published as two equivalent npm packages: `postgresai` (canonical)
-and `pgai` (short wrapper). `npm install -g postgresai` installs both the
-`postgresai` and `pgai` binaries; `npx pgai@latest …` runs without installing.
+The CLI is published as two equivalent npm packages (`pgai` and `postgresai`).
+Run it directly with `npx pgai` (no global installation required).
 
 ## Authenticate
 
 ```bash
-npx pgai@latest auth login
+npx pgai auth login
 ```
 
 This opens your browser (OAuth with PKCE), asks you to pick an organization,
@@ -56,7 +55,7 @@ for storing a key directly (`--set-key`), useful in CI.
 ## Find a project with Joe ready
 
 ```bash
-npx pgai@latest projects
+npx pgai projects
 ```
 
 ```
@@ -71,8 +70,8 @@ For projects without one, register a Joe instance first, or target a Joe
 instance directly with `--instance-id <id>`.
 
 :::note
-Examples below use the short `pgai joe …` form for brevity; without a global
-install, run them as `npx pgai@latest joe …`.
+Examples below use the short `pgai joe ...` form for brevity; run them directly
+as `npx pgai joe ...` without installing anything globally.
 :::
 
 ## Get a query plan (no execution)
