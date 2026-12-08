@@ -29,13 +29,26 @@
   --sk-blue-soft: rgba(29, 94, 168, 0.08);
   --sk-blue-border: rgba(29, 94, 168, 0.3);
 
-  /* Command terminal (dark surface in both themes for crisp contrast) */
-  --sk-term-bg: #12161d;
-  --sk-term-bar: #1a202a;
-  --sk-term-border: #2a3240;
-  --sk-term-text: #edf2f7;
-  --sk-term-muted: #9aa6b5;
-  --sk-term-prompt: #ff8a4c;
+  /* Command terminal (calm light paper-slate surface in light theme) */
+  --sk-term-bg: #f6f8fa;
+  --sk-term-bar: #eef2f6;
+  --sk-term-border: #d5dce4;
+  --sk-term-divider: #dde3ec;
+  --sk-term-text: #0f172a;
+  --sk-term-muted: #475569;
+  --sk-term-prompt: #c4470a;
+  --sk-term-tab-hover: rgba(15, 23, 42, 0.05);
+  --sk-term-tab-active-bg: #ffffff;
+  --sk-term-tab-active-text: #0f172a;
+  --sk-term-tab-active-border: rgba(196, 71, 10, 0.38);
+  --sk-term-copy-bg: #ffffff;
+  --sk-term-copy-border: #cbd5e1;
+  --sk-term-copy-hover-bg: #f8fafc;
+  --sk-term-copy-hover-border: #94a3b8;
+  --sk-term-copied-bg: #ecfdf5;
+  --sk-term-copied-border: #86efac;
+  --sk-term-copied-text: #15803d;
+  --sk-term-note-bg: #ffffff;
 
   --sk-code-bg: #eef1f5;
   --sk-code-text: #1e293b;
@@ -76,9 +89,22 @@ html[data-theme='dark'] .page {
   --sk-term-bg: #0c0f15;
   --sk-term-bar: #151a23;
   --sk-term-border: rgba(255, 255, 255, 0.13);
+  --sk-term-divider: rgba(255, 255, 255, 0.08);
   --sk-term-text: #f1f5f9;
   --sk-term-muted: #98a4b3;
   --sk-term-prompt: #ff8a4c;
+  --sk-term-tab-hover: rgba(255, 255, 255, 0.05);
+  --sk-term-tab-active-bg: rgba(255, 123, 57, 0.16);
+  --sk-term-tab-active-text: #ffffff;
+  --sk-term-tab-active-border: rgba(255, 123, 57, 0.42);
+  --sk-term-copy-bg: rgba(255, 255, 255, 0.04);
+  --sk-term-copy-border: rgba(255, 255, 255, 0.2);
+  --sk-term-copy-hover-bg: rgba(255, 255, 255, 0.1);
+  --sk-term-copy-hover-border: rgba(255, 255, 255, 0.45);
+  --sk-term-copied-bg: rgba(88, 214, 141, 0.14);
+  --sk-term-copied-border: rgba(88, 214, 141, 0.55);
+  --sk-term-copied-text: #9bf0be;
+  --sk-term-note-bg: rgba(255, 255, 255, 0.02);
 
   --sk-code-bg: rgba(255, 255, 255, 0.08);
   --sk-code-text: #e2e8f0;
@@ -227,7 +253,7 @@ html[data-theme='dark'] .page {
   border-radius: 12px;
   background: var(--sk-term-bg);
   overflow: hidden;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
 html[data-theme='dark'] .installBox {
@@ -241,7 +267,7 @@ html[data-theme='dark'] .installBox {
   gap: 12px;
   padding: 8px 12px;
   background: var(--sk-term-bar);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--sk-term-divider);
 }
 
 .tabList {
@@ -266,22 +292,22 @@ html[data-theme='dark'] .installBox {
 
 .tab:hover {
   color: var(--sk-term-text);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--sk-term-tab-hover);
 }
 
 .tabActive {
-  color: #ffffff;
-  background: rgba(255, 123, 57, 0.16);
-  border-color: rgba(255, 123, 57, 0.42);
+  color: var(--sk-term-tab-active-text);
+  background: var(--sk-term-tab-active-bg);
+  border-color: var(--sk-term-tab-active-border);
 }
 
 .copyBtn {
   appearance: none;
   flex-shrink: 0;
   padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--sk-term-copy-border);
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--sk-term-copy-bg);
   color: var(--sk-term-text);
   font-size: 12.5px;
   font-weight: 600;
@@ -291,14 +317,14 @@ html[data-theme='dark'] .installBox {
 }
 
 .copyBtn:hover {
-  border-color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--sk-term-copy-hover-border);
+  background: var(--sk-term-copy-hover-bg);
 }
 
 .copyBtnCopied {
-  border-color: rgba(88, 214, 141, 0.55);
-  background: rgba(88, 214, 141, 0.14);
-  color: #9bf0be;
+  border-color: var(--sk-term-copied-border);
+  background: var(--sk-term-copied-bg);
+  color: var(--sk-term-copied-text);
 }
 
 .installBody {
@@ -328,16 +354,16 @@ html[data-theme='dark'] .installBox {
 
 .installNote {
   padding: 11px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid var(--sk-term-divider);
+  background: var(--sk-term-note-bg);
   color: var(--sk-term-muted);
   font-size: 13.5px;
   line-height: 1.5;
 }
 
 .installNote code {
-  background: rgba(255, 255, 255, 0.1);
-  color: #f1f5f9;
+  background: var(--sk-code-bg);
+  color: var(--sk-code-text);
 }
 
 /* Buttons */
@@ -664,6 +690,18 @@ html[data-theme='dark'] .primaryBtn:hover {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.benchmarkImgDark {
+  display: none;
+}
+
+html[data-theme='dark'] .benchmarkImgLight {
+  display: none;
+}
+
+html[data-theme='dark'] .benchmarkImgDark {
+  display: block;
 }
 
 .benchmarkCaption {

@@ -6,6 +6,7 @@ authors: [nik, denis, tanya]
 description: "Six open-source Apache-2.0 skills designed for the three latest Postgres major versions, verified against live Postgres servers and blind-judged head-to-head."
 image: /img/blog/20261207-postgres-agent-skills/og-card-v3.png
 hide_cover_image: true
+hide_agent_cta: true
 tags: [Postgres insights, AI, AI agents, PostgreSQL 17, PostgreSQL 18, PostgreSQL 19, benchmarks, open source]
 ---
 
@@ -88,7 +89,7 @@ These skills draw on many years of production testing with PostgresAI clients (G
 | **`postgres-testing`** | 9 | 3-state migration proofs, lock-queue checks, `pg_restore_*_stats()`, cold vs warm buffers, `pg_stat_statements` diffs, `pgbench`, thin clones |
 | **`postgres-hacking`** (opt-in) | 6 | Meson/Autotools `-Dcassert=true` & sanitizers, regress/isolation/TAP/injection points, reproducers, `pgindent`/`cfbot`, `pgsql-hackers` etiquette |
 
-<BlogFigure n={1} src="/img/blog/20261207-postgres-agent-skills/skills-architecture.png" alt="PostgresAI Skills: 5 default skills, 1 opt-in hacking skill, and 3-gate pipeline (lint, 361/361 live PG 17/18/19 checks, blind evals).">
+<BlogFigure n={1} src="/img/blog/20261207-postgres-agent-skills/skills-architecture-light.png" darkSrc="/img/blog/20261207-postgres-agent-skills/skills-architecture.png" alt="PostgresAI Skills: 5 default skills, 1 opt-in hacking skill, and 3-gate pipeline (lint, 361/361 live PG 17/18/19 checks, blind evals).">
 
 **Six modular skills with a three-gate pipeline.** Five skills install by default, `postgres-hacking` is opt-in, and all version-tagged SQL passes live PG 17, 18, and 19 checks.
 
@@ -102,7 +103,7 @@ We ran an internal directional evaluation across 18 self-authored, unhinted PG 1
 
 **PostgresAI Skills ranked #1 across all three model families over five independent runs.** On Codex/GPT, PostgresAI Skills averaged **94.0 ± 0.8%** (**93.8 ± 1.4%** Pre-PG 19, **83/90** Strong, **59/90** Perfect) versus `81.6 ± 2.5%` for the runner-up and `69.4 ± 2.9%` baseline. Across all three families (270 cells per arm), PostgresAI Skills reached **89.1 ± 1.0%** versus `70.7 ± 1.4%` for #2, cutting critical errors by more than half (`73` vs `157` to `196`).
 
-<BlogFigure n={2} src="/img/blog/20261207-postgres-agent-skills/benchmark-13way.png" alt="13-arm internal directional PostgreSQL skill benchmark on 18 PG 17/18/19 tasks across 5 runs (1,170 cells): PostgresAI #1 at 94.0 ± 0.8% avg, 93.8 ± 1.4% Pre-PG 19, 83/90 Strong, 59/90 Perfect.">
+<BlogFigure n={2} src="/img/blog/20261207-postgres-agent-skills/benchmark-13way-light.png" darkSrc="/img/blog/20261207-postgres-agent-skills/benchmark-13way.png" alt="13-arm internal directional PostgreSQL skill benchmark on 18 PG 17/18/19 tasks across 5 runs (1,170 cells): PostgresAI #1 at 94.0 ± 0.8% avg, 93.8 ± 1.4% Pre-PG 19, 83/90 Strong, 59/90 Perfect.">
 
 **13-arm directional benchmark (Codex/GPT agent, Claude blind judge, 5 runs/cell = 1,170 cells).** Unweighted `mean ± SD` across 5 runs on 18 unhinted PG 17/18/19 tasks, showing Strong (`>= 80%`, `0` critical errors), Perfect (`100%`), and the 11-task Pre-PG 19 subset.
 

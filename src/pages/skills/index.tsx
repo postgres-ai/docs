@@ -394,9 +394,15 @@ export default function SkillsPage(): JSX.Element {
             <figure className={styles.benchmarkFigure}>
               <Link to={LAUNCH_POST_URL} className={styles.benchmarkLink}>
                 <img
+                  src="/img/blog/20261207-postgres-agent-skills/benchmark-13way-light.png"
+                  alt="13-arm internal directional PostgreSQL skill benchmark on 18 PG 17, 18, and 19 tasks across 5 runs (1,170 cells): PostgresAI #1 at 94.0 ± 0.8% average, 93.8 ± 1.4% Pre-PG 19, 83/90 Strong, 59/90 Perfect."
+                  className={`${styles.benchmarkImg} ${styles.benchmarkImgLight}`}
+                  loading="lazy"
+                />
+                <img
                   src="/img/blog/20261207-postgres-agent-skills/benchmark-13way.png"
                   alt="13-arm internal directional PostgreSQL skill benchmark on 18 PG 17, 18, and 19 tasks across 5 runs (1,170 cells): PostgresAI #1 at 94.0 ± 0.8% average, 93.8 ± 1.4% Pre-PG 19, 83/90 Strong, 59/90 Perfect."
-                  className={styles.benchmarkImg}
+                  className={`${styles.benchmarkImg} ${styles.benchmarkImgDark}`}
                   loading="lazy"
                 />
               </Link>
