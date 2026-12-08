@@ -201,7 +201,9 @@ function printLinkRefs(options = {}) {
         if (n === undefined) {
           n = refs.length + 1
           byUrl.set(url, n)
-          refs.push({n, url, text: toText(node).replace(/\s+/g, ' ').trim()})
+          // Optional full citation without lengthening the inline link label.
+          const referenceTitle = isJsx(node) && jsxAttr(node, 'data-reference-title')
+          refs.push({n, url, text: (referenceTitle || toText(node)).replace(/\s+/g, ' ').trim()})
         }
         children.splice(i + 1, 0, marker(n))
         i++
