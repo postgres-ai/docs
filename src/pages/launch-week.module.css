@@ -446,11 +446,28 @@
   color: var(--ash);
 }
 
+.minorBlock {
+  margin: 0 0 1.15rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.minorLabel {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soot);
+}
+
 .minorList {
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: 0.8125rem;
+  line-height: 1.45;
   color: var(--bone);
 }
 

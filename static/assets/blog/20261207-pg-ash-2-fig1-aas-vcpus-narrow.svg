@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 1029" width="420" height="1029" role="img" aria-labelledby="f1-title f1-desc">
+  <title id="f1-title">Comparing Average Active Sessions (AAS) against an 8-vCPU host limit</title>
+  <desc id="f1-desc">Three stacked AAS columns on a linear scale from 0 to 16 AAS against an 8-vCPU host limit. Headroom: 1.8 AAS, about 98% CPU*. CPU bound: 10.5 AAS, which is 8.0 CPU* plus 2.5 sessions in the OS run queue. Contention: 13.0 AAS, which is Lock:transactionid 8.1, Lock:tuple 2.9, CPU* 1.05, IO 0.6 and Other 0.35; 85% of sessions wait on Lock, and CPU* drops from 1.76 to 1.05.</desc>
+
+  <defs>
+    <pattern id="rq-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f59e0b"/>
+      <rect width="4" height="10" fill="#111827"/>
+    </pattern>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="420" height="1029" rx="16" fill="#fcfcfb"/>
+  <rect data-box="panel" x="8.5" y="8.5" width="403" height="1012" rx="12" fill="#fcfcfb" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="25" y="45" class="sans" font-size="16" font-weight="800" fill="#111827">Reading AAS against host vCPUs</text>
+  <text x="25" y="65" class="mono" font-size="12" fill="#5f6672">8-vCPU Postgres host</text>
+  <text x="25" y="82" class="mono" font-size="12" fill="#5f6672">AAS = DB time / wall time</text>
+  <rect data-box="card" x="24.5" y="98.5" width="371" height="257" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="41" y="128" class="mono" font-size="13" font-weight="700" fill="#2f7a28">AAS &lt; vCPUs</text>
+  <text x="138.8" y="128" class="sans" font-size="13" font-weight="700" fill="#111827">Headroom</text>
+  <line x1="68" y1="284" x2="380" y2="284" stroke="#8a8984" stroke-width="1.2"/>
+  <text x="60" y="287.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">0</text>
+  <line x1="68" y1="252" x2="380" y2="252" stroke="#e4e2dc" stroke-width="1"/>
+  <text x="60" y="255.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">4</text>
+  <text x="60" y="223.85" class="mono" font-size="11" font-weight="700" fill="#111827" text-anchor="end">8</text>
+  <line x1="68" y1="188" x2="380" y2="188" stroke="#e4e2dc" stroke-width="1"/>
+  <text x="60" y="191.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">12</text>
+  <line x1="68" y1="156" x2="380" y2="156" stroke="#e4e2dc" stroke-width="1"/>
+  <text x="60" y="159.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">16</text>
+  <line x1="68" y1="220" x2="380" y2="220" stroke="#111827" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="84" y="269.6" width="64" height="14.4" fill="#4a9a40"/>
+  <path d="M150 276.8 H157 L168 274 H172" fill="none" stroke="#8a8984" stroke-width="1"/>
+  <text x="178" y="274.8" class="mono" font-size="11" font-weight="700" fill="#2f7a28" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">CPU* ~98%</text>
+  <text x="116" y="261.6" class="mono" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">1.8 AAS</text>
+  <text x="379" y="215" class="mono" font-size="11" font-weight="700" fill="#111827" text-anchor="end">8 vCPUs</text>
+  <text x="41" y="312" class="sans" font-size="12" fill="#4b5563">Calm baseline, 19:36-19:44.</text>
+  <text x="41" y="330" class="sans" font-size="12" fill="#4b5563">Still check peaks and single hot locks.</text>
+  <rect data-box="card" x="24.5" y="368.5" width="371" height="257" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="41" y="398" class="mono" font-size="13" font-weight="700" fill="#a34a06">AAS ≥ vCPUs</text>
+  <text x="138.8" y="398" class="sans" font-size="13" font-weight="700" fill="#111827">CPU bound</text>
+  <line x1="68" y1="554" x2="380" y2="554" stroke="#8a8984" stroke-width="1.2"/>
+  <text x="60" y="557.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">0</text>
+  <line x1="68" y1="522" x2="380" y2="522" stroke="#e4e2dc" stroke-width="1"/>
+  <text x="60" y="525.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">4</text>
+  <text x="60" y="493.85" class="mono" font-size="11" font-weight="700" fill="#111827" text-anchor="end">8</text>
+  <line x1="68" y1="458" x2="380" y2="458" stroke="#e4e2dc" stroke-width="1"/>
+  <text x="60" y="461.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">12</text>
+  <line x1="68" y1="426" x2="380" y2="426" stroke="#e4e2dc" stroke-width="1"/>
+  <text x="60" y="429.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">16</text>
+  <line x1="68" y1="490" x2="380" y2="490" stroke="#111827" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="84" y="490" width="64" height="64" fill="#4a9a40"/>
+  <rect x="84" y="470" width="64" height="20" fill="url(#rq-hatch)"/>
+  <rect x="84.75" y="470.75" width="62.5" height="18.5" fill="none" stroke="#b45309" stroke-width="1.5"/>
+  <path d="M150 522 H157 L168 522 H172" fill="none" stroke="#8a8984" stroke-width="1"/>
+  <text x="178" y="522.8" class="mono" font-size="11" font-weight="700" fill="#2f7a28" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">CPU* 8.0</text>
+  <path d="M150 480 H157 L168 470 H172" fill="none" stroke="#8a8984" stroke-width="1"/>
+  <text x="178" y="462.8" class="mono" font-size="11" font-weight="700" fill="#a34a06" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">+2.5 OS run queue</text>
+  <text x="178" y="478.8" class="mono" font-size="11" fill="#5f6672" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">waiting for a CPU</text>
+  <text x="116" y="462" class="mono" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">10.5 AAS</text>
+  <text x="379" y="485" class="mono" font-size="11" font-weight="700" fill="#111827" text-anchor="end">8 vCPUs</text>
+  <text x="41" y="582" class="sans" font-size="12" fill="#4b5563">Mostly CPU*. Sessions above 8 wait</text>
+  <text x="41" y="600" class="sans" font-size="12" fill="#4b5563">in the OS run queue for a CPU.</text>
+  <rect data-box="card" x="24.5" y="638.5" width="371" height="257" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="41" y="668" class="mono" font-size="13" font-weight="700" fill="#b81f34">AAS ≫ vCPUs</text>
+  <text x="138.8" y="668" class="sans" font-size="13" font-weight="700" fill="#111827">Contention</text>
+  <line x1="68" y1="824" x2="380" y2="824" stroke="#8a8984" stroke-width="1.2"/>
+  <text x="60" y="827.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">0</text>
+  <line x1="68" y1="792" x2="380" y2="792" stroke="#e4e2dc" stroke-width="1"/>
+  <text x="60" y="795.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">4</text>
+  <text x="60" y="763.85" class="mono" font-size="11" font-weight="700" fill="#111827" text-anchor="end">8</text>
+  <line x1="68" y1="728" x2="380" y2="728" stroke="#e4e2dc" stroke-width="1"/>
+  <text x="60" y="731.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">12</text>
+  <line x1="68" y1="696" x2="380" y2="696" stroke="#e4e2dc" stroke-width="1"/>
+  <text x="60" y="699.85" class="mono" font-size="11" fill="#5f6672" text-anchor="end">16</text>
+  <line x1="68" y1="760" x2="380" y2="760" stroke="#111827" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="84" y="815.6" width="64" height="8.4" fill="#4a9a40"/>
+  <rect x="84" y="750.8" width="64" height="64.8" fill="#d92d44"/>
+  <rect x="84" y="727.6" width="64" height="23.2" fill="#9f1d2e"/>
+  <rect x="84" y="722.8" width="64" height="4.8" fill="#2f6bd0"/>
+  <rect x="84" y="720" width="64" height="2.8" fill="#6b7280"/>
+  <path d="M150 819.8 H157 L168 806 H172" fill="none" stroke="#8a8984" stroke-width="1"/>
+  <text x="178" y="798.8" class="mono" font-size="11" font-weight="700" fill="#2f7a28" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">CPU* 1.05</text>
+  <text x="178" y="814.8" class="mono" font-size="11" fill="#5f6672" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">starved, was 1.76</text>
+  <path d="M150 783.2 H157 L168 779 H172" fill="none" stroke="#8a8984" stroke-width="1"/>
+  <text x="178" y="779.8" class="mono" font-size="11" font-weight="700" fill="#b81f34" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">Lock:transactionid 8.1</text>
+  <path d="M150 739.2 H157 L168 739.2 H172" fill="none" stroke="#8a8984" stroke-width="1"/>
+  <text x="178" y="740" class="mono" font-size="11" font-weight="700" fill="#b81f34" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">Lock:tuple 2.9</text>
+  <path d="M150 725.2 H157 L168 720.2 H172" fill="none" stroke="#8a8984" stroke-width="1"/>
+  <text x="178" y="721" class="mono" font-size="11" font-weight="700" fill="#2a5fba" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">IO 0.6</text>
+  <path d="M150 721.4 H157 L168 701.2 H172" fill="none" stroke="#8a8984" stroke-width="1"/>
+  <text x="178" y="702" class="mono" font-size="11" font-weight="700" fill="#4b5563" paint-order="stroke" stroke="#f3f2ef" stroke-width="4" stroke-linejoin="round">Other 0.35</text>
+  <text x="116" y="712" class="mono" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">13.0 AAS</text>
+  <text x="377" y="668" class="mono" font-size="11" font-weight="700" fill="#b81f34" text-anchor="end">85% Lock waits</text>
+  <text x="379" y="755" class="mono" font-size="11" font-weight="700" fill="#111827" text-anchor="end">8 vCPUs</text>
+  <text x="41" y="852" class="sans" font-size="12" fill="#4b5563">Lock storm, 19:44-19:49.</text>
+  <text x="41" y="870" class="sans" font-size="12" fill="#4b5563">85% Lock waits; CPU* 1.76 → 1.05.</text>
+  <line x1="8" y1="908" x2="412" y2="908" stroke="#c9c6bf" stroke-width="1"/>
+  <rect x="25" y="920" width="12" height="12" rx="2" fill="#4a9a40"/>
+  <text x="44" y="930" class="mono" font-size="11" fill="#4b5563">CPU* (on CPU or uninstrumented)</text>
+  <rect x="25" y="942" width="12" height="12" rx="2" fill="url(#rq-hatch)" stroke="#b45309" stroke-width="1"/>
+  <text x="44" y="952" class="mono" font-size="11" fill="#4b5563">OS run queue (counted as CPU*)</text>
+  <rect x="25" y="964" width="12" height="12" rx="2" fill="#d92d44"/>
+  <text x="44" y="974" class="mono" font-size="11" fill="#4b5563">Lock:transactionid</text>
+  <rect x="184.8" y="964" width="12" height="12" rx="2" fill="#9f1d2e"/>
+  <text x="203.8" y="974" class="mono" font-size="11" fill="#4b5563">Lock:tuple</text>
+  <rect x="291.8" y="964" width="12" height="12" rx="2" fill="#2f6bd0"/>
+  <text x="310.8" y="974" class="mono" font-size="11" fill="#4b5563">IO</text>
+  <rect x="25" y="986" width="12" height="12" rx="2" fill="#6b7280"/>
+  <text x="44" y="996" class="mono" font-size="11" fill="#4b5563">Other</text>
+  <line x1="99" y1="992" x2="121" y2="992" stroke="#111827" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="128" y="996" class="mono" font-size="11" fill="#4b5563">8 vCPU limit</text>
+</svg>
