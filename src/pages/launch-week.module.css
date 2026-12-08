@@ -490,15 +490,15 @@
   text-decoration: none;
 }
 
-/* LSN playhead: where the week is right now. */
+/* LSN playhead: where the week is right now (stops cleanly at top rail so it never cuts across card copy). */
 .head {
   position: absolute;
   top: -1.9rem;
-  bottom: 0;
+  height: 1.9rem;
   left: calc(var(--p, 0) * 100%);
   width: 1px;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--ember), rgba(255, 97, 18, 0.15));
+  background: linear-gradient(180deg, var(--ember), rgba(255, 97, 18, 0.35));
   opacity: 0;
   transform-origin: top;
   transition: left 1s linear, opacity 0.4s ease;
