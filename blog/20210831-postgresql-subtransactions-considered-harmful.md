@@ -31,6 +31,103 @@ This article discusses what subtransactions are, how to create them, and how wid
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>1 correction made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">RELEASE SAVEPOINT and the 64-XID subtransaction cache</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+What happens if we run `RELEASE SAVEPOINT` statements to maintain the number of active subtransactions below `PGPROC_MAX_CACHED_SUBXIDS`? Result: no degradation happens when passing the threshold defined by `PGPROC_MAX_CACHED_SUBXIDS`, even if we created overall 100 subtransactions in each transaction.
+
+Verdict: when using subtransactions, avoid having more than `PGPROC_MAX_CACHED_SUBXIDS` (64 by default) active subtransactions in a session.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Does `RELEASE SAVEPOINT` prevent overflowing `PGPROC_MAX_CACHED_SUBXIDS`? No. Even though our earlier benchmark with `RELEASE SAVEPOINT` showed no measurable slowdown up to 100 savepoints, `RELEASE SAVEPOINT` does not free slots in the 64-entry `PGPROC` subxid cache for subtransactions that received an XID. Once a subtransaction gets an XID, `CommitSubTransaction()` passes that XID up to its parent (`AtSubCommit_childXids()` in `xact.c`), and the backend keeps advertising it as a non-aborted child until the top-level transaction ends. Assigning a 65th non-aborted child XID inside the same top-level transaction sets `overflowed = true` (`varsup.c`), even at nesting depth 1.
+
+Verdict: avoid accumulating more than `PGPROC_MAX_CACHED_SUBXIDS` (64 by default) non-aborted subtransactions with assigned XIDs in a single top-level transaction, regardless of nesting depth or `RELEASE SAVEPOINT`. Split large transactions instead of relying on `RELEASE SAVEPOINT`.
+
+</div>
+</div>
+
+Verified against PostgreSQL source ([`src/include/storage/proc.h`](https://github.com/postgres/postgres/blob/REL_12_8/src/include/storage/proc.h#L25-L36), [`src/backend/access/transam/varsup.c`](https://github.com/postgres/postgres/blob/REL_12_8/src/backend/access/transam/varsup.c#L224-L234), and [`src/backend/access/transam/xact.c`](https://github.com/postgres/postgres/blob/REL_12_8/src/backend/access/transam/xact.c#L4814-L4817)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/d44845a1-484a-4f98-9401-6eb9d4594e1c).
+
+</details>
+
+<details>
+<summary>3 corrections made on <time dateTime="2025-09-22">2025-09-22</time></summary>
+
+<p className="article-corrections-topic">Total versus additional XID consumption</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+One may have, say, 1000 writing transactions per second, but if they all use 10 subtransactions, then XID is incremented by 10000 per second.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+At 1000 writing transactions per second, if each transaction uses 10 subtransactions that each receive an XID, the total consumption is 11,000 XIDs per second: 1000 for the top-level transactions plus 10,000 for their subtransactions.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Standby visibility checks</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+The `xmin` values in tuples have XID belonging to subtransactions, so each time we read such tuple and need to check its visibility, subtransaction mechanism is involved
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+When a standby snapshot has `suboverflowed` set, visibility checks for XIDs in the snapshot's `xmin`-to-`xmax` range (`xmin` inclusive, `xmax` exclusive) look up their top-level parent in `pg_subtrans`. This applies to top-level XIDs as well as subtransaction XIDs, not to every tuple read. XIDs outside that range return before the parent lookup. A long-running transaction can keep the snapshot's `xmin` low, widening the range of XIDs that need these lookups
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Slowdown arithmetic</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+in our experiment, TPS went down ~20x during 5 minutes, from ~210k down to ~20k.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+in our experiment, TPS went down ~10.5x during 5 minutes, from ~210k down to ~20k (210,000 / 20,000 = 10.5).
+
+</div>
+</div>
+
+The standby explanation was checked against [`XidInMVCCSnapshot()`](https://github.com/postgres/postgres/blob/REL_18_3/src/backend/utils/time/snapmgr.c#L1870-L1964) and [GitLab’s account of the investigation](https://about.gitlab.com/blog/why-we-spent-the-last-month-eliminating-postgresql-subtransactions/). The slowdown correction uses the endpoints already stated in this article.
+
+</details>
+</aside>
+
 ## What is a subtransaction?
 
 Subtransaction, also known as "nested transaction", is a transaction started by instruction within the scope of an already started transaction ([definition from Wikipedia](https://en.wikipedia.org/wiki/Nested_transaction)). This feature allows users to partially rollback a transaction, which is helpful in many cases: fewer steps need to be repeated to retry the action if some error occurs.
@@ -195,7 +292,7 @@ Bottom line: there is a trade-off between active use of subtransactions and the 
 
 The details for this problem are easy to find when one starts diving into the performance of Postgres subtransactions, uses Google, and ends up reading Cybertec's blog post related to PostgreSQL subtransactions performance.
 
-There is a per-session threshold for the number of active subtransactions per session, exceeding which introduces an additional performance penalty: [`PGPROC_MAX_CACHED_SUBXIDS`](https://github.com/postgres/postgres/blob/78ab944cd4b9977732becd9d0bc83223b88af9a2/src/include/storage/proc.h#L25), which is 64 by default and can be changed only in Postgres source code:
+There is a per-session threshold for the number of non-aborted subtransactions with assigned XIDs per top-level transaction, exceeding which introduces an additional performance penalty: [`PGPROC_MAX_CACHED_SUBXIDS`](https://github.com/postgres/postgres/blob/78ab944cd4b9977732becd9d0bc83223b88af9a2/src/include/storage/proc.h#L25), which is 64 by default and can be changed only in Postgres source code:
 
 ```C
 /*
@@ -233,9 +330,9 @@ In the same GitLab issue, you can find the following additional information:
     />
   </a>
 
-- What happens if we run `RELEASE SAVEPOINT` statements to maintain the number of active subtransactions below `PGPROC_MAX_CACHED_SUBXIDS`? Result: no degradation happens when passing the threshold defined by `PGPROC_MAX_CACHED_SUBXIDS`, even if we created overall 100 subtransactions in each transaction.
+- Does `RELEASE SAVEPOINT` prevent overflowing `PGPROC_MAX_CACHED_SUBXIDS`? No. Even though our earlier benchmark with `RELEASE SAVEPOINT` showed no measurable slowdown up to 100 savepoints, `RELEASE SAVEPOINT` does not free slots in the 64-entry `PGPROC` subxid cache for subtransactions that received an XID. Once a subtransaction gets an XID, `CommitSubTransaction()` passes that XID up to its parent (`AtSubCommit_childXids()` in `xact.c`), and the backend keeps advertising it as a non-aborted child until the top-level transaction ends. Assigning a 65th non-aborted child XID inside the same top-level transaction sets `overflowed = true` (`varsup.c`), even at nesting depth 1. Only subtransactions that never receive an XID (because they perform no writes) avoid using a cache slot.
 
-Verdict: when using subtransactions, avoid having more than `PGPROC_MAX_CACHED_SUBXIDS` (64 by default) active subtransactions in a session. It should be a rare situation, but it is still worth being careful. ORM users may want to implement logging or monitoring events for cases when subtransaction nesting depth is too large.
+Verdict: when using subtransactions, avoid accumulating more than `PGPROC_MAX_CACHED_SUBXIDS` (64 by default) non-aborted subtransactions with assigned XIDs in a single top-level transaction, regardless of nesting depth or `RELEASE SAVEPOINT`. Instead of relying on `RELEASE SAVEPOINT`, split large transactions or remove subtransactions from hot paths. ORM users may want to log or monitor transactions that create many subtransactions.
 
 ## Problem 3: unexpected use of Multixact IDs
 
@@ -567,71 +664,6 @@ All problems are easy to reproduce. We have provided recommendations for Postgre
 
 The future work may include additional benchmarks and testing of patches.
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/d44845a1-484a-4f98-9401-6eb9d4594e1c/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/d44845a1-484a-4f98-9401-6eb9d4594e1c)
+
 <BlogFooter author={nik} />
-
-<aside className="article-corrections" aria-label="Article corrections">
-
-<details>
-<summary>3 corrections made on <time dateTime="2025-09-22">2025-09-22</time></summary>
-
-<p className="article-corrections-topic">Total versus additional XID consumption</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-One may have, say, 1000 writing transactions per second, but if they all use 10 subtransactions, then XID is incremented by 10000 per second.
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-At 1000 writing transactions per second, if each transaction uses 10 subtransactions that each receive an XID, the total consumption is 11,000 XIDs per second: 1000 for the top-level transactions plus 10,000 for their subtransactions.
-
-</div>
-</div>
-
-<p className="article-corrections-topic">Standby visibility checks</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-The `xmin` values in tuples have XID belonging to subtransactions, so each time we read such tuple and need to check its visibility, subtransaction mechanism is involved
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-When a standby snapshot has `suboverflowed` set, visibility checks for XIDs in the snapshot's `xmin`-to-`xmax` range (`xmin` inclusive, `xmax` exclusive) look up their top-level parent in `pg_subtrans`. This applies to top-level XIDs as well as subtransaction XIDs, not to every tuple read. XIDs outside that range return before the parent lookup. A long-running transaction can keep the snapshot's `xmin` low, widening the range of XIDs that need these lookups
-
-</div>
-</div>
-
-<p className="article-corrections-topic">Slowdown arithmetic</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-in our experiment, TPS went down ~20x during 5 minutes, from ~210k down to ~20k.
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-in our experiment, TPS went down ~10.5x during 5 minutes, from ~210k down to ~20k (210,000 / 20,000 = 10.5).
-
-</div>
-</div>
-
-The standby explanation was checked against [`XidInMVCCSnapshot()`](https://github.com/postgres/postgres/blob/REL_18_3/src/backend/utils/time/snapmgr.c#L1870-L1964) and [GitLab’s account of the investigation](https://about.gitlab.com/blog/why-we-spent-the-last-month-eliminating-postgresql-subtransactions/). The slowdown correction uses the endpoints already stated in this article.
-
-</details>
-</aside>
