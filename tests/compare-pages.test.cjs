@@ -105,6 +105,8 @@ test('prices in postgresai.json are the ones on the pricing page', () => {
 
   assert.match(listed('monitoring', 'Starter').price, /^\$16 /);
   assert.ok(pricingPage.includes("name: 'Starter', price: '$16'"), 'Starter is $16 on the pricing page');
+  assert.match(listed('monitoring', 'Growth').price, /^\$128 /);
+  assert.ok(pricingPage.includes("name: 'Growth', price: '$128'"));
   assert.match(listed('monitoring', 'Scale').price, /^\$512 /);
   assert.ok(pricingPage.includes("name: 'Scale', price: '$512'"), 'Scale is $512 on the pricing page');
 
@@ -116,7 +118,7 @@ test('prices in postgresai.json are the ones on the pricing page', () => {
 
   assert.ok(plans.includes('"14 days"') && plans.includes('"13 months"'), 'retention in the plan matrix');
   const retention = us.kinds.monitoring.rows.find((r) => r.key === 'retention').us;
-  assert.match(retention, /14 days on Starter, 13 months on Scale/);
+  assert.match(retention, /14 days on Starter, 90 days on Growth, 13 months on Scale/);
 });
 
 // Site-relative links in our column must point at a page that exists.

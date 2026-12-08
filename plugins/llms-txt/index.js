@@ -36,11 +36,26 @@ const HOWTOS_LINE =
   'How-to guides for PostgreSQL database management, optimization, and best practices.'
 
 const CLI_NOTE =
-  'CLI: `npx postgresai@0.18.0` (check the current version with `npm view postgresai version`; `pgai` is the short alias). Use postgresai MCP/CLI with your AI agent. Create an organization at https://console.postgres.ai/addorg and choose “Set up with your AI agent” for SKILL.md instructions; see https://postgres.ai/docs/monitoring/getting-started.'
+  'CLI: `npx pgai` (`pgai` is the short alias for `postgresai`). Install five Apache-2.0 PostgreSQL 17-19 engineering skills plus the scoped `postgresai` platform skill with `npx pgai skills`; add `--include-hacking` for the opt-in sixth engineering skill, `postgres-hacking`. Connect your agent with `npx pgai mcp install` or start the MCP server with `npx pgai mcp start`. Create an organization at https://console.postgres.ai/addorg; see https://postgres.ai/docs/monitoring/getting-started.'
 
 // Curated product and company pages. `doc` takes the title/description from
-// that doc; `page` entries carry text quoted from the page itself.
+// that doc; curated `page` entries summarize the linked product and live pricing.
 const PRODUCTS = [
+  {
+    page: '/blog/20261207-postgres-agent-skills',
+    title: 'Postgres 17-19 AI agent skills (npx pgai skills)',
+    description: 'Six Apache-2.0 PostgreSQL engineering skills (five by default, postgres-hacking opt-in) plus the scoped postgresai platform skill for coding agents.',
+  },
+  {
+    href: 'https://github.com/postgres-ai/postgresai/tree/main/skills',
+    title: 'Postgres agent skills source code',
+    description: 'Install with npx pgai skills. Open-source skills on GitHub.',
+  },
+  {
+    page: '/blog/20261207-pg-ash-2-0',
+    title: 'pg_ash 2.0',
+    description: 'Pure-SQL Active Session History for PostgreSQL 14-19.',
+  },
   {
     doc: 'monitoring/index',
     title: 'PostgresAI monitoring',
@@ -50,7 +65,7 @@ const PRODUCTS = [
     page: '/postgres-check',
     title: 'Postgres monitoring and daily checkup reports',
     description:
-      'Continuous Postgres monitoring and daily checkup reports on Starter or Scale. Create a Console organization, review billing, and follow the getting-started guide.',
+      'Starter $16/cluster/mo; Growth $128/cluster/mo (90-day retention); Scale $512/cluster/mo. 14-day free trial on the first plan: Starter/Growth no card; Scale card required. https://postgres.ai/pricing',
   },
   { doc: 'checkup/index', title: 'postgres-checkup' },
   {
@@ -92,7 +107,7 @@ const COMPANY = [
   {
     page: '/pricing',
     title: 'Pricing',
-    description: 'Plans (Starter, Scale, Enterprise) and the DBLab Engine add-on.',
+    description: 'Plans (Starter, Growth, Scale, Enterprise) and the DBLab Engine add-on.',
   },
   {
     page: '/consulting',

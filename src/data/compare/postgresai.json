@@ -390,7 +390,7 @@
         {
           "key": "retention",
           "label": "History kept",
-          "us": "14 days on Starter, 13 months on Scale, custom on Enterprise. Self-hosted retention defaults to 14 days and is configurable. Historical baselines build up over time after setup.",
+          "us": "14 days on Starter, 90 days on Growth, 13 months on Scale, custom on Enterprise. Self-hosted retention defaults to 14 days and is configurable. Historical baselines build up over time after setup.",
           "usSources": [
             {
               "title": "Pricing",
@@ -419,12 +419,17 @@
         {
           "plan": "Starter",
           "price": "$16 per cluster/month",
-          "notes": "Primary only, 14-day retention, no Grafana dashboards, no included expert requests"
+          "notes": "Primary only, 14-day retention, no Grafana dashboards, no included expert requests; 14-day free trial on the first plan, no card required"
+        },
+        {
+          "plan": "Growth",
+          "price": "$128 per cluster/month",
+          "notes": "Primary only, 90-day retention, no Grafana dashboards, no included expert requests; 14-day free trial on the first plan, no card required"
         },
         {
           "plan": "Scale",
           "price": "$512 per cluster/month",
-          "notes": "Primary and up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, 2 expert requests a month (24-business-hour response)"
+          "notes": "Primary and up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, 2 expert requests a month (24-business-hour response); 14-day free trial on the first plan, card required"
         },
         {
           "plan": "Enterprise",
