@@ -6,13 +6,194 @@ authors: [nik, maxim]
 tags: [Postgres insights, PostgresMarathon, cloning, pgBackRest, performance]
 ---
 
-Suppose you need to create a replica for a 1 TiB database. You have a fast server with NVMe storage and 75 Gbps network, but `pg_basebackup` typically delivers only 300-500 MiB/s due to its single-threaded architecture — regardless of how powerful your hardware is (though PG18 brings a surprise we'll discuss later).
+Suppose you need to create a replica for a 1 TiB database. You have a fast server with NVMe storage and 75 Gbps network, but `pg_basebackup` typically delivers only 300-500 MiB/s due to its single-threaded architecture -- regardless of how powerful your hardware is (even on 8x local NVMe RAID0 with a 75 Gbps link, our single-threaded baseline topped out at 1.10 GiB/s).
 
 The solution: replace `pg_basebackup` with pgBackRest and leverage parallel processing to achieve significantly faster replica creation, saturating (≈97% of) line rate on a 75 Gbps link.
 
 **Note:** This is an R&D-style exploration focused on performance benchmarking on idle systems, not a production-ready automation guide. Many considerations important for production environments (monitoring, retry logic, integration with orchestration tools, etc.) are intentionally omitted to focus on the core performance characteristics.
 
 <!--truncate-->
+
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>9 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">PostgreSQL 18 AIO does not accelerate pg_basebackup</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+PostgreSQL 18's new asynchronous I/O (`io_method=worker` and `io_workers=3`) can speed it up significantly ... roughly matching the 3 default I/O workers
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+PostgreSQL 18's `basebackup_read_file()` (`src/backend/backup/basebackup.c:2115-2123`) reads backup files synchronously via `pg_pread` and does not use `io_workers`. Increasing `io_workers` does not speed up `pg_basebackup`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">pgBackRest SQL prerequisite role</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Passwordless psql connection for `$REPLICATION_USER` to `$PRIMARY` (standard SQL connectivity for pgBackRest verification...)
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+When `pg1-user` is not set in `pgbackrest.conf`, pgBackRest connects locally on `$PRIMARY` as the remote OS user (`postgres`) or `PGUSER`, not `$REPLICATION_USER`. `$REPLICATION_USER` is used for streaming replication (`primary_conninfo`), physical replication slot creation, and `pg_basebackup`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Physical replication slot timing, immediate reservation, and primary_slot_name</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Post-backup comment in Finalization: `SELECT pg_create_physical_replication_slot('replica_slot_name');` without `immediately_reserve=true` and without setting `primary_slot_name`.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Moved slot creation before `pgbackrest ... backup` using `pg_create_physical_replication_slot('$SLOT_NAME', true)` (`immediately_reserve = true`) and wired `primary_slot_name = '$SLOT_NAME'` into `postgresql.auto.conf`, with a reminder to drop the slot if replica creation is aborted.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">compress-type=none leaves network LZ4 compression enabled</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Testing: no network compression (`compress-type=none`) ... Network compression (`--compress-level-network=1`) provides only 5-6% improvement
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+`compress-type=none` disables repository compression only; pgBackRest's `compress-level-network` defaults to `1` (LZ4) on remote reads. The explicit `--compress-level-network=1` runs used the same compression level as the default runs, so the 5-6% difference reflects run-to-run variance. Use `--compress-level-network=0` for an uncompressed transport baseline.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Full backups do not skip sparse or zero-filled blocks</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Sparse file regions and zero-filled blocks that aren't transmitted ... skipping sparse regions and zero-filled blocks
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+pgBackRest full backups copy full file contents (`src/command/backup/file.c`) without skipping sparse or zero-filled regions. Logical throughput exceeded the 8.73 GiB/s physical link rate because default LZ4 network compression (`compress-level-network=1`) shrank the wire payload.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Benchmark commands omitted --config="$CONFIG_FILE"</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`time pgbackrest --stanza="$STANZA_TMP" --type=full --process-max=4 backup` (omitted `--config="$CONFIG_FILE"`)
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Added `--config="$CONFIG_FILE"` to every benchmark `pgbackrest` command (`CONFIG_FILE` is a shell variable, not a `PGBACKREST_*` environment variable) and noted that the temporary config must remain present.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Table GiB/s and TiB/hour arithmetic (1,024 GiB/TiB)</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Rows 1-8 divided `1,023` instead of `1.023 × 1,024 = 1,047.55 GiB` by wall-clock seconds (e.g., 32 processes listed `10.13 GiB/s` and `35.61 TiB/hour`).
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Recomputed all rows consistently from 1.023 TiB (1,047.55 GiB) divided by measured seconds (e.g., 32 processes at 101s gives `10.37 GiB/s` and `36.46 TiB/hour`; `pg_basebackup` at 950s gives `1.10 GiB/s` and `3.88 TiB/hour`), and noted that the static chart reflects the earlier calculation.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">128-process compressed speedup arithmetic</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`pgBackRest + compress | 128 | 127 | 8.25 | 29.00 | 8.1x`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+`950s / 127s = 7.48x` (rounded to `7.5x`), not `8.1x`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Parallel scaling efficiency through 16 processes</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+performance doubles with each doubling of parallelism up to 16 processes (96% efficiency)
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+96% scaling efficiency from 4 to 8 processes (575s to 298s), 91% from 8 to 16 processes (298s to 164s), and 88% overall across the 4x jump from 4 to 16 processes (`575 / 164 / 4 = 87.7%`).
+
+</div>
+</div>
+
+Verified against PostgreSQL 18.0 source and docs ([`basebackup.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/backup/basebackup.c#L2115-L2123), [`func.sgml`](https://github.com/postgres/postgres/blob/REL_18_0/doc/src/sgml/func.sgml#L29579-L29582), [`config.sgml`](https://github.com/postgres/postgres/blob/REL_18_0/doc/src/sgml/config.sgml#L4958-L4961)), pgBackRest 2.57.0 source ([`config.yaml`](https://github.com/pgbackrest/pgbackrest/blob/release/2.57.0/src/build/config/config.yaml#L813-L817), [`backup/file.c`](https://github.com/pgbackrest/pgbackrest/blob/release/2.57.0/src/command/backup/file.c#L180-L181), [`storage/remote/read.c`](https://github.com/pgbackrest/pgbackrest/blob/release/2.57.0/src/storage/remote/read.c#L194-L200), [`help.xml`](https://github.com/pgbackrest/pgbackrest/blob/release/2.57.0/src/build/help/help.xml#L1959-L1964)), and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/9f32e744-4150-4ff0-a747-4aea251c27d2).
+
+</details>
+</aside>
 
 *// 2025-11-12: Reviewed and updated for accuracy*
 
@@ -32,13 +213,13 @@ pg_basebackup \
   --pgdata=$PG_DATA_DIR
 ```
 
-Despite having fast NVMe storage and 75 Gbps network capacity, `pg_basebackup` is fundamentally limited by its single-threaded design. On Postgres versions prior to 18, `pg_basebackup` typically delivers only 300-500 MiB/s regardless of hardware capabilities.
+Despite having fast NVMe storage and 75 Gbps network capacity, `pg_basebackup` is fundamentally limited by its single-threaded design. On typical production hosts, `pg_basebackup` often delivers 300-500 MiB/s regardless of how much spare hardware capacity sits idle.
 
-PostgreSQL 18's new [asynchronous I/O](https://www.postgresql.org/docs/18/runtime-config-resource.html#GUC-IO-METHOD) (we left settings default: [`io_method=worker`](https://postgresqlco.nf/doc/en/param/io_method/) and [`io_workers=3`](https://postgresqlco.nf/doc/en/param/io_workers/)) can speed it up significantly. For our experiment on `i4i.32xlarge` machines with local NVMe disks, we managed to reach 1.08 GiB/s which is very impressive. But it's still limited. For large databases, this creates a significant operational bottleneck, especially in cases when disk IO and network capacity is high and we could have many gigabytes per second.
+In our experiment on `i4i.32xlarge` machines (8x local NVMe SSDs in RAID0, 75 Gbps network, PostgreSQL 18.0 with default [`io_method=worker`](https://postgresqlco.nf/doc/en/param/io_method/) and [`io_workers=3`](https://postgresqlco.nf/doc/en/param/io_workers/)), `pg_basebackup` reached 1.10 GiB/s (1.023 TiB in 950 seconds). That is faster than the common 300-500 MiB/s rule of thumb, but PostgreSQL 18's [asynchronous I/O](https://www.postgresql.org/docs/18/runtime-config-resource.html#GUC-IO-METHOD) does not accelerate this backup path: `basebackup_read_file()` in [`src/backend/backup/basebackup.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/backup/basebackup.c#L2115-L2123) reads files synchronously via `pg_pread`, without dispatching reads to `io_workers`. For large databases on fast storage and networking, a single thread still leaves most of the available bandwidth unused.
 
-Multi-threaded `pg_basebackup` has been a recurring topic on pgsql-hackers over the years ([one](https://www.postgresql.org/message-id/CAEHH7R5sBCRyiu5_qanE741VWGE-LPbVnCdxJZh2U1y1BRPW7A@mail.gmail.com), [two](https://www.postgresql.org/message-id/CADM=Jeg3ZN+kPQpiSfeWCXr=xgpLrq4cBQE5ZviUxygKq3VqiA@mail.gmail.com). However, the feature was never completed or merged. To this day, `pg_basebackup` remains single-threaded.
+Multi-threaded `pg_basebackup` has been a recurring topic on pgsql-hackers over the years ([one](https://www.postgresql.org/message-id/CAEHH7R5sBCRyiu5_qanE741VWGE-LPbVnCdxJZh2U1y1BRPW7A@mail.gmail.com), [two](https://www.postgresql.org/message-id/CADM=Jeg3ZN+kPQpiSfeWCXr=xgpLrq4cBQE5ZviUxygKq3VqiA@mail.gmail.com)). However, the feature was never completed or merged. To this day, `pg_basebackup` remains single-threaded.
 
-**Note:** The default performance of PostgreSQL 18, with its async I/O,was a pleasant surprise, delivering 1.08 GiB/s compared to the expected typical 300-500 MiB/s from pre-18 versions. This represents a 2-3x improvement (roughly matching the 3 default I/O workers), but `pg_basebackup` remains fundamentally single-threaded and leaves most of the available network and storage bandwidth unused.
+**Note:** Do not increase `io_workers` expecting faster `pg_basebackup` runs in PostgreSQL 18. Because `basebackup_read_file()` uses synchronous `pg_pread`, AIO worker settings do not speed up the backup read path, and measuring any PG17 vs. PG18 difference requires a controlled comparison on the same host.
 
 ## Alternative: pgBackRest 
 
@@ -46,8 +227,8 @@ pgBackRest is primarily a backup and restore tool for Postgres, but nothing prev
 
 ### Prerequisites
 
-1. Passwordless SSH access to `postgres@$PRIMARY` via private key
-2. Passwordless psql connection for `$REPLICATION_USER` to `$PRIMARY` (standard SQL connectivity for pgBackRest verification; replication wiring with slot + primary_conninfo happens at the end)
+1. Passwordless SSH access to `postgres@$PRIMARY` via private key, with local PostgreSQL access on `$PRIMARY` as the `postgres` OS user (when `pg1-user` is not set in `pgbackrest.conf`, pgBackRest connects locally on `$PRIMARY` using the remote OS user or `PGUSER`; alternatively, configure `pg1-user` with a role permitted to run backup functions)
+2. Replication connectivity for `$REPLICATION_USER` to `$PRIMARY` (needed for streaming replication via `primary_conninfo`, creating the physical replication slot, and running the `pg_basebackup` baseline)
 3. pgBackRest installed on both primary and replica servers with the same version. Use a recent version (2.55+) to ensure PostgreSQL 18 support and optimal performance features
 
 All configuration is performed on the destination server, similar to `pg_basebackup`.
@@ -107,7 +288,8 @@ spool-path=$TMP_DIR/spool
 expire-auto=n
 start-fast=y
 log-level-console=info 
-compress-type=none
+compress-type=none  # disables repository compression only; compress-level-network still defaults to 1 (LZ4)
+# Add compress-level-network=0 if you want to disable network compression too
 archive-check=n
 log-path=/var/log/postgresql/
 EOS
@@ -137,6 +319,14 @@ pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" stanza-create || {
     exit 1
 }
 
+# Before starting the backup, reserve WAL on the primary with a physical replication slot.
+# Passing `true` sets immediately_reserve=true so PostgreSQL retains WAL from this point onward
+# (without `true`, WAL is not reserved until a replica connects). If you abort replica creation,
+# drop this slot so the primary does not retain WAL indefinitely:
+export SLOT_NAME="replica_${HOSTNAME//-/_}"
+psql -h "$PRIMARY" -U "$REPLICATION_USER" -d postgres -c \
+  "select pg_create_physical_replication_slot('$SLOT_NAME', true);"
+
 # If backing up from standby, add --backup-standby=y
 # When you see "INFO: wait for replay on the standby to reach", 
 # execute CHECKPOINT on that standby
@@ -149,8 +339,8 @@ time pgbackrest \
 
 # Start with --process-max=8 for a balance of speed and resource usage
 # Increase to 16-32 for maximum speed on fast networks (10+ Gbps)
-# Network compression (--compress-level-network=1) provides minimal benefit 
-# on fast networks (&lt;6% improvement) but is useful for slower networks (&lt;10 Gbps)
+# Note: with compress-type=none, pgBackRest defaults to --compress-level-network=1 (LZ4).
+# Pass --compress-level-network=0 if you want uncompressed transport.
 ```
 
 If CPU resources are constrained on the source server, reduce priority for pgBackRest processes on the primary:
@@ -177,14 +367,12 @@ rm -rf "$TMP_DIR"  # Also removes the temporary config file
 touch "$PG_DATA_DIR/standby.signal"
 cat <<EOS >> "$PG_DATA_DIR/postgresql.auto.conf"
 primary_conninfo = 'user=''$REPLICATION_USER'' host=''$PRIMARY'' application_name=''$HOSTNAME'' '
+primary_slot_name = '$SLOT_NAME'
 EOS
 
-# Note: No restore_command needed for streaming replication
-# The replica will fetch everything via streaming from primary_conninfo
-
-# Important: Create a replication slot on the primary before starting the replica
-# This prevents WAL files from being removed before the replica consumes them:
-# psql -h $PRIMARY -U $REPLICATION_USER -c "SELECT pg_create_physical_replication_slot('replica_slot_name');"
+# Note: No restore_command needed for streaming replication as long as the primary
+# retains all WAL generated since the backup started (protected by the physical
+# replication slot created with immediately_reserve=true before the backup).
 
 # Start the replica Postgres instance as usual
 ```
@@ -200,14 +388,14 @@ Testing environment:
 - **Storage:** 8x 3,750 GB NVMe SSD in RAID0 (AWS `i4i.32xlarge`)
 - **Network:** 75 Gbps = 9.375 GB/s (decimal) = 8.73 GiB/s (binary). We report GiB/s below
 - **CPUs:** 128 vCPUs
-- **PostgreSQL:** 18.0 with default worker-based async I/O (`io_method=worker`, `io_workers=3`)
-- **Testing:** no network compression (compress-type=none), no checksum verification for maximum throughput
+- **PostgreSQL:** 18.0 (default `io_method=worker`, `io_workers=3`; note that `pg_basebackup`'s `basebackup_read_file()` reads synchronously via `pg_pread` and does not use AIO workers)
+- **Testing:** no repository compression (`compress-type=none`); `compress-level-network` was left at its pgBackRest default of `1` (LZ4 compression over the network; set `compress-level-network=0` to benchmark uncompressed transport). Page checksum verification was not enabled in the config (note that pgBackRest validates page checksums automatically when a cluster has `data_checksums=on`)
 - **Cold cache:** between tests, we restarted PostgreSQL on the replica and flushed OS page cache on both servers (`sync; echo 3 > /proc/sys/vm/drop_caches`). This is imperfect but ensures reasonably cold conditions for each run
 
-Results (cold cache for each test):
+Results (cold cache for each test; keep `$CONFIG_FILE` from the Configuration step intact and pass `--config="$CONFIG_FILE"` to each `pgbackrest` run):
 
 ```bash
-# pg_basebackup baseline (PostgreSQL 18 with worker-based async I/O)
+# pg_basebackup baseline (PostgreSQL 18.0)
 time pg_basebackup \
   --pgdata="$PG_DATA_DIR" \
   --write-recovery-conf \
@@ -217,77 +405,75 @@ time pg_basebackup \
   --verbose \
   --host=$PRIMARY \
   --username=$REPLICATION_USER
-# real    950s (15.8 minutes) - 1.08 GiB/s
+# real    950s (15.8 minutes) - 1.10 GiB/s
 
-# pgbackrest with 4 processes
-time pgbackrest --stanza="$STANZA_TMP" --type=full --process-max=4 backup 
-# real   575s (9.6 minutes) - 1.78 GiB/s
+# pgbackrest with 4 processes (default compress-level-network=1)
+time pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" --type=full --process-max=4 backup
+# real   575s (9.6 minutes) - 1.82 GiB/s
 
 # pgbackrest with 8 processes
-time pgbackrest --stanza="$STANZA_TMP" --type=full --process-max=8 backup 
-# real   298s (5.0 minutes) - 3.43 GiB/s
+time pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" --type=full --process-max=8 backup
+# real   298s (5.0 minutes) - 3.52 GiB/s
 
 # pgbackrest with 16 processes
-time pgbackrest --stanza="$STANZA_TMP" --type=full --process-max=16 backup 
-# real   164s (2.7 minutes) - 6.24 GiB/s
+time pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" --type=full --process-max=16 backup
+# real   164s (2.7 minutes) - 6.39 GiB/s
 
 # pgbackrest with 32 processes
-time pgbackrest --stanza="$STANZA_TMP" --type=full --process-max=32 backup 
-# real   101s (1.7 minutes) - 10.13 GiB/s - network saturated
+time pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" --type=full --process-max=32 backup
+# real   101s (1.7 minutes) - 10.37 GiB/s - network saturated
 
 # pgbackrest with 64 processes
-time pgbackrest --stanza="$STANZA_TMP" --type=full --process-max=64 backup 
-# real   107s (1.8 minutes) - 9.56 GiB/s - network limited
+time pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" --type=full --process-max=64 backup
+# real   107s (1.8 minutes) - 9.79 GiB/s - network limited
 
 # pgbackrest with 128 processes
-time pgbackrest --stanza="$STANZA_TMP" --type=full --process-max=128 backup 
-# real   133s (2.2 minutes) - 7.69 GiB/s - SSH overhead reduces throughput
+time pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" --type=full --process-max=128 backup
+# real   133s (2.2 minutes) - 7.88 GiB/s - SSH overhead reduces throughput
 
-# pgbackrest with 64 processes + network compression
-time pgbackrest --stanza="$STANZA_TMP" --type=full --process-max=64 --compress-level-network=1 backup 
-# real   101s (1.7 minutes) - 10.13 GiB/s - 6% improvement
+# pgbackrest with 64 processes + explicit --compress-level-network=1 (same as default)
+time pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" --type=full --process-max=64 --compress-level-network=1 backup
+# real   101s (1.7 minutes) - 10.37 GiB/s (run-to-run variance vs. 107s default run)
 
-# pgbackrest with 128 processes + network compression
-time pgbackrest --stanza="$STANZA_TMP" --type=full --process-max=128 --compress-level-network=1 backup 
-# real   127s (2.1 minutes) - 8.25 GiB/s - 5% improvement
+# pgbackrest with 128 processes + explicit --compress-level-network=1 (same as default)
+time pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" --type=full --process-max=128 --compress-level-network=1 backup
+# real   127s (2.1 minutes) - 8.25 GiB/s (run-to-run variance vs. 133s default run)
 ```
 
 ## Analysis
 
+Throughput values below are calculated from the stated 1.023 TiB (1,047.55 GiB) database size divided by measured wall-clock seconds, and speedup is `950s / duration`:
+
 | method | process max | duration (s) | tput (logical), GiB/s | TiB/hour | speedup |
 |--------|-------------|--------------|------------------------|----------|---------|
-| pg_basebackup | 1 | 950 | 1.08 | 3.80 | 1.0x |
-| pgBackRest | 4 | 575 | 1.78 | 6.26 | 1.7x |
-| pgBackRest | 8 | 298 | 3.43 | 12.06 | 3.2x |
-| pgBackRest | 16 | 164 | 6.24 | 21.94 | 5.8x |
-| **pgBackRest** | **32** | **101** | **10.13** | **35.61** | **9.4x** |
-| pgBackRest | 64 | 107 | 9.56 | 33.61 | 8.9x |
-| pgBackRest | 128 | 133 | 7.69 | 27.04 | 7.1x |
-| pgBackRest + compress | 64 | 101 | 10.13 | 35.61 | 9.4x |
-| pgBackRest + compress | 128 | 127 | 8.25 | 29.00 | 8.1x |
+| pg_basebackup | 1 | 950 | 1.10 | 3.88 | 1.0x |
+| pgBackRest | 4 | 575 | 1.82 | 6.40 | 1.7x |
+| pgBackRest | 8 | 298 | 3.52 | 12.36 | 3.2x |
+| pgBackRest | 16 | 164 | 6.39 | 22.46 | 5.8x |
+| **pgBackRest** | **32** | **101** | **10.37** | **36.46** | **9.4x** |
+| pgBackRest | 64 | 107 | 9.79 | 34.42 | 8.9x |
+| pgBackRest | 128 | 133 | 7.88 | 27.69 | 7.1x |
+| pgBackRest (explicit `--compress-level-network=1`) | 64 | 101 | 10.37 | 36.46 | 9.4x |
+| pgBackRest (explicit `--compress-level-network=1`) | 128 | 127 | 8.25 | 29.00 | 7.5x |
 
 
 **Note:** These measurements include startup overhead (connection establishment, initial handshakes). For larger databases (10+ TiB), the startup overhead becomes negligible and sustained throughput approaches the peak values shown. For example, a 10 TiB transfer at the 32-process rate would take approximately 1000 seconds rather than 1010 seconds (101s × 10; this is a very rough estimate, as an example).
 
-Here is a visualization:
+Here is a visualization (note: the static chart reflects the earlier table calculation before the 1,024 GiB/TiB recalculation above):
 
 ![Performance comparison results](/assets/blog/20251105-postgres-marathon-2-012-results.png)
 
-**Note on throughput calculations:** These rates are calculated as logical database size (1.023 TiB) divided by wall-clock time. The 10.13 GiB/s figure exceeds the theoretical network limit of 8.73 GiB/s for 75 Gbps because pgBackRest transmits less than the full logical size due to:
+**Note on throughput calculations:** These rates are calculated as logical database size (1.023 TiB = 1,047.55 GiB) divided by wall-clock time. The 10.37 GiB/s logical rate exceeds the theoretical 75 Gbps physical network limit (8.73 GiB/s) because pgBackRest's default network LZ4 compression (`compress-level-network=1`, which remains active when `compress-type=none`) compresses remote file reads before sending them over the wire. Note that pgBackRest full backups copy full file contents (`src/command/backup/file.c`) and do not omit sparse or zero-filled file regions; LZ4 compression shrinks compressible pgbench pages and empty space in transit instead.
 
-- Sparse file regions and zero-filled blocks that aren't transmitted
-- Protocol-level compression of metadata
-- Efficient handling of partially-filled blocks
-
-The actual on-wire throughput peaks at approximately 8.5 GiB/s (measured via network interface counters), achieving ~97% of the theoretical limit when accounting for protocol overhead. The higher "effective" rates show that pgBackRest can restore a 1 TiB database faster than the network could physically carry 1 TiB of raw data.
+The actual on-wire throughput peaks at approximately 8.5 GiB/s (measured via network interface counters), achieving ~97% of the theoretical limit when accounting for protocol overhead. When sizing real transfers, base estimates on measured compressed bytes and your workload's compressibility (and compare against `--compress-level-network=0` if you want an uncompressed wire baseline).
 
 Key observations:
 
-- **PostgreSQL 18 async I/O improvement:** `pg_basebackup` achieves 1.08 GiB/s with worker-based async I/O, which is 2-3x faster than older PostgreSQL versions (typically 300-500 MiB/s) — roughly matching the 3 default I/O workers
-- **Nearly linear scaling:** performance doubles with each doubling of parallelism up to 16 processes (96% efficiency)
-- **Network saturation at 32 processes:** on-wire saturation at ~8.5 GiB/s (~97% of theoretical 8.73 GiB/s); logical throughput shows 10.13 GiB/s due to pgBackRest skipping sparse regions and zero-filled blocks
+- **Single-threaded `pg_basebackup` ceiling:** `pg_basebackup` achieved 1.10 GiB/s (950s) on 8x local NVMe RAID0 and 75 Gbps networking, leaving most of the hardware idle. PostgreSQL 18's `basebackup_read_file()` reads synchronously via `pg_pread` rather than `io_workers`, so AIO settings do not accelerate it
+- **Strong scaling up to 16 processes:** scaling efficiency is 96% from 4 to 8 processes (575s to 298s), 91% from 8 to 16 processes (298s to 164s), and 88% overall across the 4x jump from 4 to 16 processes (575s to 164s)
+- **Network saturation at 32 processes:** on-wire saturation at ~8.5 GiB/s (~97% of theoretical 8.73 GiB/s); logical throughput reaches 10.37 GiB/s because default LZ4 network compression (`compress-level-network=1`) shrinks the wire payload
 - **Optimal configuration:** `--process-max=32` provides best performance (9.4x faster than `pg_basebackup`)
-- **Network compression minimal benefit:** `--compress-level-network=1` provides only 5-6% improvement on 75 Gbps network, not worth the CPU overhead for high-bandwidth environments
+- **Network compression default caveat:** `compress-type=none` does not disable network compression (`compress-level-network` defaults to `1`, LZ4). Passing `--compress-level-network=1` explicitly ran the same compression setting as the default runs, so the 5-6% difference (107s vs. 101s at 64 processes; 133s vs. 127s at 128 processes) reflects run-to-run variance rather than a compression speedup. To measure uncompressed transport, set `--compress-level-network=0`
 - **Diminishing returns beyond 32:** higher parallelism adds SSH overhead without throughput improvement
 - **For 1 TiB database:** replica creation time reduced from 15.8 minutes to 1.7 minutes (89% reduction in time)
 
@@ -297,11 +483,11 @@ For production deployments:
 
 1. Start with `--process-max=$(($(nproc)/2))` to balance performance with system load
 2. Monitor CPU usage on both source and destination during backup
-3. Network compression (`--compress-level-network=1`) doesn't seem to be providing a significant improvement on fast networks (10+ Gbps). Use it for slower networks (&lt;10 Gbps) where it can be more beneficial
+3. Remember that `compress-type=none` still leaves network LZ4 compression enabled at `--compress-level-network=1`. Benchmark `--compress-level-network=0` vs. `1` on your actual data and link speed before changing it
 4. Consider using `renice` on the source server if CPU contention affects production workload
 5. Ensure sufficient I/O capacity on the destination to handle parallel writes
-6. For high parallelism (64+), increase SSH limits: `MaxStartups=200:30:300` and `MaxSessions=200` in `/etc/ssh/sshd_config`. Alternatively, SSH ControlMaster creates a single persistent connection that all subsequent SSH sessions multiplex through — we haven't tested this approach yet, but it's worth exploring for reducing connection overhead at high parallelism levels
-7. Enable checksum verification in production (`--checksum-page=y`) for data integrity validation, though this will reduce throughput. Our benchmarks omitted checksums to measure maximum raw transfer speed
+6. For high parallelism (64+), increase SSH limits: `MaxStartups=200:30:300` and `MaxSessions=200` in `/etc/ssh/sshd_config`. Alternatively, SSH ControlMaster creates a single persistent connection that all subsequent SSH sessions multiplex through -- we haven't tested this approach yet, but it's worth exploring for reducing connection overhead at high parallelism levels
+7. Enable checksum verification in production (`--checksum-page=y`) for data integrity validation, though this will reduce throughput. Our benchmarks did not explicitly enable checksum verification (and pgBackRest validates page checksums automatically if `data_checksums=on`)
 
 The performance gain is substantial for large databases: reducing replica creation time from 15.8 minutes to 1.7 minutes enables more aggressive disaster recovery testing, faster environment provisioning, and reduced operational risk during failover scenarios.
 
@@ -337,28 +523,27 @@ While these benchmarks demonstrate significant performance improvements, there's
     # Start with the baseline and increase if CPU and network headroom allows
     ```
 
-- **Measure actual network throughput:** our current numbers show "effective" throughput (logical size ÷ time) which exceeds physical network limits due to pgBackRest's optimization of sparse files and metadata. For next iteration, measure actual on-wire throughput using NIC counters or tools like `ifstat`/`sar -n DEV` during the run to distinguish between logical and physical transfer rates
+- **Measure actual network throughput and uncompressed baseline:** our current numbers show "effective" throughput (logical size ÷ time), which exceeds the physical 75 Gbps limit because default LZ4 network compression (`compress-level-network=1`) shrank the wire payload. For the next iteration, compare `--compress-level-network=0` vs. `1` and record NIC counters (`ifstat` / `sar -n DEV`) alongside compressed byte totals
 
-- **Testing on newer AWS instances:** AWS `i7i` and `i7ie` instances feature 100 Gbps network connectivity (vs. 75 Gbps on `i4i`), which could deliver approximately 30% better throughput — potentially reaching 13+ GiB/s with pgBackRest at `--process-max=32` or higher
+- **Testing on newer AWS instances:** AWS `i7i` and `i7ie` instances feature 100 Gbps network connectivity (vs. 75 Gbps on `i4i`), which could deliver approximately 30% better throughput -- potentially reaching 13+ GiB/s with pgBackRest at `--process-max=32` or higher
 
-- **PostgreSQL I/O method comparisons:** test `pg_basebackup` performance with different I/O configurations to understand the impact of each:
-  - Higher `io_workers` values (default is 3, max is 32) to see if more workers improve throughput
-  - `io_method=io_uring` for systems built with liburing support
-  - `io_method=sync` on PostgreSQL 18 and PostgreSQL 17 as baselines to quantify the improvement from async I/O
+- **Controlled PostgreSQL version comparison for `pg_basebackup`:** benchmark PostgreSQL 17 vs. PostgreSQL 18 `pg_basebackup` on identical `i4i.32xlarge` hardware (noting that PG18's `basebackup_read_file()` reads synchronously via `pg_pread`, so `io_method` and `io_workers` do not affect it)
 
 These optimizations may help push throughput even higher and reduce the overhead we observed at very high parallelism levels.
 
 ## Key takeaways
 
-- `pg_basebackup`'s single-threaded architecture limits throughput regardless of hardware capabilities (though PostgreSQL 18's worker-based async I/O provides significant improvement)
+- `pg_basebackup`'s single-threaded architecture limits throughput regardless of hardware capabilities (and PostgreSQL 18's AIO workers do not accelerate `basebackup_read_file()`)
 - pgBackRest with parallel processing can utilize full network and disk bandwidth
 - it makes sense to expect much better throughput to start at `--process-max=8` or higher
 - optimal process count depends on available CPU cores, network bandwidth, and disk I/O capacity
 - for very large databases with fast infrastructure, pgBackRest can reduce replica creation time by 6-10x or even more
 - the setup requires no special configuration on the source database
 - all operations are performed from the destination server, similar to `pg_basebackup` workflow
-- storage location matters critically — always use fast storage (NVMe, not EBS) for pgBackRest's repo and spool directories to avoid 80x performance degradation
+- storage location matters critically -- always use fast storage (NVMe, not EBS) for pgBackRest's repo and spool directories to avoid 80x performance degradation
 
 ## Acknowledgments
 
 Thanks to David Steele (pgBackRest creator) and Michael Christofides (pgMustard) for corrections and feedback on this article. Our discussion with David also inspired [PR #2693](https://github.com/pgbackrest/pgbackrest/pull/2693) adding native process priority support to pgBackRest.
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/9f32e744-4150-4ff0-a747-4aea251c27d2/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/9f32e744-4150-4ff0-a747-4aea251c27d2)
