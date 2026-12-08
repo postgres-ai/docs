@@ -19,7 +19,17 @@ keywords:
 
 Monitoring v4 replaces the v3 VictoriaMetrics + pgwatch + PromQL stack with a single Rust binary (`pgai-mon`) that stores telemetry in Parquet files on local disk or S3 and serves SQL through an embedded DuckDB engine. Every command in this reference works with both the `pgai` and `postgresai` CLI binaries (from the `postgresai` npm package, Node.js 18+ or Bun 1.0+).
 
-`pgai mon sql` needs CLI version 4.0.0 or later. Until 4.0.0 is released, use `npx pgai@rc`: the npm `latest` version (0.18.x) has no `mon sql` command. To install a monitoring v4 box on a Linux machine with Docker, run `npx pgai@rc mon local-install`.
+Use CLI 4.0.0-pre12 or later for `mon sql`.
+
+## CLI installation for Monitoring v4
+
+Install a v4 monitoring box on a Linux host with Docker using this known supported prerelease:
+
+```bash
+npx pgai@4.0.0-pre12 mon local-install
+```
+
+Use the same version selector for the query commands below, or a later CLI version that supports Monitoring v4.
 
 ## Quickstart for AI agents
 
@@ -584,7 +594,7 @@ with w as (
     sum(value) as total_samples
   from prom_sum_over_time(
     'pgwatch_wait_events_total',
-    [['cluster', '=', 'prod'], ['node_name', '=', 'node-01'], ['datname', '!=', 'server_process']],
+    [['cluster', '=', 'prod'], ['node_name', '=', 'node-01'], ['datname', '!=', 'server_process'], ['datname', '!=', '']],
     epoch_ms(now() - interval 1 hour), epoch_ms(now()), 300000, 300000
   )
   group by all
@@ -612,6 +622,91 @@ limit 30
 ```
 
 To drill into which `query_id` drove a specific wait event (for example `LWLock` / `LockManager`), filter on `wait_event_type` and group by `labels['query_id']` (note the underscore), then `LEFT JOIN query_text_names` using `try_cast(labels['query_id'] as bigint)`.
+
+#### Top 5 wait events and their top 5 query IDs
+
+Start here to find where active sessions spent their time in the last hour. This query ranks events by sampled active-session counts, then ranks query IDs within each event by the same measure. Counts are not query executions or seconds. Keep the cluster and node matchers: query IDs alone do not identify a workload across hosts. Exclude both empty database labels and `server_process` to leave out background backends without a database.
+
+```sql
+with sampled as (
+  select
+    concat_ws(':', nullif(labels['wait_event_type'], 'CPU*'), labels['wait_event']) as event,
+    labels['query_id'] as query_id,
+    sum(value) as samples
+  from pgai_samples(
+    'pgwatch_wait_events_total',
+    [['cluster', '=', 'prod'], ['node_name', '=', 'node-01'], ['datname', '!=', 'server_process'], ['datname', '!=', '']],
+    epoch_ms(now() - interval 1 hour), epoch_ms(now())
+  )
+  where not stale and isfinite(value)
+  group by all
+), events as (
+  select event, sum(samples) as samples
+  from sampled
+  group by event
+  order by samples desc, event
+  limit 5
+), ranked_queries as (
+  select event, query_id, samples,
+    row_number() over (partition by event order by samples desc, query_id) as query_rank
+  from sampled
+  where query_id is not null and query_id not in ('', '0', '$other$') and samples > 0
+), queries as (
+  select event, array_to_string(list(query_id order by query_rank)[:5], ', ') as top_query_ids
+  from ranked_queries
+  where query_rank <= 5
+  group by event
+)
+select ev.event, ev.samples, coalesce(qr.top_query_ids, '') as top_query_ids
+from events as ev
+left join queries as qr using (event)
+order by ev.samples desc, ev.event
+```
+
+For a quick inventory, `array_to_string(list(distinct labels['query_id'])[:5], ', ')` lists up to five observed IDs. It does **not** rank them by load; the query above does. IDs stay strings to preserve all 64 bits. Empty, zero, and `$other$` IDs are excluded from the query ranking, but their samples remain in event totals.
+
+#### AAS summary for database SLOs: mean, p50, p95, p99, and peak
+
+Summarize the last 24 hours ending at the start of the current UTC minute in 1-minute buckets for database `app`. AAS measures concurrent active sessions, including both CPU execution and waits. These percentiles describe **minute-average concurrency**, not query latency percentiles or individual session peaks.
+
+The collector emits a zero-valued sampler row even when the node is idle. Use its observed collection timestamps across databases as the denominator, then fill absent `app` activity with zero only at those timestamps. Minutes with no successful ASH samples remain missing, not zero. `observed_minutes` should be 1440 for complete coverage; also inspect `min_samples_per_minute` against your configured collection cadence before interpreting SLOs.
+
+```sql
+with sampled as (
+  select ts, labels, value
+  from pgai_samples(
+    'pgwatch_wait_events_total',
+    [['cluster', '=', 'prod'], ['node_name', '=', 'node-01']],
+    epoch_ms(date_trunc('minute', now()) - interval 24 hour),
+    epoch_ms(date_trunc('minute', now()))
+  )
+  where not stale and isfinite(value)
+    and ts < date_trunc('minute', now())
+), per_scrape as (
+  select ts,
+    coalesce(sum(value) filter (where labels['datname'] = 'app'), 0) as active_sessions
+  from sampled
+  group by ts
+), minutes as (
+  select date_trunc('minute', ts) as minute_utc,
+    avg(active_sessions) as aas, count(*) as samples
+  from per_scrape
+  group by minute_utc
+)
+select
+  count(*) as observed_minutes,
+  min(samples) as min_samples_per_minute,
+  round(avg(aas), 2) as mean_aas,
+  round(quantile_cont(aas, 0.50), 2) as p50_aas,
+  round(quantile_cont(aas, 0.95), 2) as p95_aas,
+  round(quantile_cont(aas, 0.99), 2) as p99_aas,
+  round(max(aas), 2) as peak_aas
+from minutes
+```
+
+Scope this example to one collector source and node. If multiple sources collect that node, add a `dbname` matcher for one source to avoid double-counting. Raw ASH scans over 24 hours can be expensive on high-cardinality stores; narrow the window if resource limits are reached. Historical data collected before sampler exclusion includes the sampler itself in the connection database, which can make that database's AAS about 1.0 higher.
+
+Compare p95 and peak AAS with the host's vCPU count as a capacity signal, not a universal SLO threshold. AAS above vCPUs can indicate CPU queueing, but lock or I/O waits can also dominate. Split the load by wait event before adding CPU. CPU* means active without a reported wait event, not measured CPU utilization. Define an application latency/error SLO separately; ASH and `pg_stat_statements` averages cannot produce request-latency p95 or p99.
 
 ### Lock contention and blockers
 

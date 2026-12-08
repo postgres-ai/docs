@@ -13,7 +13,8 @@ keywords:
   - "pgai joe"
   - "joe bot"
   - "pgai dblab"
-  - "promql"
+  - "mon sql"
+  - "mon dashboard"
   - "global token"
 ---
 
@@ -119,7 +120,7 @@ Rules:
 - Place the options after the subcommand: `postgresai projects --org acme` works, `postgresai --org acme projects` is rejected.
 - Nothing is stored: there is no "current organization" setting. Logging in with a global token removes any stored organization ID and default project from the configuration file.
 
-Commands that accept the options: `checkup`, `promql`, `projects`, and
+Commands that accept the options: `checkup`, `mon sql`, `mon dashboard`, `projects`, and
 every subcommand of `issues`, `reports`, `joe`, and `dblab`.
 `mon local-install` accepts them too, but needs them only to register the
 monitoring instance with a global token; the running stack needs a
@@ -151,7 +152,6 @@ COMMANDS:
   unprepare-db          remove monitoring setup from a database
   checkup               generate health-check reports directly from PostgreSQL
   mon                   manage the local monitoring stack
-  promql                run a PromQL query on a monitoring instance's metric store
   login                 top-level alias for `auth login`
   auth                  authenticate and manage the local API key
   orgs                  list organizations the current credential can reach
@@ -388,6 +388,8 @@ postgresai mon <subcommand> [options]
 - `check` — system readiness check.
 - `shell <service>` — open an interactive shell in a monitoring service container.
 - `targets` — manage databases to monitor (see below).
+- `sql`: query Monitoring v4 telemetry with read-only DuckDB SQL.
+- `dashboard`: inspect a Monitoring v4 dashboard or panel and its SQL.
 - `generate-grafana-password` — generate a new Grafana password.
 - `show-grafana-credentials` — show Grafana credentials.
 
@@ -410,7 +412,7 @@ postgresai mon local-install [options]
 - `--project <name>` — the PostgresAI Console project, saved as `project_name` in `.pgwatch-config`, where the report uploader reads it. Despite the `--help` text, it is not the Docker Compose project name: the CLI does not set one, so Compose uses the monitoring directory's name. When an `--api-key` is supplied (non-demo install) without `--instance-id`, it is also the project this monitoring instance self-registers in, and it is required for that: there is no default (the former `postgres-ai-monitoring` default was removed), so without `--project` the stack is installed but registration fails and the command exits with code `1`.
 - `--instance-id <uuid>` — adopt a monitoring instance already provisioned in the Console instead of self-registering a new one (or `PGAI_INSTANCE_ID`). Set automatically by the Console provisioning flow.
 - `--vcpus <n>` — vCPU count of the source database, used for Average Active Sessions (AAS) zone thresholds (or `PGAI_VCPUS`). Used only together with `--instance-id`; a self-registering install ignores it. Omitted or `0` means unknown: the platform keeps the value it recorded at provisioning time. An explicit non-zero value overwrites the stored one; changing it re-arms the AAS backfill.
-- `--instance-jobs` / `--no-instance-jobs` — enable or disable the `instance-jobs` container, the outbound job channel the platform uses to send work (such as [`promql`](#command-promql) queries) to this instance (or `PGAI_INSTANCE_JOBS=true|false`; `1/0`, `yes/no`, `on/off` also work, anything else is an error). Enabling writes `COMPOSE_PROFILES=instance-jobs` to `.env`, so later `mon start` / `stop` / `update` cover the container; disabling also removes the container. Passing neither keeps the current setting, so a re-install or upgrade never turns the channel on or off.
+- `--instance-jobs` / `--no-instance-jobs` — enable or disable the `instance-jobs` container, the outbound job channel the platform uses to send work (such as [`mon sql`](#subcommand-mon-sql) queries) to this instance (or `PGAI_INSTANCE_JOBS=true|false`; `1/0`, `yes/no`, `on/off` also work, anything else is an error). Enabling writes `COMPOSE_PROFILES=instance-jobs` to `.env`, so later `mon start` / `stop` / `update` cover the container; disabling also removes the container. Passing neither keeps the current setting, so a re-install or upgrade never turns the channel on or off.
 - `-y, --yes` — accept all defaults and skip interactive prompts.
 
 :::caution Re-running `local-install`
@@ -486,85 +488,45 @@ postgresai mon targets <subcommand> [args]
 `add` and `remove` keep `instances.yml` (which holds connection strings with passwords)
 owner-only (`0600`), tightening an existing file with looser permissions.
 
+### Subcommand: `mon sql`
+
+Use CLI 4.0.0-pre12 or later with Monitoring v4. Run one read-only DuckDB SELECT against the monitoring metric store. **`promql` was removed in Monitoring v4**; use SQL for telemetry queries and `mon dashboard` to inspect dashboard data and its SQL.
+
+```bash
+npx pgai mon sql --project main-db --json "select metric, count(*) as series_count from series group by metric order by series_count desc limit 20"
+npx pgai mon sql --local --json "select metric from metric_dict limit 20"
+```
+
+- `--project <id|alias>` or `--instance <uuid>` selects a remote instance. Without either, the CLI reads `.pgwatch-config`.
+- `--local` queries the local monitoring server directly; it cannot be combined with `--project` or `--instance`.
+- `--org <alias>` or `--org-id <id>` selects the organization for a global API token.
+- `--timeout <duration>` sets the wait budget, such as `120s` or `10m`.
+- `--json` preserves full 64-bit integer precision in the output. Check `truncated` before relying on an aggregation.
+
+Remote queries require a Console API token and the instance's outbound `instance-jobs` channel. Local mode uses the monitoring token in the install directory. See the [SQL query reference](/docs/monitoring/sql-reference) for authentication, limits, errors, AAS percentiles, and top wait-event/query examples.
+
+### Subcommand: `mon dashboard`
+
+Inspect a Monitoring v4 dashboard or panel, including cached time-series data and the filled DuckDB SQL. Pass a Console dashboard URL or select the instance and dashboard with flags.
+
+```bash
+npx pgai mon dashboard --org acme --project main-db --uid f90500a0-a12e-4081-a2f0-07ed96f27915 --panel 14 --from now-1h --to now --json
+npx pgai mon dashboard "https://console.postgres.ai/acme/monitoring/instances/<uuid>/dashboards/f90500a0-a12e-4081-a2f0-07ed96f27915?from=now-6h&to=now&panel=14"
+```
+
+- `--project <id|alias>` or `--instance <uuid>` selects the monitoring instance.
+- `--uid <uid>` selects a dashboard; `--panel <id>` focuses on one panel.
+- `--from <time>` and `--to <time>` accept ISO UTC, epoch seconds/milliseconds, or relative times such as `now-6h`. Defaults: `now-6h` to `now`.
+- Repeat `--var <key=value>` for dashboard filters or multi-value variables.
+- `--no-sql` omits SQL. With `--json`, `--raw` includes all series, rows, and un-downsampled points. Markdown output still limits tables to 15 rows and the timeline to its top 3 series and at most 12 points.
+- `--timeout <duration>` sets the wait budget for uncached panels (default `90s`, maximum `1800s`).
+- `--json` prints structured JSON instead of Markdown.
+
+Flags such as `--instance`, `--uid`, and `--panel` override values in the URL. `--project` applies only when no URL or `--instance` is supplied. A Console API token is required. Use `npx pgai mon dashboard --help` for the complete option list.
+
 ## Command: `promql`
 
-**Monitoring v3 (legacy):** In Monitoring v4, `pgai promql` is replaced by `pgai mon sql`. See the [Monitoring v4 SQL query reference](/docs/monitoring/sql-reference) for the command, options, and SQL examples. The PromQL instructions below apply to v3 installations.
-
-Run a PromQL query against a monitoring instance's own metric store,
-through the PostgresAI platform (CLI 0.17+). The platform never connects
-to the instance: it queues the query as a job, the instance picks it up on
-its next poll of its outbound job channel, runs it locally, and posts the
-answer back.
-
-**Prerequisites**
-
-- The monitoring instance is registered with the PostgresAI Console and
-  runs the `instance-jobs` container. On a self-managed stack, enable it
-  with [`mon local-install --instance-jobs`](#subcommand-mon-local-install)
-  and confirm with `mon health`. Job delivery must also be enabled on the
-  PostgresAI platform side; until it is, the platform refuses every query
-  with `403` (`Instance queries are not available on this platform.`). A
-  query that stays `queued` means the instance is not polling.
-- Expect latency: the first answer cannot arrive before the instance's
-  next poll, which by default happens roughly every 10 minutes (±20%
-  jitter). Follow-ups are fast: after the instance posts an answer, it
-  polls every 5 seconds for about 1 minute, then falls back to the
-  10-minute interval. Ask the next question within that minute.
-- Access: any API token that reaches the instance's organization can run
-  queries — a per-organization token, or a global token with `--org` —
-  with no role check. A query can return any series stored in the
-  instance's VictoriaMetrics: label values such as database, table, and
-  index names, query ids, and the `pg_stat_statements` query texts
-  (truncated to 500 characters) that `pgwatch_query_info` carries as
-  labels. The platform stores each result.
-
-**Usage**
-
-```bash
-postgresai promql <expr> [options]
-```
-
-**Examples**
-
-```bash
-# Instant query on the monitoring host itself (instance id read from .pgwatch-config)
-postgresai promql 'up'
-
-# Instant query against a project's monitoring instance, at a given time
-postgresai promql 'up' --project main-db --at 2026-10-01T12:00:00Z
-
-# Range query
-postgresai promql 'sum(rate(pgwatch_db_stats_xact_commit[5m]))' \
-  --instance <instance-uuid> \
-  --range --start 2026-10-01T00:00:00Z --end 2026-10-01T01:00:00Z --step 60s
-```
-
-**Options**
-
-- `--instance <uuid>` — monitoring instance id. Defaults to the `instance_id` in the local monitoring stack's `.pgwatch-config` (written by `mon local-install`). Cannot be combined with `--project`.
-- `--project <id|alias>` — use the project's monitoring instance, by project id, alias, or name (case-insensitive). Refused when the project has no or several active monitoring instances, or when the name matches several projects; pass `--instance` (or the numeric project id) instead.
-- `--at <rfc3339>` — evaluate an instant query at this time (default: now; ignored with `--range`).
-- `--range` — run a range query; requires `--start`, `--end`, and `--step`.
-- `--start <rfc3339>`, `--end <rfc3339>` — range bounds.
-- `--step <duration>` — range step, e.g. `60s`, `5m`, `1h` (a bare number means seconds).
-- `--timeout <duration>` — how long to wait for the answer. Default: sized from the instance's poll pacing as reported by the platform (between 1 and 30 minutes); `11m` if the platform does not report it.
-- `--json` — print the raw result payload (every point).
-- `--org <alias>` / `--org-id <id>` — see [Organization selection](#organization-selection).
-
-**Output**
-
-An instant query prints a `SERIES` / `VALUE` table; a range query prints
-`SERIES` / `POINTS` / `FIRST` / `LAST` (first and last sample per series —
-use `--json` for every point), followed by a series and point count. A
-result too large to return whole is trimmed and flagged `TRUNCATED`: raise
-`--step`, narrow the time range, or select fewer series. The `Queued as job
-…` progress line goes to stderr, so `--json` output stays machine-readable.
-
-Exit code `0` means a result was printed. A timeout exits `1` and says
-whether the job is still `queued` (nothing picked it up — check that
-`instance-jobs` is running on the instance) or `running` (wait, or re-run
-with a longer `--timeout`); a failed query exits `1` with the instance's
-error text.
+Removed in Monitoring v4. Use [`mon sql`](#subcommand-mon-sql) for telemetry queries or [`mon dashboard`](#subcommand-mon-dashboard) for dashboard data and SQL. See the [SQL query reference](/docs/monitoring/sql-reference) for installation and examples. The v4 CLI does not execute PromQL.
 
 ## Command: `login`
 
