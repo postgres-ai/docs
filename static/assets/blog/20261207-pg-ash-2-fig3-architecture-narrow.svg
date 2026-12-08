@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 1426" width="420" height="1426" role="img" aria-labelledby="f3-title f3-desc">
+  <title id="f3-title">pg_ash zero-bloat 3-tier ring buffer and rollup architecture</title>
+  <desc id="f3-desc">Architecture diagram. pg_ash reads pg_stat_activity every 1 second with ash.run_take_sample() and writes 1 row per active database per tick, packed into an int4[] array. Tier 1 is a raw ring buffer of 3 slots (sample_0 active write, sample_1 empty and next, sample_2 retained and truncated on rotation), 1-2 days, ~92 MiB. Tier 2 is ash.rollup_1m, 30 days, ~45 MiB per database. Tier 3 is ash.rollup_1h, 5 years, ~157 MiB per database. Unified 2.0 readers select the tier automatically: chart(), timeline(), top(), aas(), compare(), periods(), summary(), report() JSONB for LLMs, and samples() for the raw 1-second ring. Measured on PG 18.7 (8 vCPU, 100 sessions, cron.log_run=off): ~0.22% CPU, -0.70% read-only TPS, 75.7 MiB/day WAL (11.4 MiB/day with an unlogged ring).</desc>
+  <defs>
+    <marker id="f3-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#78716c"/></marker>
+    <marker id="f3-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#166534"/></marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="420" height="1426" rx="12" fill="#fcfcfb"/>
+  <text x="20" y="44" class="sans" font-size="15" font-weight="700" fill="#111827">Zero-bloat 3-tier ring buffer and rollups</text>
+  <text x="20" y="66" class="mono" font-size="11.5" fill="#4b5563">Pure SQL · PG 14-19 · zero C extensions</text>
+  <line x1="12" y1="84" x2="408" y2="84" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="20" y="114" class="mono" font-size="11.5" font-weight="700" fill="#57534e" letter-spacing="0.6">1. CAPTURE</text>
+  <rect class="box" x="20" y="128" width="380" height="76" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="158" class="mono" font-size="13" font-weight="700" fill="#111827">pg_stat_activity</text>
+  <text x="36" y="180" class="mono" font-size="11.5" fill="#4b5563">wait_event, query_id</text>
+  <line x1="210" y1="204" x2="210" y2="248" stroke="#166534" stroke-width="1.5" marker-end="url(#f3-arr-g)"/>
+  <text x="222" y="230" class="mono" font-size="12" font-weight="700" fill="#166534">every 1s</text>
+  <rect class="box" x="20" y="250" width="380" height="120" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="280" class="mono" font-size="12.5" font-weight="700" fill="#166534">ash.run_take_sample()</text>
+  <text x="36" y="302" class="sans" font-size="12" fill="#4b5563">pg_cron or external scheduler</text>
+  <text x="36" y="326" class="sans" font-size="12" font-weight="600" fill="#111827">1 row / active DB / tick</text>
+  <text x="36" y="346" class="mono" font-size="11.5" fill="#4b5563">packed into one int4[]</text>
+  <line x1="210" y1="370" x2="210" y2="416" stroke="#166534" stroke-width="1.5" marker-end="url(#f3-arr-g)"/>
+  <text x="20" y="398" class="mono" font-size="11.5" font-weight="700" fill="#57534e" letter-spacing="0.6">2. THREE-TIER STORAGE</text>
+  <rect class="box" x="20" y="418" width="380" height="212" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="447" class="sans" font-size="13.5" font-weight="700" fill="#111827">Tier 1 · Raw ring buffer</text>
+  <text x="384" y="447" class="mono" font-size="12" font-weight="700" fill="#166534" text-anchor="end">1-2 d · ~92 MiB</text>
+  <rect class="chip" x="36" y="462" width="348" height="30" rx="6" fill="#fcfcfb" stroke="#166534" stroke-width="1"/>
+  <text x="50" y="481.5" class="mono" font-size="12" font-weight="700" fill="#111827">sample_0</text>
+  <text x="146" y="481.5" class="sans" font-size="12" font-weight="600" fill="#166534">active write</text>
+  <line x1="79" y1="492" x2="79" y2="505" stroke="#78716c" stroke-width="1.2" marker-end="url(#f3-arr)"/>
+  <rect class="chip" x="36" y="506" width="348" height="30" rx="6" fill="#fcfcfb" stroke="#c9c6bf" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="50" y="525.5" class="mono" font-size="12" font-weight="700" fill="#111827">sample_1</text>
+  <text x="146" y="525.5" class="sans" font-size="12" fill="#4b5563">empty, next</text>
+  <line x1="79" y1="536" x2="79" y2="549" stroke="#78716c" stroke-width="1.2" marker-end="url(#f3-arr)"/>
+  <rect class="chip" x="36" y="550" width="348" height="30" rx="6" fill="#fcfcfb" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="50" y="569.5" class="mono" font-size="12" font-weight="700" fill="#111827">sample_2</text>
+  <text x="146" y="569.5" class="sans" font-size="12" fill="#4b5563">retained</text>
+  <text x="370" y="569.5" class="mono" font-size="11.5" font-weight="700" fill="#9a3412" text-anchor="end">TRUNCATE</text>
+  <text x="36" y="608" class="mono" font-size="11.5" fill="#4b5563">ash.rotate(): TRUNCATE, never DELETE · 0 bloat</text>
+  <line x1="210" y1="630" x2="210" y2="676" stroke="#78716c" stroke-width="1.4" marker-end="url(#f3-arr)"/>
+  <text x="222" y="658" class="mono" font-size="11.5" fill="#57534e">ash.run_rollup_minute()</text>
+  <rect class="box" x="20" y="678" width="380" height="80" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="707" class="sans" font-size="13.5" font-weight="700" fill="#111827">Tier 2 · 1m rollups</text>
+  <text x="384" y="707" class="mono" font-size="12" fill="#4b5563" text-anchor="end">30 d · ~45 MiB/db</text>
+  <text x="36" y="733" class="mono" font-size="12.5" font-weight="700" fill="#1d4ed8">ash.rollup_1m</text>
+  <line x1="210" y1="758" x2="210" y2="804" stroke="#78716c" stroke-width="1.4" marker-end="url(#f3-arr)"/>
+  <text x="222" y="786" class="mono" font-size="11.5" fill="#57534e">ash.run_rollup_hour()</text>
+  <rect class="box" x="20" y="806" width="380" height="80" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="835" class="sans" font-size="13.5" font-weight="700" fill="#111827">Tier 3 · 1h rollups</text>
+  <text x="384" y="835" class="mono" font-size="12" fill="#4b5563" text-anchor="end">5 y · ~157 MiB/db</text>
+  <text x="36" y="861" class="mono" font-size="12.5" font-weight="700" fill="#1d4ed8">ash.rollup_1h</text>
+  <line x1="210" y1="886" x2="210" y2="932" stroke="#78716c" stroke-width="1.4" marker-end="url(#f3-arr)"/>
+  <text x="20" y="914" class="mono" font-size="11.5" font-weight="700" fill="#57534e" letter-spacing="0.6">3. UNIFIED 2.0 READERS</text>
+  <text x="222" y="914" class="sans" font-size="12" fill="#57534e">reads all 3 tiers</text>
+  <rect class="box" x="20" y="934" width="380" height="378" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="963" class="sans" font-size="13.5" font-weight="700" fill="#111827">Automatic tier selection</text>
+  <text x="36" y="985" class="sans" font-size="12" fill="#4b5563">Aggregates use the finest tier</text>
+  <text x="36" y="1003" class="sans" font-size="12" fill="#4b5563">that covers the query window</text>
+  <rect class="chip" x="36" y="1022" width="348" height="44" rx="6" fill="#fcfcfb" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="50" y="1048.5" class="mono" font-size="12.5"><tspan font-weight="700" fill="#111827">chart()</tspan><tspan fill="#4b5563"> · timeline()</tspan></text>
+  <rect class="chip" x="36" y="1078" width="348" height="44" rx="6" fill="#fcfcfb" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="50" y="1104.5" class="mono" font-size="12.5"><tspan font-weight="700" fill="#111827">top()</tspan><tspan fill="#4b5563"> · aas() · compare()</tspan></text>
+  <rect class="chip" x="36" y="1134" width="348" height="44" rx="6" fill="#fcfcfb" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="50" y="1160.5" class="mono" font-size="12.5"><tspan font-weight="700" fill="#111827">periods()</tspan><tspan fill="#4b5563"> · summary()</tspan></text>
+  <rect class="chip" x="36" y="1190" width="348" height="44" rx="6" fill="#fcfcfb" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="50" y="1216.5" class="mono" font-size="12.5"><tspan font-weight="700" fill="#1d4ed8">report()</tspan><tspan class="sans" fill="#4b5563" dx="10">JSONB for LLMs</tspan></text>
+  <rect class="chip" x="36" y="1246" width="348" height="44" rx="6" fill="#fcfcfb" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="50" y="1272.5" class="mono" font-size="12.5"><tspan font-weight="700" fill="#111827">samples()</tspan><tspan class="sans" fill="#4b5563" dx="10">raw 1s ring</tspan></text>
+  <line x1="12" y1="1336" x2="408" y2="1336" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="210" y="1362" class="mono" font-size="11.5" fill="#4b5563" text-anchor="middle">PG 18.7 (8 vCPU, 100 sessions, cron.log_run=off):</text>
+  <text x="210" y="1384" text-anchor="middle" class="mono" font-size="12"><tspan fill="#166534" font-weight="700">~0.22% CPU</tspan><tspan fill="#57534e"> · </tspan><tspan fill="#111827" font-weight="700">-0.70% RO TPS</tspan></text>
+  <text x="210" y="1404" text-anchor="middle" class="mono" font-size="12"><tspan fill="#111827" font-weight="700">75.7 MiB/d WAL</tspan><tspan fill="#4b5563"> (11.4 unlogged)</tspan></text>
+</svg>

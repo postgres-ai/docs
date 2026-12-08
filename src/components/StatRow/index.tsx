@@ -23,7 +23,7 @@ type Stat = {
  * ```
  */
 export const StatRow = ({ stats }: { stats: Stat[] }) => (
-  <div className={styles.row}>
+  <div className={`${styles.row} pgai-statrow`} data-count={stats.length}>
     {stats.map((s) => (
       <div key={s.label} className={styles.tile}>
         <div className={styles.value}>{s.value}</div>

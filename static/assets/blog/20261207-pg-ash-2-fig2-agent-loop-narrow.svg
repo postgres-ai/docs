@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 1391" width="420" height="1391" role="img" aria-labelledby="f2-title f2-desc">
+  <title id="f2-title">AI agent incident triage without ASH and with pg_ash 2.0</title>
+  <desc id="f2-desc">Without ASH, an AI agent checks pg_stat_activity after the spike ended (0 lock waiters visible), reads cumulative pg_stat_statements totals, and falls back to generic guesses. With pg_ash 2.0 it runs four read-only steps: 01 discover readers from pg_proc comments with a grant_reader('agent_ro') role; 02 locate the 19:44-19:49 spike at 13.0 AAS with ash.chart(); 03 rank and diff with top() and compare(): Lock:transactionid +8.10 AAS (62.4%), CPU* 1.76 to 1.05; 04 attribute with top('query_id'): 100% of Lock:transactionid comes from UPDATE pgbench_accounts, query_id -6796648778530205384. Offline mode: ash.report(since, until, vcpus =&gt; 8) returns 1 JSONB document with query_ids only (no SQL text) and makes 0 outbound calls.</desc>
+  <defs>
+    <marker id="f2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8a8984"/></marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="420" height="1391" rx="12" fill="#fcfcfb"/>
+  <text x="20" y="44" class="sans" font-size="16" font-weight="700" fill="#111827">AI agent incident triage:</text>
+  <text x="20" y="66" class="sans" font-size="16" font-weight="700" fill="#111827">guessing vs. ASH evidence</text>
+  <text x="20" y="88" class="mono" font-size="12" fill="#6b6963">Spike ended 10 min ago</text>
+  <line x1="20" y1="104" x2="400" y2="104" stroke="#c9c6bf" stroke-width="1"/>
+  <rect x="20" y="122" width="104" height="24" rx="12" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="72" y="138" class="mono" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="0.04em" fill="#55534e">WITHOUT ASH</text>
+  <text x="20" y="168" class="sans" font-size="13" fill="#55534e">No time-indexed waits, so the agent guesses</text>
+  <rect x="20" y="184" width="380" height="88" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="211" class="mono" font-size="13" font-weight="700" fill="#111827">1. pg_stat_activity</text>
+  <text x="36" y="232" class="sans" font-size="12" fill="#55534e">Spike ended 10 min ago.</text>
+  <text x="36" y="252" class="mono" font-size="11" fill="#c0182e">0 lock waiters visible now</text>
+  <line x1="210" y1="275" x2="210" y2="291" stroke="#8a8984" stroke-width="1.4" marker-end="url(#f2-arr)"/>
+  <rect x="20" y="294" width="380" height="88" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="321" class="mono" font-size="13" font-weight="700" fill="#111827">2. pg_stat_statements</text>
+  <text x="36" y="342" class="sans" font-size="12" fill="#55534e">Cumulative totals, no timestamps.</text>
+  <text x="36" y="362" class="mono" font-size="11" fill="#c0182e">5-min lock storm lost in totals</text>
+  <line x1="210" y1="385" x2="210" y2="401" stroke="#8a8984" stroke-width="1.4" marker-end="url(#f2-arr)"/>
+  <rect x="20" y="404" width="380" height="88" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="431" class="mono" font-size="13" font-weight="700" fill="#111827">3. Generic guesses</text>
+  <text x="36" y="452" class="sans" font-size="12" fill="#55534e">"Add an index" or "bump shared_buffers"</text>
+  <text x="36" y="472" class="mono" font-size="11" fill="#6b6963">Misses the row-lock root cause</text>
+  <line x1="20" y1="514" x2="400" y2="514" stroke="#c9c6bf" stroke-width="1"/>
+  <rect x="20" y="532" width="132" height="24" rx="12" fill="#111827" stroke="#111827" stroke-width="1"/>
+  <text x="86" y="548" class="mono" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="0.04em" fill="#fcfcfb">WITH PG_ASH 2.0</text>
+  <text x="20" y="578" class="sans" font-size="13" fill="#55534e">4 read-only queries, or 1 offline JSONB document</text>
+  <rect x="20" y="594" width="380" height="115" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="622" class="mono" font-size="11" font-weight="700" letter-spacing="0.06em" fill="#6b6963">01 DISCOVER</text>
+  <text x="36" y="646" class="mono" font-size="13" font-weight="700" fill="#111827">pg_proc comments</text>
+  <text x="36" y="666" class="sans" font-size="12" fill="#55534e">Signatures and data tiers</text>
+  <text x="36" y="691" class="mono" font-size="11" fill="#111827">grant_reader('agent_ro')</text>
+  <line x1="210" y1="712" x2="210" y2="728" stroke="#8a8984" stroke-width="1.4" marker-end="url(#f2-arr)"/>
+  <rect x="20" y="731" width="380" height="134" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="759" class="mono" font-size="11" font-weight="700" letter-spacing="0.06em" fill="#6b6963">02 LOCATE</text>
+  <text x="36" y="783" class="mono" font-size="13" font-weight="700" fill="#111827">ash.chart()</text>
+  <text x="36" y="803" class="sans" font-size="12" fill="#55534e">Spike window</text>
+  <text x="36" y="828" class="mono" font-size="11" font-weight="700" fill="#111827">19:44-19:49</text>
+  <text x="36" y="847" class="mono" font-size="11" fill="#111827">13.0 AAS</text>
+  <line x1="210" y1="868" x2="210" y2="884" stroke="#8a8984" stroke-width="1.4" marker-end="url(#f2-arr)"/>
+  <rect x="20" y="887" width="380" height="153" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="915" class="mono" font-size="11" font-weight="700" letter-spacing="0.06em" fill="#6b6963">03 RANK + DIFF</text>
+  <text x="36" y="939" class="mono" font-size="13" font-weight="700" fill="#111827">top() + compare()</text>
+  <text x="36" y="959" class="sans" font-size="12" fill="#55534e">Spike vs. calm baseline</text>
+  <text x="36" y="984" class="mono" font-size="11" font-weight="700" fill="#c0182e">Lock:transactionid</text>
+  <text x="36" y="1003" class="mono" font-size="11" fill="#c0182e">+8.10 AAS (62.4%)</text>
+  <text x="36" y="1022" class="mono" font-size="11" fill="#2f7a26">CPU* 1.76 → 1.05</text>
+  <line x1="210" y1="1043" x2="210" y2="1059" stroke="#8a8984" stroke-width="1.4" marker-end="url(#f2-arr)"/>
+  <rect x="20" y="1062" width="380" height="171" rx="8" fill="#f3f2ef" stroke="#8a8984" stroke-width="1"/>
+  <text x="36" y="1090" class="mono" font-size="11" font-weight="700" letter-spacing="0.06em" fill="#6b6963">04 ATTRIBUTE</text>
+  <text x="36" y="1114" class="mono" font-size="13" font-weight="700" fill="#111827">top('query_id')</text>
+  <text x="36" y="1139" class="mono" font-size="11" fill="#c0182e">100% of Lock:transactionid</text>
+  <rect x="36" y="1153" width="348" height="62" rx="6" fill="#fcfcfb" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="52" y="1178" class="mono" font-size="11" font-weight="700" fill="#111827">UPDATE pgbench_accounts ...</text>
+  <text x="52" y="1198" class="mono" font-size="11"><tspan fill="#6b6963">query_id </tspan><tspan fill="#111827">-6796648778530205384</tspan></text>
+  <rect x="20" y="1255" width="380" height="116" rx="8" fill="#f3f2ef" stroke="#c9c6bf" stroke-width="1"/>
+  <text x="36" y="1283" class="mono" font-size="12" font-weight="700" fill="#111827">Offline mode:</text>
+  <text x="36" y="1303" class="mono" font-size="12" fill="#111827">ash.report(since, until, vcpus =&gt; 8)</text>
+  <text x="36" y="1327" class="sans" font-size="12.5" fill="#55534e">1 JSONB document · 0 outbound calls</text>
+  <text x="36" y="1347" class="sans" font-size="12.5" fill="#55534e">query_ids only (no SQL text leaked)</text>
+</svg>

@@ -1914,7 +1914,7 @@ body .pgai-fn-pop a {
 }
 html[data-theme='dark'] .pgai-longread { --pgai-surface: var(--ifm-background-color); --pgai-frame: var(--pgai-block-border); }
 .pgai-longread > * { max-width: min(100%, var(--pgai-measure)); margin-inline: auto; }
-.pgai-longread > :is(figure, .pgai-hero, .pgai-table) { max-width: none; }
+.pgai-longread > :is(figure, .pgai-hero, .pgai-table, .pgai-statrow) { max-width: none; }
 .pgai-longread > p { margin-bottom: 1.4rem; }
 .pgai-longread > h2 + p,
 .pgai-longread > h3 + p,

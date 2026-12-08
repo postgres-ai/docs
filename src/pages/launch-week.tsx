@@ -469,21 +469,24 @@ function LaunchWeekPage() {
             <h3 className={styles.releaseTitle}>{day.mainRelease}</h3>
             {day.description && <p className={styles.releaseDesc}>{day.description}</p>}
             {day.minorReleases.length > 0 && (
-              <ul className={styles.minorList}>
-                {day.minorReleases.map((release, rIdx) => (
-                  <li key={rIdx}>
-                    {typeof release === 'string' ? (
-                      release
-                    ) : release.blogPost?.url ? (
-                      <Link to={release.blogPost.url} className={styles.minorLink}>
-                        {release.name}
-                      </Link>
-                    ) : (
-                      release.name
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <div className={styles.minorBlock}>
+                <span className={styles.minorLabel}>Also launched</span>
+                <ul className={styles.minorList}>
+                  {day.minorReleases.map((release, rIdx) => (
+                    <li key={rIdx}>
+                      {typeof release === 'string' ? (
+                        release
+                      ) : release.blogPost?.url ? (
+                        <Link to={release.blogPost.url} className={styles.minorLink}>
+                          {release.name}
+                        </Link>
+                      ) : (
+                        release.name
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             {day.blogPost.url && (
               <Link to={day.blogPost.url} className={styles.readLink}>
@@ -620,7 +623,7 @@ function LaunchWeekPage() {
             <section className={styles.console} aria-labelledby="lw2-dock-heading">
               <div className={styles.consoleIntro}>
                 <h2 id="lw2-dock-heading" className={styles.consoleTitle}>
-                  Try PostgresAI before Day 1
+                  {status === 'pre' ? 'Try PostgresAI before Day 1' : 'Try PostgresAI today'}
                 </h2>
                 <p className={styles.consoleNote}>{currentTab.note}</p>
               </div>

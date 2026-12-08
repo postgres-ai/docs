@@ -28,7 +28,15 @@ export const launchWeekData: LaunchWeekDay[] = [
     mainRelease: 'Postgres agent skills',
     description:
       'Five core Postgres 17-19 skills plus opt-in --include-hacking and scoped postgresai (Apache 2.0). Install via npx pgai skills.',
-    minorReleases: [],
+    minorReleases: [
+      {
+        name: 'pg_ash 2.0: pure-SQL Active Session History',
+        blogPost: {
+          title: 'pg_ash 2.0: Active Session History in pure SQL, built for humans and AI agents',
+          url: '/blog/20261207-pg-ash-2-0',
+        },
+      },
+    ],
     blogPost: {
       title: 'Postgres agent skills: free guardrails for coding agents',
       url: '/blog/20261207-postgres-agent-skills',

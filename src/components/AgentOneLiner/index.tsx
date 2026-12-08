@@ -4,7 +4,7 @@ import styles from './styles.module.css';
 const COMMAND = 'npx pgai skills';
 
 // `hideLocalDemo` drops the Docker demo command where it duplicates or does not fit the page.
-export default function AgentOneLiner({hideLocalDemo = false}: {hideLocalDemo?: boolean}): JSX.Element {
+export default function AgentOneLiner({hideLocalDemo: _hideLocalDemo = false}: {hideLocalDemo?: boolean}): JSX.Element {
   const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const resetTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(resetTimer.current), []);
@@ -23,7 +23,7 @@ export default function AgentOneLiner({hideLocalDemo = false}: {hideLocalDemo?: 
   return (
     <aside className={styles.card} aria-label="Connect your AI agent to PostgresAI">
       <div className={styles.title}>Connect your AI agent to PostgresAI</div>
-      <div className={styles.subline}>Run this offline to install the PostgresAI skill for Claude Code, Codex, Cursor, OpenCode, or Google Antigravity.</div>
+      <div className={styles.subline}>Install the open-source Postgres skill pack for Claude Code, Codex, Cursor, OpenCode, or Google Antigravity.</div>
       <div className={styles.commandRow}>
         <code className={styles.command}>{COMMAND.split(' ').map((word, i) => <React.Fragment key={i}>{i > 0 && ' '}<span>{word}</span></React.Fragment>)}</code>
         <button type="button" className={styles.copy} onClick={copyCommand} aria-label="Copy agent setup command">
@@ -34,7 +34,7 @@ export default function AgentOneLiner({hideLocalDemo = false}: {hideLocalDemo?: 
         </span>
       </div>
       {status === 'error' && <div className={styles.error} role="status">Could not copy. Select and copy the command above.</div>}
-      <div className={styles.secondary}>{!hideLocalDemo && <>Or run locally with Docker: <code><span>npx</span> <span>pgai</span> <span>mon</span> <span>local-install</span> <span>--demo</span></code>{' · '}</>}<a href="https://console.postgres.ai/addorg">Open Console →</a></div>
+      <div className={styles.secondary}>Need production Postgres monitoring and automated health checks? <a href="https://console.postgres.ai/addorg">Start in PostgresAI Console →</a>{' · '}<a href="/pricing">Pricing</a></div>
     </aside>
   );
 }
