@@ -10,7 +10,7 @@ import styles from './styles.module.css'
 
 const CONSOLE_URL = 'https://console.postgres.ai'
 const SOURCE_URL = 'https://gitlab.com/postgres-ai/postgresai'
-const SKILL_URL = `${SOURCE_URL}/-/raw/main/.claude/skills/postgresai/SKILL.md`
+const SKILL_URL = `${SOURCE_URL}/-/raw/main/skills/postgresai/SKILL.md`
 const INSTALL_HOWTO = '/docs/postgresai-howtos/install-postgres-ai-monitoring-from-postgresai-console'
 const DOCS = '/docs/monitoring'
 
@@ -24,7 +24,7 @@ const CARD_ALT = 'PostgresAI monitoring: Postgres monitoring that you and your a
 // The prompt PostgresAI Console shows on "Set up with your AI agent".
 const AGENT_PROMPT = `Install the PostgresAI skill and use it to check my Postgres database.
 
-1. Download https://gitlab.com/postgres-ai/postgresai/-/raw/main/.claude/skills/postgresai/SKILL.md and save it as ~/.claude/skills/postgresai/SKILL.md (or wherever your agent keeps skills). Then read it and follow it.
+1. Download https://gitlab.com/postgres-ai/postgresai/-/raw/main/skills/postgresai/SKILL.md and save it as ~/.claude/skills/postgresai/SKILL.md (or wherever your agent keeps skills). Then read it and follow it.
 2. Set up PostgresAI monitoring for my database.
 3. Wait for issues to be detected, then report them in order of severity (worst first), along with recommended fixes.`
 
