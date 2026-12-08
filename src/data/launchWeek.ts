@@ -27,7 +27,7 @@ export const launchWeekData: LaunchWeekDay[] = [
     isLocked: false,
     mainRelease: 'Postgres agent skills',
     description:
-      'Six open-source Apache-2.0 skills for Postgres 17, 18, and 19. Install via npx pgai skills.',
+      'Five core Postgres 17-19 skills plus opt-in --include-hacking and scoped postgresai (Apache 2.0). Install via npx pgai skills.',
     minorReleases: [],
     blogPost: {
       title: 'Postgres agent skills: free guardrails for coding agents',

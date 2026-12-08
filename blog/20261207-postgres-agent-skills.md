@@ -31,7 +31,7 @@ import { BlogFigure } from '@site/src/components/BlogFigure'
 npx pgai skills
 ```
 
-`npx pgai skills` installs the five default PostgreSQL skills plus the optional scoped `postgresai` platform skill (pass `--include-hacking` for PostgreSQL C core work). Want only the standalone PostgreSQL skills? Pick them interactively via `npx skills add postgres-ai/postgresai` on [skills.sh](https://skills.sh), or run `claude plugin marketplace add postgres-ai/postgresai` then `claude plugin install postgres-skills@postgresai`.
+`npx pgai skills` installs the five default PostgreSQL skills plus the scoped `postgresai` platform skill (pass `--include-hacking` for PostgreSQL C core work). Want only the standalone PostgreSQL skills? Pick them interactively via `npx skills add postgres-ai/postgresai` on [skills.sh](https://skills.sh), or run `claude plugin marketplace add postgres-ai/postgresai` then `claude plugin install postgres-skills@postgresai`.
 
 Ask a frontier model for a migration or query fix, and the SQL usually compiles. Outages start when valid SQL meets a 500M-row table, concurrent traffic, default `deadlock_timeout`, or a PG 19 catalog change outside training data. In our [PGAIBench and AAA study](/blog/20261123-pgaibench), raw frontier models caused 13 harmful incidents across 408 lab operational changes, despite spotless syntax.
 
@@ -78,7 +78,7 @@ This pattern repeats across Postgres internals. A `100ms` `lock_timeout` loses t
 
 We organize the suite into six modular per-domain routers with progressive-disclosure reference files so coding agents load only the PostgreSQL domain they need. Each skill opens with a compact `SKILL.md` router (`<= 1,600` tokens) and a `Never generate` blocklist, loading deeper references (`<= 2,100` tokens) on demand.
 
-These skills draw on many years of production testing with PostgresAI clients (GitLab, Miro, Chewy, Suno, Supabase, Gadget), our blog posts here, and 4+ years of [Postgres.FM](https://postgres.fm) episodes. If you follow Postgres.FM, point your agent at these skills. Much of what we have discussed on the podcast now lives in **over 50 deep Markdown references (~7,000 lines)** as vendor-agnostic Apache-2.0 PostgreSQL skills. Running `npx pgai skills` also installs the optional scoped `postgresai` skill for monitoring and checkups when asked. Use `npx skills add postgres-ai/postgresai` to pick only the standalone PostgreSQL skills interactively, or install the `postgres-skills@postgresai` Claude Code plugin.
+These skills draw on many years of production testing with PostgresAI clients (GitLab, Miro, Chewy, Suno, Supabase, Gadget), our blog posts here, and 4+ years of [Postgres.FM](https://postgres.fm) episodes. If you follow Postgres.FM, point your agent at these skills. Much of what we have discussed on the podcast now lives in **over 50 deep Markdown references (~7,000 lines)** as vendor-agnostic Apache-2.0 PostgreSQL skills. Running `npx pgai skills` also installs the scoped `postgresai` platform skill for monitoring and checkups when asked. Use `npx skills add postgres-ai/postgresai` to pick only the standalone PostgreSQL skills interactively, or install the `postgres-skills@postgresai` Claude Code plugin.
 
 | Skill | Files | Production coverage (PG 17-19) |
 |---|---:|---|
