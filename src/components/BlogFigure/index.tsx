@@ -11,6 +11,8 @@ type BlogFigureProps = {
   n: number;
   /** Light, wide image, e.g. /assets/blog/post-f1.svg */
   src: string;
+  /** Optional explicit dark-mode image (alternative to `variants`) */
+  darkSrc?: string;
   /** Text alternative for the chart */
   alt: string;
   /**
@@ -48,16 +50,17 @@ const Picture = ({ src, narrow, alt, className }: { src: string; narrow?: string
  * </BlogFigure>
  * ```
  */
-export const BlogFigure = ({ n, src, alt, variants, children }: BlogFigureProps) => {
+export const BlogFigure = ({ n, src, darkSrc, alt, variants, children }: BlogFigureProps) => {
   const [open, setOpen] = useState(false)
+  const hasDark = Boolean(variants || darkSrc)
   const light = useBaseUrl(src)
-  const dark = useBaseUrl(variants ? variant(src, '-dark') : src)
+  const dark = useBaseUrl(darkSrc ? darkSrc : variants ? variant(src, '-dark') : src)
   const narrowLight = useBaseUrl(variant(src, '-narrow'))
   const narrowDark = useBaseUrl(variant(src, '-narrow-dark'))
 
   const close = useCallback(() => setOpen(false), [])
-  // Without variants, one image serves both themes.
-  const lightClass = variants ? styles.light : undefined
+  // Without dark variant, one image serves both themes.
+  const lightClass = hasDark ? styles.light : undefined
 
   useEffect(() => {
     if (!open) return
@@ -75,7 +78,7 @@ export const BlogFigure = ({ n, src, alt, variants, children }: BlogFigureProps)
     <figure className={styles.figure} id={`fig-${n}`}>
       <div className={styles.media}>
         <Picture className={lightClass} src={light} narrow={variants ? narrowLight : undefined} alt={alt} />
-        {variants && <Picture className={styles.dark} src={dark} narrow={narrowDark} alt={alt} />}
+        {hasDark && <Picture className={styles.dark} src={dark} narrow={variants ? narrowDark : undefined} alt={alt} />}
         <button type="button" className={styles.zoom} onClick={() => setOpen(true)} aria-label={`Enlarge figure ${n}`}>
           <span className={styles.zoomHint} aria-hidden="true">⤢</span>
         </button>
@@ -89,7 +92,7 @@ export const BlogFigure = ({ n, src, alt, variants, children }: BlogFigureProps)
           <button type="button" className={styles.close} onClick={close} aria-label="Close">×</button>
           <div className={styles.lightboxScroll}>
             <img className={lightClass} src={light} alt={alt} onClick={(e) => e.stopPropagation()} />
-            {variants && <img className={styles.dark} src={dark} alt={alt} onClick={(e) => e.stopPropagation()} />}
+            {hasDark && <img className={styles.dark} src={dark} alt={alt} onClick={(e) => e.stopPropagation()} />}
           </div>
           <div className={styles.lightboxCaption} onClick={(e) => e.stopPropagation()}>
             <span className={styles.label}>Fig. {n}</span>
