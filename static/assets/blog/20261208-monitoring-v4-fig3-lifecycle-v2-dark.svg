@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-labelledby="f3-title f3-desc">
+  <title id="f3-title">Production fleet and parallel experiment cluster lifecycle on S3 Parquet archives</title>
+  <desc id="f3-desc">Production clusters run with full dashboards, automated health checks, prioritized Issues, weekly health reports, and smart alerts. Concurrent non-production and experiment clusters (+2 Starter, +5 Growth, +20 Scale) run with full metrics and zero alert noise. When torn down, temporary clusters stop counting toward active allowance while their S3 Parquet archives remain queryable via Console UI, CLI, and MCP for 14 days (Starter), 3 months (Growth), or 13 months (Scale).</desc>
+  <defs>
+    <marker id="f3-arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7b879e"/>
+    </marker>
+    <marker id="f3-arr-acc-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7aa2ff"/>
+    </marker>
+    <marker id="f3-arr-grn-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#46c07a"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0.5" y="0.5" width="999" height="539" rx="12" fill="#12141a" stroke="#2c3344" stroke-width="1"/>
+
+  <!-- Header bar -->
+  <text x="28" y="38" class="sans" font-size="15.5" font-weight="700" fill="#f1f5f9">Production fleets and parallel experiments on one architecture</text>
+  <text x="972" y="38" class="mono" font-size="12" fill="#8892a6" text-anchor="end">Persistent S3 Parquet · Zero per-host surprises</text>
+  <line x1="20" y1="54" x2="980" y2="54" stroke="#272e3d" stroke-width="1"/>
+
+  <!-- Column headers -->
+  <text x="28" y="80" class="mono" font-size="11" font-weight="700" fill="#8892a6" letter-spacing="0.7">1. ACTIVE CLUSTERS</text>
+  <text x="352" y="80" class="mono" font-size="11" font-weight="700" fill="#8892a6" letter-spacing="0.7">2. LIFECYCLE</text>
+  <text x="536" y="80" class="mono" font-size="11" font-weight="700" fill="#7aa2ff" letter-spacing="0.7">3. PERSISTENT ARCHIVE</text>
+  <text x="790" y="80" class="mono" font-size="11" font-weight="700" fill="#8892a6" letter-spacing="0.7">4. ALWAYS ON</text>
+
+  <!-- Card 1A: Production cluster -->
+  <rect x="28" y="94" width="290" height="178" rx="12" fill="#181c24" stroke="#2c3344" stroke-width="1"/>
+  <circle cx="50" cy="121" r="5.5" fill="#46c07a"/>
+  <text x="64" y="126" class="sans" font-size="15.5" font-weight="700" fill="#f1f5f9">Production cluster</text>
+  <rect x="248" y="109" width="54" height="22" rx="5" fill="#132920" stroke="#265c42" stroke-width="1"/>
+  <text x="275" y="124" class="mono" font-size="10.5" font-weight="700" fill="#46c07a" text-anchor="middle">LIVE</text>
+  <line x1="44" y1="142" x2="302" y2="142" stroke="#272e3d" stroke-width="1"/>
+  <g class="sans" font-size="12.5" fill="#b8c1d1">
+    <text x="46" y="166">• Full Console v4 dashboards</text>
+    <text x="46" y="189">• Automated health checks</text>
+    <text x="46" y="212">• Prioritized Issues &amp; action plans</text>
+    <text x="46" y="235">• Weekly health reports &amp; smart alerts</text>
+  </g>
+  <text x="46" y="259" class="mono" font-size="11" fill="#8892a6">Primary + replicas (Growth / Scale)</text>
+
+  <!-- Card 1B: Non-prod and experiment clusters -->
+  <rect x="28" y="290" width="290" height="196" rx="12" fill="#181c24" stroke="#3d475e" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="46" y="319" class="sans" font-size="15" font-weight="700" fill="#f1f5f9">Non-prod &amp; experiments</text>
+  <text x="46" y="339" class="sans" font-size="12" fill="#b8c1d1">Staging, preview, and test clusters</text>
+
+  <!-- Allowance pills -->
+  <rect x="46" y="354" width="80" height="52" rx="8" fill="#1f2430" stroke="#2c3344" stroke-width="1"/>
+  <text x="86" y="377" class="mono" font-size="16" font-weight="700" fill="#f1f5f9" text-anchor="middle">+2</text>
+  <text x="86" y="396" class="sans" font-size="11.5" fill="#8892a6" text-anchor="middle">Starter</text>
+
+  <rect x="133" y="354" width="80" height="52" rx="8" fill="#1f2430" stroke="#2c3344" stroke-width="1"/>
+  <text x="173" y="377" class="mono" font-size="16" font-weight="700" fill="#f1f5f9" text-anchor="middle">+5</text>
+  <text x="173" y="396" class="sans" font-size="11.5" fill="#8892a6" text-anchor="middle">Growth</text>
+
+  <rect x="220" y="354" width="80" height="52" rx="8" fill="#1f2430" stroke="#2c3344" stroke-width="1"/>
+  <text x="260" y="377" class="mono" font-size="16" font-weight="700" fill="#f1f5f9" text-anchor="middle">+20</text>
+  <text x="260" y="396" class="sans" font-size="11.5" fill="#8892a6" text-anchor="middle">Scale</text>
+
+  <text x="46" y="432" class="sans" font-size="12.5" fill="#b8c1d1">• Full metrics &amp; dashboards</text>
+  <rect x="46" y="446" width="144" height="24" rx="6" fill="#1f2430" stroke="#2c3344" stroke-width="1"/>
+  <text x="118" y="462" class="mono" font-size="11" font-weight="600" fill="#b8c1d1" text-anchor="middle">Zero alert noise</text>
+
+  <!-- Column 2: Lifecycle arrows & Teardown card -->
+  <!-- Production direct flow to S3 -->
+  <path d="M 318 182 L 472 182 Q 496 182 504 202 L 516 232 L 528 232" fill="none" stroke="#46c07a" stroke-width="1.8" marker-end="url(#f3-arr-grn-dark)"/>
+  <rect x="348" y="156" width="144" height="22" rx="5" fill="#132920" stroke="#265c42" stroke-width="1"/>
+  <text x="420" y="171" class="mono" font-size="11" font-weight="600" fill="#46c07a" text-anchor="middle">continuous Parquet</text>
+
+  <!-- Non-prod to Teardown -->
+  <line x1="318" y1="388" x2="346" y2="388" stroke="#7b879e" stroke-width="1.6" marker-end="url(#f3-arr-dark)"/>
+
+  <!-- Teardown node -->
+  <rect x="352" y="330" width="150" height="116" rx="10" fill="#1f2430" stroke="#3d475e" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <circle cx="427" cy="360" r="14" fill="#181c24" stroke="#3d475e" stroke-width="1.2"/>
+  <path d="M 421 354 L 433 366 M 433 354 L 421 366" stroke="#8892a6" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="427" y="395" class="sans" font-size="13.5" font-weight="700" fill="#f1f5f9" text-anchor="middle">Cluster torn down</text>
+  <text x="427" y="415" class="sans" font-size="11.5" fill="#b8c1d1" text-anchor="middle">Stops counting toward</text>
+  <text x="427" y="431" class="sans" font-size="11.5" fill="#b8c1d1" text-anchor="middle">active allowance</text>
+
+  <!-- Teardown to S3 -->
+  <path d="M 502 388 L 514 388 Q 520 388 520 380 L 520 350 Q 520 342 528 342" fill="none" stroke="#7aa2ff" stroke-width="1.7" marker-end="url(#f3-arr-acc-dark)"/>
+
+  <!-- Column 3: S3 Parquet Archive -->
+  <rect x="536" y="138" width="222" height="296" rx="14" fill="#172038" stroke="#7aa2ff" stroke-width="1.5"/>
+
+  <!-- Cylinder icon -->
+  <ellipse cx="647" cy="176" rx="34" ry="10" fill="#181c24" stroke="#7aa2ff" stroke-width="1.5"/>
+  <path d="M 613 176 V 214 A 34 10 0 0 0 681 214 V 176" fill="#181c24" stroke="#7aa2ff" stroke-width="1.5"/>
+  <ellipse cx="647" cy="176" rx="34" ry="10" fill="#172038" stroke="#7aa2ff" stroke-width="1.5"/>
+  <path d="M 613 195 A 34 10 0 0 0 681 195" fill="none" stroke="#3b5ba5" stroke-width="1.2"/>
+
+  <text x="647" y="252" class="sans" font-size="16" font-weight="700" fill="#f1f5f9" text-anchor="middle">S3 Parquet archive</text>
+  <text x="647" y="273" class="sans" font-size="12" fill="#b8c1d1" text-anchor="middle">Day-partitioned + 1h / 1d rollups</text>
+
+  <!-- Retention boxes -->
+  <rect x="552" y="294" width="60" height="58" rx="8" fill="#181c24" stroke="#3b5ba5" stroke-width="1"/>
+  <text x="582" y="319" class="mono" font-size="15" font-weight="700" fill="#7aa2ff" text-anchor="middle">14d</text>
+  <text x="582" y="339" class="sans" font-size="11" fill="#8892a6" text-anchor="middle">Starter</text>
+
+  <rect x="617" y="294" width="60" height="58" rx="8" fill="#181c24" stroke="#3b5ba5" stroke-width="1"/>
+  <text x="647" y="319" class="mono" font-size="15" font-weight="700" fill="#7aa2ff" text-anchor="middle">3mo</text>
+  <text x="647" y="339" class="sans" font-size="11" fill="#8892a6" text-anchor="middle">Growth</text>
+
+  <rect x="682" y="294" width="60" height="58" rx="8" fill="#181c24" stroke="#3b5ba5" stroke-width="1"/>
+  <text x="712" y="319" class="mono" font-size="15" font-weight="700" fill="#7aa2ff" text-anchor="middle">13mo</text>
+  <text x="712" y="339" class="sans" font-size="11" fill="#8892a6" text-anchor="middle">Scale</text>
+
+  <line x1="556" y1="372" x2="738" y2="372" stroke="#3b5ba5" stroke-width="1" opacity="0.6"/>
+  <text x="647" y="396" class="sans" font-size="12.5" font-weight="600" fill="#f1f5f9" text-anchor="middle">Outlives DB &amp; host</text>
+  <text x="647" y="415" class="mono" font-size="11" fill="#8892a6" text-anchor="middle">PGAI_MON_STORE=s3://…</text>
+
+  <!-- Arrow S3 -> Queryable via -->
+  <line x1="758" y1="286" x2="784" y2="286" stroke="#7aa2ff" stroke-width="2" marker-end="url(#f3-arr-acc-dark)"/>
+
+  <!-- Column 4: Always queryable -->
+  <rect x="790" y="138" width="182" height="296" rx="14" fill="#181c24" stroke="#2c3344" stroke-width="1"/>
+  <text x="808" y="170" class="sans" font-size="15" font-weight="700" fill="#f1f5f9">Queryable via</text>
+  <text x="808" y="189" class="sans" font-size="12" fill="#b8c1d1">As if still running</text>
+
+  <rect x="808" y="206" width="146" height="44" rx="8" fill="#7aa2ff"/>
+  <text x="881" y="226" class="sans" font-size="13" font-weight="700" fill="#0b1020" text-anchor="middle">Console v4 UI</text>
+  <text x="881" y="242" class="sans" font-size="10.5" fill="#0b1020" opacity="0.88" text-anchor="middle">Side-by-side compare</text>
+
+  <rect x="808" y="262" width="146" height="44" rx="8" fill="#1f2430" stroke="#3b5ba5" stroke-width="1"/>
+  <text x="881" y="282" class="mono" font-size="12.5" font-weight="700" fill="#7aa2ff" text-anchor="middle">CLI (mon sql)</text>
+  <text x="881" y="298" class="sans" font-size="10.5" fill="#b8c1d1" text-anchor="middle">Embedded DuckDB SQL</text>
+
+  <rect x="808" y="318" width="146" height="44" rx="8" fill="#1f2430" stroke="#3b5ba5" stroke-width="1"/>
+  <text x="881" y="338" class="mono" font-size="12.5" font-weight="700" fill="#7aa2ff" text-anchor="middle">19-tool MCP</text>
+  <text x="881" y="354" class="sans" font-size="10.5" fill="#b8c1d1" text-anchor="middle">AI coding agents</text>
+
+  <line x1="808" y1="382" x2="954" y2="382" stroke="#272e3d" stroke-width="1"/>
+  <text x="881" y="405" class="sans" font-size="12" font-weight="600" fill="#f1f5f9" text-anchor="middle">Diff before vs. after</text>
+  <text x="881" y="421" class="sans" font-size="11" fill="#8892a6" text-anchor="middle">across archived runs</text>
+
+  <!-- Footer summary strip -->
+  <text x="28" y="516" class="mono" font-size="11.5" fill="#8892a6">WORKFLOW</text>
+  <text x="108" y="516" class="sans" font-size="12.5" fill="#b8c1d1">Spin up temporary clusters for migrations or index tests · tear down · compare archived telemetry later</text>
+</svg>

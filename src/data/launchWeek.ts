@@ -45,13 +45,22 @@ export const launchWeekData: LaunchWeekDay[] = [
   {
     day: 'Tuesday',
     date: 'Dec 8',
-    isLocked: true,
-    mainRelease: 'Day 2 — Unlocking Dec 8',
-    description: '',
-    minorReleases: [],
+    isLocked: false,
+    mainRelease: 'PostgresAI Monitoring v4',
+    description:
+      'One Rust binary (pgai-mon), Parquet in S3, embedded DuckDB SQL, native Console v4 dashboards, and a 19-tool MCP.',
+    minorReleases: [
+      {
+        name: 'pgai mon sql reference & cookbook',
+        blogPost: {
+          title: 'pgai mon sql reference (monitoring v4)',
+          url: '/docs/monitoring/sql-reference',
+        },
+      },
+    ],
     blogPost: {
-      title: '',
-      url: '',
+      title: 'PostgresAI Monitoring v4: Parquet, DuckDB SQL, and agent-native Postgres observability',
+      url: '/blog/20261208-monitoring-v4',
     },
   },
   {
