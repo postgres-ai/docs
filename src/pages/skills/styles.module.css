@@ -1,0 +1,842 @@
+/* PostgresAI /skills landing page.
+   Clean developer-first surfaces, uniform 4-sided 1px borders everywhere,
+   and full light/dark theme fidelity via html[data-theme='dark']. */
+
+.page {
+  --sk-sans: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --sk-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --sk-bg: var(--ifm-background-color, #ffffff);
+  --sk-surface: #ffffff;
+  --sk-surface-muted: #f7f8fa;
+  --sk-surface-hover: #fcfcfd;
+  --sk-border: #dde2e8;
+  --sk-border-strong: #bfc8d4;
+  --sk-divider: #e8ecf1;
+
+  --sk-text: #0f172a;
+  --sk-muted: #475569;
+  --sk-subtle: #64748b;
+
+  /* WCAG AA compliant orange accents on light */
+  --sk-accent: #c4470a;
+  --sk-accent-hover: #a83b06;
+  --sk-accent-soft: rgba(196, 71, 10, 0.08);
+  --sk-accent-border: rgba(196, 71, 10, 0.34);
+
+  /* Opt-in core dev blue accent */
+  --sk-blue: #1d5ea8;
+  --sk-blue-soft: rgba(29, 94, 168, 0.08);
+  --sk-blue-border: rgba(29, 94, 168, 0.3);
+
+  /* Command terminal (dark surface in both themes for crisp contrast) */
+  --sk-term-bg: #12161d;
+  --sk-term-bar: #1a202a;
+  --sk-term-border: #2a3240;
+  --sk-term-text: #edf2f7;
+  --sk-term-muted: #9aa6b5;
+  --sk-term-prompt: #ff8a4c;
+
+  --sk-code-bg: #eef1f5;
+  --sk-code-text: #1e293b;
+  --sk-shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.07);
+
+  position: relative;
+  background:
+    radial-gradient(64rem 28rem at 82% -6rem, rgba(255, 97, 18, 0.07), transparent 68%),
+    var(--sk-bg);
+  color: var(--sk-text);
+  font-family: var(--sk-sans) !important;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+html[data-theme='dark'] .page {
+  --sk-bg: var(--ifm-background-color, #0c0e12);
+  --sk-surface: #13171f;
+  --sk-surface-muted: #0f131a;
+  --sk-surface-hover: #171c26;
+  --sk-border: rgba(255, 255, 255, 0.11);
+  --sk-border-strong: rgba(255, 255, 255, 0.24);
+  --sk-divider: rgba(255, 255, 255, 0.08);
+
+  --sk-text: #f1f5f9;
+  --sk-muted: #a3afbf;
+  --sk-subtle: #7f8c9e;
+
+  --sk-accent: #ff7b39;
+  --sk-accent-hover: #e55e1c;
+  --sk-accent-soft: rgba(255, 123, 57, 0.12);
+  --sk-accent-border: rgba(255, 123, 57, 0.36);
+
+  --sk-blue: #6cb4ff;
+  --sk-blue-soft: rgba(108, 180, 255, 0.12);
+  --sk-blue-border: rgba(108, 180, 255, 0.32);
+
+  --sk-term-bg: #0c0f15;
+  --sk-term-bar: #151a23;
+  --sk-term-border: rgba(255, 255, 255, 0.13);
+  --sk-term-text: #f1f5f9;
+  --sk-term-muted: #98a4b3;
+  --sk-term-prompt: #ff8a4c;
+
+  --sk-code-bg: rgba(255, 255, 255, 0.08);
+  --sk-code-text: #e2e8f0;
+  --sk-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.36);
+
+  background:
+    radial-gradient(64rem 28rem at 82% -6rem, rgba(255, 97, 18, 0.12), transparent 68%),
+    var(--sk-bg);
+}
+
+/* Override global monospace base font cleanly for readable prose and crisp code */
+.page h1,
+.page h2,
+.page h3,
+.page p,
+.page a,
+.page button,
+.page span,
+.page strong,
+.page figcaption {
+  font-family: var(--sk-sans) !important;
+}
+
+.page code,
+.page pre,
+.page .commandPre,
+.page .commandPre span,
+.page .eyebrowPill,
+.page .versionPill,
+.page .kicker,
+.page .sectionMeta,
+.page .skillName,
+.page .badge,
+.page .skillFoot,
+.page .skillFoot span,
+.page .separationPill,
+.page .gateKicker,
+.page .tab,
+.page .copyBtn {
+  font-family: var(--sk-mono) !important;
+}
+
+.page code {
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+  border: 0;
+  background: var(--sk-code-bg);
+  color: var(--sk-code-text);
+  font-size: 0.85em !important;
+  font-weight: 500;
+}
+
+.page a:focus-visible,
+.page button:focus-visible,
+.page pre:focus-visible {
+  outline: 2px solid var(--sk-accent);
+  outline-offset: 2px;
+}
+
+.inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 52px 24px 96px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Hero */
+
+.hero {
+  max-width: 840px;
+}
+
+.eyebrowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.eyebrowPill,
+.versionPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.eyebrowPill {
+  border: 1px solid var(--sk-accent-border);
+  background: var(--sk-accent-soft);
+  color: var(--sk-accent);
+}
+
+.versionPill {
+  border: 1px solid var(--sk-border);
+  background: var(--sk-surface-muted);
+  color: var(--sk-muted);
+}
+
+.versionDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sk-accent);
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: clamp(36px, 5vw, 54px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--sk-text);
+}
+
+.lead {
+  max-width: 68ch;
+  margin: 0 0 28px;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--sk-muted);
+}
+
+/* Interactive 4-tab install command box */
+
+.installBox {
+  border: 1px solid var(--sk-term-border);
+  border-radius: 12px;
+  background: var(--sk-term-bg);
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme='dark'] .installBox {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.installBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--sk-term-bar);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tabList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tab {
+  appearance: none;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sk-term-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab:hover {
+  color: var(--sk-term-text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tabActive {
+  color: #ffffff;
+  background: rgba(255, 123, 57, 0.16);
+  border-color: rgba(255, 123, 57, 0.42);
+}
+
+.copyBtn {
+  appearance: none;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--sk-term-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.copyBtn:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.copyBtnCopied {
+  border-color: rgba(88, 214, 141, 0.55);
+  background: rgba(88, 214, 141, 0.14);
+  color: #9bf0be;
+}
+
+.installBody {
+  padding: 18px 20px;
+}
+
+.page .commandPre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  color: var(--sk-term-text);
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.commandLine {
+  display: inline;
+}
+
+.prompt {
+  color: var(--sk-term-prompt);
+  user-select: none;
+}
+
+.installNote {
+  padding: 11px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--sk-term-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.installNote code {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+}
+
+/* Buttons */
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.primaryBtn {
+  border: 1px solid #c4470a;
+  background: #c4470a;
+  color: #ffffff !important;
+}
+
+.primaryBtn:hover {
+  border-color: #a83b06;
+  background: #a83b06;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .primaryBtn {
+  border-color: #d44d0c;
+  background: #d44d0c;
+}
+
+html[data-theme='dark'] .primaryBtn:hover {
+  border-color: #e55e1c;
+  background: #e55e1c;
+}
+
+.secondaryBtn {
+  border: 1px solid var(--sk-border);
+  background: var(--sk-surface);
+  color: var(--sk-text) !important;
+}
+
+.secondaryBtn:hover {
+  border-color: var(--sk-border-strong);
+  background: var(--sk-surface-muted);
+  color: var(--sk-text) !important;
+}
+
+/* Sections */
+
+.section {
+  margin-top: 72px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 12px;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--sk-accent);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--sk-text);
+}
+
+.sectionMeta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sk-subtle);
+}
+
+.sectionSub {
+  max-width: 72ch;
+  margin: 0 0 24px;
+  font-size: 16px;
+  color: var(--sk-muted);
+}
+
+/* 6-skill architecture grid */
+
+.skillsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.skillCard {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--sk-border);
+  border-radius: 12px;
+  background: var(--sk-surface);
+  color: inherit !important;
+  text-decoration: none !important;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.skillCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--sk-border-strong);
+  background: var(--sk-surface-hover);
+  box-shadow: var(--sk-shadow-hover);
+}
+
+.skillCardOptIn {
+  border-color: var(--sk-blue-border);
+}
+
+.skillCardOptIn:hover {
+  border-color: var(--sk-blue);
+}
+
+.skillCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.skillName {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sk-text);
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border: 1px solid var(--sk-accent-border);
+  border-radius: 999px;
+  background: var(--sk-accent-soft);
+  color: var(--sk-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.badgeOptIn {
+  border-color: var(--sk-blue-border);
+  background: var(--sk-blue-soft);
+  color: var(--sk-blue);
+}
+
+.skillDesc {
+  flex: 1;
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--sk-muted);
+}
+
+.skillFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sk-divider);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--sk-subtle);
+}
+
+.skillRefs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skillArrow {
+  color: var(--sk-muted);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.skillCard:hover .skillArrow {
+  transform: translate(2px, -2px);
+  color: var(--sk-accent);
+}
+
+.skillCardOptIn:hover .skillArrow {
+  color: var(--sk-blue);
+}
+
+/* Horizontal separation banner */
+
+.separationBanner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--sk-border);
+  border-radius: 12px;
+  background: var(--sk-surface-muted);
+}
+
+.separationPill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--sk-border-strong);
+  border-radius: 6px;
+  background: var(--sk-surface);
+  color: var(--sk-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.separationText {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--sk-muted);
+}
+
+.separationText strong {
+  color: var(--sk-text);
+}
+
+/* Three-gate verification cards */
+
+.gatesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.gateCard {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border: 1px solid var(--sk-border);
+  border-radius: 12px;
+  background: var(--sk-surface);
+}
+
+.gateCardHighlight {
+  border-color: var(--sk-accent-border);
+  background: var(--sk-surface);
+}
+
+.gateKicker {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sk-accent);
+}
+
+.gateTitle {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sk-text);
+}
+
+.gateDesc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--sk-muted);
+}
+
+/* Benchmark figure */
+
+.benchmarkFigure {
+  margin: 24px 0 0;
+  padding: 14px;
+  border: 1px solid var(--sk-border);
+  border-radius: 14px;
+  background: var(--sk-surface-muted);
+}
+
+.benchmarkLink {
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--sk-border);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.benchmarkLink:hover {
+  border-color: var(--sk-border-strong);
+  box-shadow: var(--sk-shadow-hover);
+}
+
+.benchmarkImg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.benchmarkCaption {
+  margin-top: 12px;
+  padding: 0 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sk-muted);
+}
+
+.inlineLink {
+  color: var(--sk-accent) !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inlineLink:hover {
+  color: var(--sk-accent-hover) !important;
+}
+
+/* Safety disclaimer */
+
+.disclaimerCard {
+  padding: 22px 24px;
+  border: 1px solid var(--sk-border-strong);
+  border-radius: 12px;
+  background: var(--sk-surface-muted);
+}
+
+.disclaimerText {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--sk-muted);
+}
+
+.disclaimerText strong {
+  color: var(--sk-text);
+}
+
+/* Footer CTA */
+
+.footerCta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-top: 24px;
+  padding: 28px;
+  border: 1px solid var(--sk-border);
+  border-radius: 14px;
+  background: var(--sk-surface);
+}
+
+.footerCtaCopy {
+  max-width: 520px;
+}
+
+.footerCtaTitle {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--sk-text);
+}
+
+.footerCtaDesc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--sk-muted);
+}
+
+.footerCtaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Responsive */
+
+@media (max-width: 980px) {
+  .skillsGrid,
+  .gatesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding: 32px 16px 64px;
+  }
+
+  .lead {
+    font-size: 17px;
+  }
+
+  .installBar {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .tabList {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+
+  .tabList::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .copyBtn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .installBody {
+    padding: 14px 16px;
+  }
+
+  .installNote {
+    padding: 10px 16px;
+  }
+
+  .skillsGrid,
+  .gatesGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .separationBanner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .section {
+    margin-top: 52px;
+  }
+
+  .footerCta {
+    padding: 20px;
+  }
+
+  .ctaRow .primaryBtn,
+  .ctaRow .secondaryBtn,
+  .footerCtaActions .primaryBtn,
+  .footerCtaActions .secondaryBtn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skillCard,
+  .skillArrow,
+  .tab,
+  .copyBtn,
+  .primaryBtn,
+  .secondaryBtn,
+  .benchmarkLink {
+    transition: none;
+  }
+}

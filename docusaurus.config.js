@@ -148,9 +148,9 @@ module.exports = {
     ],
 
     announcementBar: {
-      id: 'launch_week_2_20261207',
+      id: 'launch_week_2_day1_20261207',
       content:
-        "<a href='/launch-week'>PostgresAI Launch Week 2 is coming Dec 7–11, 2026 — 5 days of launches →</a>",
+        "Launch Week 2, Day 1 is live: <a href='/skills'>free Postgres 17-19 agent skills</a> · <a href='/launch-week'>all 5 days →</a>",
       backgroundColor: '#D7EEF2',
       textColor: '#013A44',
       isCloseable: true,
