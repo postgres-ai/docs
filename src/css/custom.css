@@ -1195,8 +1195,14 @@ div[class*="announcementBar"] div[class*="content"] {
   font-family: "JetBrains Mono", "Fira Code", "Source Code Pro", Consolas, monospace !important;
   font-weight: 500 !important;
   font-size: 14px !important;
-  text-decoration: none;
   color: inherit;
+}
+
+.announcement-bar a,
+div[class*="announcementBar"] a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600 !important;
 }
 
 /* Footer iframe styling */
@@ -1246,16 +1252,17 @@ html body > div:first-child {
   
   .announcement-bar .announcement-bar-content,
   div[class*="announcementBar"] div[class*="content"] {
-    font-size: 14px !important;
-    line-height: 1.4 !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
     text-align: center;
+    padding: 4px 6px;
   }
   
   .announcement-bar a,
   div[class*="announcementBar"] a {
-    font-size: 14px !important;
-    display: block;
-    padding: 4px 0;
+    font-size: 13px !important;
+    display: inline;
+    padding: 0;
   }
   
   /*
@@ -1381,8 +1388,8 @@ html body > div:first-child {
   /* Even smaller screens */
   .announcement-bar a,
   div[class*="announcementBar"] a {
-    font-size: 14px !important;
-    padding: 6px 0;
+    font-size: 13px !important;
+    padding: 0;
   }
   
   .navbar .navbar__title,
