@@ -5,6 +5,7 @@ module.exports = {
       "postgresai-howtos/postgresai-cli",
       "postgresai-howtos/joe-cli",
       "postgresai-howtos/how-to-install-mcp",
+      "postgresai-howtos/how-to-install-skills",
       "postgresai-howtos/how-to-work-with-issues",
       "postgresai-howtos/install-postgres-ai-monitoring-from-postgresai-console",
     ],

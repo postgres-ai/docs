@@ -24,13 +24,14 @@ export const launchWeekData: LaunchWeekDay[] = [
   {
     day: 'Monday',
     date: 'Dec 7',
-    isLocked: true,
-    mainRelease: 'Day 1 — Unlocking Dec 7',
-    description: '',
+    isLocked: false,
+    mainRelease: 'Postgres agent skills',
+    description:
+      'Six open-source Apache-2.0 skills for Postgres 17, 18, and 19. Install via npx pgai skills.',
     minorReleases: [],
     blogPost: {
-      title: '',
-      url: '',
+      title: 'Postgres agent skills: free guardrails for coding agents',
+      url: '/blog/20261207-postgres-agent-skills',
     },
   },
   {
