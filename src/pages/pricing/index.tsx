@@ -317,6 +317,7 @@ interface Plan {
   name: string
   price: string
   period?: string
+  trialNote?: string
   description: string
   keyFeature: string
   cta: string
@@ -328,12 +329,21 @@ interface Plan {
 const plans: Plan[] = [
   {
     name: 'Starter', price: '$16', period: '/cluster/mo',
+    trialNote: '14-day free trial on first plan · no card required',
     description: 'For small production databases',
     keyFeature: 'Primary only · 14-day retention · No expert requests included',
     cta: 'Choose Starter', ctaLink: 'https://console.postgres.ai/get-started?plan=starter',
   },
   {
+    name: 'Growth', price: '$128', period: '/cluster/mo',
+    trialNote: '14-day free trial on first plan · no card required',
+    description: 'For growing databases needing 90-day history',
+    keyFeature: 'Primary only · 90-day retention · No expert requests included',
+    cta: 'Choose Growth', ctaLink: 'https://console.postgres.ai/get-started?plan=growth',
+  },
+  {
     name: 'Scale', price: '$512', period: '/cluster/mo',
+    trialNote: '14-day free trial on first plan · card required',
     description: 'For growing teams with critical workloads',
     keyFeature: 'Primary + up to 5 replicas in one cluster · 13-month retention · 2 expert requests/month',
     cta: 'Choose Scale', ctaLink: 'https://console.postgres.ai/get-started?plan=scale',
@@ -357,7 +367,7 @@ const features: FeatureRow[] = monitoringPlans.flatMap(group => [
   { category: group.category, feature: group.category, values: [] },
   ...group.rows.map(row => ({
     feature: row.feature,
-    values: [row.values.startup, row.values.scale, row.values.enterprise],
+    values: [row.values.startup, row.values.growth, row.values.scale, row.values.enterprise],
   })),
 ])
 
@@ -367,7 +377,7 @@ const Pricing = () => {
   const { apiUrlPrefix } = customFields
   const [isLoading, setIsLoading] = useState(true)
   const [tableData, setTableData] = useState([])
-  const [selectedPlanIndex, setSelectedPlanIndex] = useState(1) // Default to Scale
+  const [selectedPlanIndex, setSelectedPlanIndex] = useState(2) // Default to Scale
   const [isDblabPricingExpanded, setIsDblabPricingExpanded] = useState(false)
 
   useEffect(() => {
@@ -384,7 +394,7 @@ const Pricing = () => {
   return (
     <Layout
       title="Pricing"
-      description="Full Postgres monitoring from $16 per cluster/month. Compare Starter and Scale."
+      description="Full Postgres monitoring from $16 per cluster/month. Compare Starter, Growth, and Scale."
     >
       <main className={styles.mainContainer}>
         {/* Header */}
@@ -410,6 +420,7 @@ const Pricing = () => {
                   <span className={styles.priceValue}>{plan.price}</span>
                   {plan.period && <span className={styles.pricePeriod}>{plan.period}</span>}
                 </div>
+                {plan.trialNote && <p className={styles.planTrialNote}>{plan.trialNote}</p>}
                 <p className={styles.keyFeature}>{plan.keyFeature}</p>
                 <a
                   href={plan.ctaLink}
@@ -531,12 +542,12 @@ const Pricing = () => {
           <p>Scale includes two human PostgresAI expert requests per month, covering two topics.
             Included monthly requests expire at month end and do not roll over or accumulate.
             An issue conversation can continue for one week, with a response within 24 business hours.</p>
-          <p>Starter includes no expert requests. Both plans offer a one-off pack of two requests
+          <p>Starter and Growth include no expert requests. All self-serve plans offer a one-off pack of two requests
             for $500; Scale customers can buy a pack after using their included requests.
             For ongoing help, compare upgrading with buying packs. Buying an expert pack does not change your plan.</p>
-          <p>Async email / Slack support is separate from expert requests. Neither plan includes
+          <p>Async email / Slack support is separate from expert requests. None of these plans include
             a dedicated channel. <a href="/contact">Contact us about expert requests and pack terms</a>.</p>
-          <p>Both plans support agent workflows with Claude Code, Codex, MCP, and other supported
+          <p>Every plan supports agent workflows with Claude Code, Codex, MCP, and other supported
             tools. Use prompts, CLI skills, or MCP as appropriate for your agent. On every plan, agents
             can query the metrics with PromQL: <code>npx pgai@latest promql</code>.</p>
         </section>
@@ -733,9 +744,20 @@ const Pricing = () => {
               question="What plan is best for me?"
               answer={
                 <ul>
-                  <li><strong>Starter:</strong> Full monitoring for a primary node, with 14 days of history and no included expert requests.</li>
-                  <li><strong>Scale:</strong> You have critical workloads, need longer history, and want two human expert requests per month with a response within 24 business hours.</li>
+                  <li><strong>Starter:</strong> Full monitoring for a primary node, with 14 days of history and no included expert requests. As a first plan, it starts with a 14-day free trial (no card required).</li>
+                  <li><strong>Growth:</strong> Full monitoring for a primary node with 90 days of history on our shared monitoring infrastructure and no included expert requests. As a first plan, it starts with a 14-day free trial (no card required). An upgrade from Starter ends any trial and bills Growth at once.</li>
+                  <li><strong>Scale:</strong> You have critical workloads, need 13-month history, a dedicated server, Grafana dashboards, replica coverage, PrivateLink, and two human expert requests per month with a response within 24 business hours. As a first plan, it starts with a 14-day free trial (card required upfront). An upgrade from Starter or Growth ends any trial and bills Scale at once.</li>
                   <li><strong>Enterprise:</strong> Contact us to discuss your requirements.</li>
+                </ul>
+              }
+            />
+            <FAQItem
+              question="How does the 14-day free trial work?"
+              answer={
+                <ul>
+                  <li><strong>Who gets a trial:</strong> Free trials are for an organization's first monitoring plan: one per organization, user and database. An upgrade from Starter or Growth ends any trial and bills the new plan at once.</li>
+                  <li><strong>Starter &amp; Growth:</strong> 14-day free trial with no card required. If no card is added by day 14, monitoring pauses and collected data is kept for 7 days before deletion — adding a card on Billing resumes monitoring immediately.</li>
+                  <li><strong>Scale:</strong> 14-day free trial on a dedicated server with a card required upfront. You are not charged during the trial; billing starts automatically after 14 days unless cancelled or deleted.</li>
                 </ul>
               }
             />

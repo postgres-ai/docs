@@ -70,7 +70,7 @@ wait events. It never reads your data or raw query parameters. See
 3. An organization in PostgresAI Console.
    [Create one](https://console.postgres.ai/addorg) if you don't have one yet. You must be an
    **organization admin** to provision RDS monitoring.
-4. A payment method on file. In your organization, open **Billing**, click **Edit payment
+4. A payment method on file (as an organization's first monitoring plan, Scale includes a 14-day free trial with a card required upfront; billing begins automatically after 14 days unless cancelled; an upgrade from Starter or Growth ends any trial and bills Scale at once). In your organization, open **Billing**, click **Edit payment
    methods**, and add a card in the Stripe portal.
 5. AWS permissions to launch a CloudFormation stack in the account and Region where your RDS runs
    (it creates an internal NLB and a VPC endpoint service), and the **master database user** to run
@@ -92,7 +92,7 @@ click **Start guided setup**.
 ## Step 2. Choose the Scale (or Enterprise) plan
 
 AWS PrivateLink monitoring is available on **Scale** and **Enterprise**. Starter ($16/month per
-cluster) does not include it. On the plan page, click **Choose Scale** (or **Contact sales** for
+cluster) and Growth ($128/month per cluster) do not include it. On the plan page, click **Choose Scale** (or **Contact sales** for
 Enterprise). Consulting clients already have it enabled and can skip this step.
 
 See [Pricing](/pricing) for the full list of options with feature comparison.
@@ -417,7 +417,7 @@ databases, see the other [installation options](/docs/monitoring/getting-started
 ### Why is private-RDS monitoring available only on Scale and Enterprise?
 
 The **AWS PrivateLink** path provisions dedicated infrastructure (a monitoring VM and an interface
-endpoint). It is available on the **Scale** plan and **Enterprise**. The **Starter** plan does not
+endpoint). It is available on the **Scale** plan and **Enterprise**. The **Starter** and **Growth** plans do not
 include it. Consulting clients get it packaged with their engagement. If you prefer not to use
 PrivateLink, you can instead monitor RDS by exposing a publicly reachable database port — see
 [Cloud installation](/docs/monitoring/getting-started/installation-cloud).
