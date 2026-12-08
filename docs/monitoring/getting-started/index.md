@@ -17,15 +17,18 @@ Get PostgresAI monitoring running in minutes with PostgresAI Cloud.
 Go to [console.postgres.ai](https://console.postgres.ai), open **Monitoring** in the left sidebar to reach the **Monitoring instances** page, then click **Start setup** (under **Hosted by PostgresAI**) and choose a plan.
 
 Select a plan for one cluster:
-- **Starter ($16/cluster/month)** — primary only, Full monitoring, 14-day retention, no included human expert requests.
-- **Scale ($512/cluster/month)** — one primary + up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, Private RDS / PrivateLink, Trend analysis (Performance Cliffs and Walls), and two human expert requests per month on two topics. Response within 24 business hours; an issue conversation can continue for one week.
+- **Starter ($16/cluster/month)** — primary only, Full monitoring, 14-day retention, Console dashboards, no included human expert requests. **14-day free trial on first plan · no card required.**
+- **Growth ($128/cluster/month)** — primary only, Full monitoring, 90-day retention, Console dashboards, no included human expert requests. **14-day free trial on first plan · no card required.**
+- **Scale ($512/cluster/month)** — dedicated server, one primary + up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, Private RDS / PrivateLink, Trend analysis (Performance Cliffs and Walls), and two human expert requests per month on two topics. Response within 24 business hours; an issue conversation can continue for one week. **14-day free trial on first plan · card required.**
 - **Enterprise** — [contact us](/contact) to discuss your requirements.
+
+Free trials are for an organization's first monitoring plan: one per organization, user and database. An upgrade from Starter or Growth ends any trial and bills the new plan at once.
 
 Included monthly expert requests expire at month end and do not roll over or accumulate. Purchased-pack terms are separate; [contact us](/contact) for details.
 
-Both Starter and Scale include Checkup reports, Work with your AI agent, Issues and action plans, historical root cause analysis, email and Slack notifications when PostgresAI opens or updates an issue, and async email / Slack support. Agent workflows include Claude Code, Codex, and MCP, using the appropriate integration for each tool. Both plans include the Grafana dashboards and PromQL access for agents (`npx pgai promql`).
+Starter, Growth, and Scale all include Checkup reports, Work with your AI agent, Issues and action plans, historical root cause analysis, email and Slack notifications when PostgresAI opens or updates an issue, async email / Slack support, and PromQL access for agents (`npx pgai promql`). Agent workflows include Claude Code, Codex, and MCP, using the appropriate integration for each tool. Starter and Growth run on PostgresAI's shared monitoring infrastructure with Console dashboards; Scale runs on a dedicated server with Grafana dashboards.
 
-Both plans offer a one-off pack of two additional expert requests for $500. Expert requests are separate from ordinary async support; neither plan includes a dedicated channel. [Contact us](/contact) for pack terms. For ongoing expert help, compare upgrading with buying packs; buying an expert pack does not change your plan.
+All self-serve plans offer a one-off pack of two additional expert requests for $500. Expert requests are separate from ordinary async support; none of these plans include a dedicated channel. [Contact us](/contact) for pack terms. For ongoing expert help, compare upgrading with buying packs; buying an expert pack does not change your plan.
 
 See [Pricing](/pricing) for the complete comparison. Hobby and Express are retired and unsupported; they are not available plans. Existing monitoring customers will transition to Scale. Contact PostgresAI to arrange your transition.
 
@@ -74,8 +77,8 @@ For automatic setup, provide superuser credentials (used once, never stored). Fo
 
 ## Step 4: Review monitoring results
 
-On both plans, open Checkup reports and Issues in Console to review findings and action plans.
-Starter includes historical monitoring for root cause analysis without Grafana access.
+On all plans, open Checkup reports, Console dashboards, and Issues in Console to review findings and action plans.
+Starter (14-day retention) and Growth (90-day retention) include historical monitoring for root cause analysis in Console without dedicated Grafana access.
 
 On **Scale**, you also receive:
 - Grafana URL with your dashboards

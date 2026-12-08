@@ -19,9 +19,15 @@ Set up PostgresAI monitoring for your Supabase databases using the built-in Supa
 The Supabase integration uses OAuth to automatically discover your Supabase projects and provision
 monitoring — no manual database credentials or network configuration required.
 
-Choose **Starter ($16/cluster/month)** or **Scale ($512/cluster/month)**. Both include Full monitoring, Checkup reports, agent workflows, issues and action plans, email and Slack notifications when PostgresAI opens or updates an issue, and async support.
+Choose **Starter ($16/cluster/month)**, **Growth ($128/cluster/month)**, or **Scale ($512/cluster/month)**. All three include Full monitoring, Checkup reports, agent workflows, issues and action plans, email and Slack notifications when PostgresAI opens or updates an issue, and async support.
 
-Starter covers the primary node with 14-day retention and no included expert requests. Scale covers one primary + up to 5 replicas in one cluster with 13-month retention, Grafana dashboards, Private RDS / PrivateLink, Trend analysis (Performance Cliffs and Walls), and two human expert requests per month on two topics. Scale responses are within 24 business hours, with a one-week issue conversation. Both plans offer two additional expert requests for $500 as a one-off pack; [contact us](/contact) for pack terms.
+- **Starter ($16/cluster/month)** covers the primary node with **14-day retention**, Console dashboards, and no included expert requests (**14-day free trial on first plan · no card required**).
+- **Growth ($128/cluster/month)** covers the primary node with **90-day retention**, Console dashboards, and no included expert requests (**14-day free trial on first plan · no card required**).
+- **Scale ($512/cluster/month)** runs on a dedicated server and covers one primary + up to 5 replicas in one cluster with **13-month retention**, Grafana dashboards, Private RDS / PrivateLink, Trend analysis (Performance Cliffs and Walls), and two human expert requests per month on two topics (**14-day free trial on first plan · card required**). Scale responses are within 24 business hours, with a one-week issue conversation.
+
+Free trials are for an organization's first monitoring plan: one per organization, user and database. An upgrade from Starter or Growth ends any trial and bills the new plan at once.
+
+All self-serve plans offer two additional expert requests for $500 as a one-off pack; [contact us](/contact) for pack terms.
 
 Included monthly expert requests expire at month end and do not roll over or accumulate. Purchased-pack terms are separate; [contact us](/contact) for details.
 
@@ -34,7 +40,7 @@ Partner-sponsored organizations use Scale with **Billed to partner**. A Supabase
    GitHub, or GitLab.
 3. An organization in PostgresAI Console.
    [Create one](https://console.postgres.ai/addorg) if you don't have one yet.
-4. A payment method on file (required for self-paying **Starter** and **Scale** plans). In your organization, open **Billing**,
+4. A payment method on file (optional for the 14-day **Starter** or **Growth** free trial; required upfront for the 14-day **Scale** free trial; trials are for a first plan only). In your organization, open **Billing**,
    click **Edit payment methods**, and add a card in the Stripe portal.
 
 ## Step 1. Start the Supabase setup
@@ -45,7 +51,7 @@ In PostgresAI Console, navigate to **DB health — Getting started** and click *
 
 ## Step 2. Choose your plan
 
-Choose **Starter** or **Scale** on the monitoring plan page. Both use the same monitoring product; retention, node coverage, dashboards, and expert allowance differ. Enterprise customers can [contact us](/contact).
+Choose **Starter**, **Growth**, or **Scale** on the monitoring plan page. All three use the same monitoring product; retention, node coverage, dashboards, and expert allowance differ. Enterprise customers can [contact us](/contact).
 
 See [Pricing](/pricing) for the comparison. The selected plan is carried through setup. Partner-sponsored organizations see Scale billed to their partner instead of self-pay prices.
 
@@ -105,7 +111,7 @@ npx pgai@rc mcp install
 
 ## Step 6. Save Grafana credentials (Scale only)
 
-Starter users: skip to **Step 8** to review issues in Console. Grafana dashboards are not included in Starter.
+Starter and Growth users: skip to **Step 8** to review dashboards and issues in Console. Dedicated Grafana dashboards are not included in Starter or Growth.
 
 For Scale, once the deployment completes, the page shows **Deployment completed successfully!** with your
 Grafana access details:

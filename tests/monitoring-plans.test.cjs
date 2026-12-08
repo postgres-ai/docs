@@ -2,8 +2,8 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const groups = require('../src/data/monitoringPlans.json');
 
-// The pricing page reads row.values.startup, .scale and .enterprise with no guard.
-const PLANS = ['startup', 'scale', 'enterprise'];
+// The pricing page reads row.values.startup, .growth, .scale and .enterprise with no guard.
+const PLANS = ['startup', 'growth', 'scale', 'enterprise'];
 const rows = groups.flatMap((group) => group.rows);
 
 test('plan matrix has 4 groups and 16 rows', () => {

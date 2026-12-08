@@ -35,7 +35,7 @@
 
 .plansGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
 }
 
@@ -102,7 +102,19 @@
 }
 
 .planPrice {
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.planTrialNote {
+  font-size: 12px;
+  font-weight: 600;
+  color: #15803d;
+  margin: 0 0 0.75rem 0;
+  line-height: 1.35;
+}
+
+[data-theme='dark'] .planTrialNote {
+  color: #4ade80;
 }
 
 .priceValue {
@@ -721,7 +733,7 @@
 /* Responsive */
 @media (max-width: 1100px) {
   .plansGrid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
   
   .addonCards {
