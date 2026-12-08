@@ -15,7 +15,7 @@ keywords:
 
 # Install Postgres agent skills
 
-PostgresAI ships six vendor-agnostic Apache-2.0 PostgreSQL agent skills for PostgreSQL 17, 18, and 19 alongside an optional scoped `postgresai` skill for platform monitoring and checkups. Every skill installs offline from the `pgai` CLI package with no account, login, or network fetch required, and every version-tagged SQL block is verified against live PostgreSQL 17, 18, and 19 servers.
+PostgresAI ships six vendor-agnostic Apache-2.0 PostgreSQL agent skills for PostgreSQL 17, 18, and 19 alongside a scoped `postgresai` platform skill for monitoring and checkups. Every skill installs offline from the `pgai` CLI package with no account, login, or network fetch required, and every version-tagged SQL block is verified against live PostgreSQL 17, 18, and 19 servers.
 
 ## Quick install
 
@@ -101,7 +101,7 @@ Check which skills are installed, missing, modified, or linked across your detec
 npx pgai skills list
 ```
 
-To update your skills after a new `pgai` release, run `npx pgai skills` again. The installer writes reference files before `SKILL.md` using atomic renames, updates files whose contents changed, and skips files that are already up to date.
+To update your skills after a new `pgai` release, run `npx pgai skills` again. The installer writes reference files before `SKILL.md` using atomic renames, updates unmodified older bundled files (pruning stale dropped ones), skips files that are already up to date, and preserves user-modified files unless you pass `--force`.
 
 ## Uninstall
 
