@@ -131,7 +131,7 @@ Expected refusals count inside `Correct`; `Pending esc.` lists `241` unadjudicat
 
 ## The AAA architecture: separating duties to minimize harm
 
-**AAA (Analyst, Auditor, Actor)** follows a familiar pattern, adapting standard site reliability engineering (SRE) change management ([Google SRE book](https://sre.google/sre-book/table-of-contents/)) for AI agents and backing it with live clones:
+**AAA (Analyst, Auditor, Actor)** is our three-role separation-of-duties architecture for AI database agents. It borrows two proven ideas from Google’s <a href="https://google.github.io/building-secure-and-reliable-systems/raw/toc.html" data-reference-title="Heather Adkins, Betsy Beyer, Paul Blankinship, Piotr Lewandowski, Ana Oprea, and Adam Stubblefield, Building Secure &amp; Reliable Systems (O’Reilly, 2020) — Ch. 3 (“Case Study: Safe Proxies”) and Ch. 5 (“Design for Least Privilege: Multi-Party Authorization”)."><em>Building Secure &amp; Reliable Systems</em></a> — **multi-party authorization** (no single actor can both propose and approve a change) and **safe proxies** (no direct write access to production) — and backs them with live clone rehearsal:
 
 - **Analyst (propose).** Investigates the issue and drafts a structured CR (ordered SQL or config steps, target node, rollback, and checks). It holds zero production write access.
 - **Auditor (review).** An independent model inspects the CR together with measured clone evidence and returns both a verdict (`approve`, `request_changes`, or `reject`) and a `suspicion_score` (`0` to `100`).

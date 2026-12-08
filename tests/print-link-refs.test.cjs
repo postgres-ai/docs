@@ -139,3 +139,10 @@ test('absoluteUrl resolves site paths to the canonical host', () => {
   assert.equal(absoluteUrl('javascript:void(0)', ctx), null);
   assert.equal(absoluteUrl('  ', ctx), null);
 });
+
+ test('uses an explicit full citation while retaining the short inline label', async () => {
+  const html = await render('<a href="https://example.com/book" data-reference-title="Authors, Book (2020), Ch. 3 and 5"><em>Book</em></a>');
+  assert.deepEqual(markers(html), [1]);
+  assert.deepEqual(refs(html), [{n: 1, text: 'Authors, Book (2020), Ch. 3 and 5', url: 'https://example.com/book'}]);
+  assert.match(html, /<em>Book<\/em><\/a>/);
+});
