@@ -66,13 +66,14 @@ export const launchWeekData: LaunchWeekDay[] = [
   {
     day: 'Wednesday',
     date: 'Dec 9',
-    isLocked: true,
-    mainRelease: 'Day 3 — Unlocking Dec 9',
-    description: '',
+    isLocked: false,
+    mainRelease: 'PostgresAI for Supabase: 1-click, passwordless',
+    description:
+      'Supabase Launch Week 16 Trusted Partner: connect a current Postgres 17 project with no database password and get ASH, checkups, and AI-assisted RCA (Cliffs & Walls on Scale).',
     minorReleases: [],
     blogPost: {
-      title: '',
-      url: '',
+      title: 'PostgresAI joins Supabase Trusted Partners: 1-click Postgres health analysis',
+      url: '/blog/20261209-supabase-trusted-partner',
     },
   },
   {

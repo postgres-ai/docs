@@ -148,9 +148,9 @@ module.exports = {
     ],
 
     announcementBar: {
-      id: 'launch_week_2_day2_20261208',
+      id: 'launch_week_2_day3_20261209',
       content:
-        "Launch Week 2, Day 2 is live: <a href='/blog/20261208-monitoring-v4'>PostgresAI Monitoring v4</a> · <a href='/launch-week'>all 5 days →</a>",
+        "Launch Week 2, Day 3 is live: <a href='/blog/20261209-supabase-trusted-partner'>PostgresAI joins Supabase Trusted Partners</a> · <a href='/launch-week'>all 5 days →</a>",
       backgroundColor: '#D7EEF2',
       textColor: '#013A44',
       isCloseable: true,
