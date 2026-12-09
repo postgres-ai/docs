@@ -549,7 +549,7 @@ const Pricing = () => {
             a dedicated channel. <a href="/contact">Contact us about expert requests and pack terms</a>.</p>
           <p>Every plan supports agent workflows with Claude Code, Codex, MCP, and other supported
             tools. Use prompts, CLI skills, or MCP as appropriate for your agent. On every plan, agents
-            can query the metrics with PromQL: <code>npx pgai@latest promql</code>.</p>
+            can query the metrics with SQL: <code>npx pgai mon sql</code>.</p>
         </section>
 
         {/* DBLab Add-on Section */}

@@ -35,7 +35,7 @@
     "category": "Work on issues",
     "rows": [
       {
-        "feature": "Work with your AI agent (CLI, MCP, PromQL)",
+        "feature": "Work with your AI agent (CLI, MCP, SQL)",
         "values": {
           "startup": true,
           "growth": true,
@@ -100,6 +100,15 @@
           "growth": "90 days",
           "scale": "13 months",
           "enterprise": "Custom"
+        }
+      },
+      {
+        "feature": "Native Console v4 dashboards",
+        "values": {
+          "startup": true,
+          "growth": true,
+          "scale": true,
+          "enterprise": true
         }
       },
       {

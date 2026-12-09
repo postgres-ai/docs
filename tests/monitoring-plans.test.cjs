@@ -6,9 +6,9 @@ const groups = require('../src/data/monitoringPlans.json');
 const PLANS = ['startup', 'growth', 'scale', 'enterprise'];
 const rows = groups.flatMap((group) => group.rows);
 
-test('plan matrix has 4 groups and 16 rows', () => {
+test('plan matrix has 4 groups and 17 rows', () => {
   assert.equal(groups.length, 4);
-  assert.equal(rows.length, 16);
+  assert.equal(rows.length, 17);
 });
 
 test('every row has a value for each plan and no other key', () => {
