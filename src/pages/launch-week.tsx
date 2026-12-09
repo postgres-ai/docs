@@ -368,8 +368,8 @@ const PRE_LAUNCH_TABS = [
   {
     id: 'mcp',
     label: 'MCP',
-    command: 'npx pgai@rc mcp install',
-    note: 'Requires pgai 4.0.0-rc.9+. Connect PostgresAI MCP tools directly to Claude Code, Antigravity, Codex, Cursor, or OpenCode.',
+    command: 'npx pgai mcp install',
+    note: 'Connect PostgresAI 19-tool MCP server directly to Claude Code, Antigravity, Codex, Cursor, or OpenCode.',
   },
   {
     id: 'console',
@@ -468,6 +468,11 @@ function LaunchWeekPage() {
           <div className={styles.release}>
             <h3 className={styles.releaseTitle}>{day.mainRelease}</h3>
             {day.description && <p className={styles.releaseDesc}>{day.description}</p>}
+            {day.blogPost.url && (
+              <Link to={day.blogPost.url} className={styles.readLink}>
+                Read the announcement
+              </Link>
+            )}
             {day.minorReleases.length > 0 && (
               <div className={styles.minorBlock}>
                 <span className={styles.minorLabel}>Also launched</span>
@@ -487,11 +492,6 @@ function LaunchWeekPage() {
                   ))}
                 </ul>
               </div>
-            )}
-            {day.blogPost.url && (
-              <Link to={day.blogPost.url} className={styles.readLink}>
-                Read the announcement
-              </Link>
             )}
           </div>
         )}

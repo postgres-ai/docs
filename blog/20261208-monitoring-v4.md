@@ -29,10 +29,10 @@ import { BlogFigure } from '@site/src/components/BlogFigure'
 <BlogFigure
   n={1}
   src="/assets/blog/20261208-monitoring-v4-fig1-console.png"
-  alt="PostgresAI Console v4 native Active Session History dashboard showing stacked wait-event bars (CPU*, LWLock, Lock, IO, Timeout, IPC), Min/Max/Mean legend, Previous range comparison, and the top-right Work with AI button"
+  alt="PostgresAI Console v4 native Active Session History dashboard showing a Lock storm peaking at Total AAS 51 (Lock 45, CPU* 6) with flush stacked wait-event bars, hover tooltip showing Window p95 28.5 and p99 46.5, Total AAS and per-wait-event Mean/p50/p95/p99/Max legend table, and the top-right Work with AI button"
 >
 
-**PostgresAI Console v4 native dashboard.** Live Active Session History (ASH) stacked by wait-event type with `CPU*`, Min/Max/Mean breakdown, `Previous range` comparison, per-chart `>_` handoff, and the top-right `>_ Work with AI` button.
+**PostgresAI Console v4 native dashboard.** Live Active Session History (ASH) on an 8-vCPU Supabase Postgres instance showing a `Lock` storm peaking at `Total AAS` 51 (`Lock` 45, `CPU*` 6), with hover `Window p95 28.5 · p99 46.5`, per-wait-event `Mean | p50 | p95 | p99 | Max` legend table, per-chart `>_` handoff, and the top-right `>_ Work with AI` button.
 
 </BlogFigure>
 
@@ -105,9 +105,9 @@ In our own end-to-end validation runs, dashboard data arrives within minutes and
 Connect Claude Code, Codex, Cursor, OpenCode, or Antigravity in minutes:
 
 ```bash
-npx pgai skills          # install Apache-2.0 Postgres 17-19 skills + postgresai skill
-npx pgai auth login      # sign in once
-npx pgai mcp install     # register the 19-tool read-only-first MCP server
+npx pgai skills       # install PG 17-19 + postgresai skills
+npx pgai auth login   # sign in once
+npx pgai mcp install  # register the 19-tool MCP server
 ```
 
 When latency spikes overnight and recovers before anyone opens `psql`, your agent runs a clean read-only loop without touching production data:
@@ -147,10 +147,10 @@ npx pgai mon sql --project my-prod "
 
 ```text
 wait_event          samples  top_queryids
-------------------  -------  -----------------------------------------
-Lock:transactionid      171  -7514152763537218973, -2835399305386018931
-LWLock:LockManager       38  482910447182930112, -7514152763537218973
-CPU*                     31  881203419901283741, 482910447182930112
+------------------  -------  -----------------------------
+Lock:transactionid      171  -7514152763537218973, ...
+LWLock:LockManager       38  482910447182930112, ...
+CPU*                     31  881203419901283741, ...
 IO:DataFileRead          14  -370359998942231564
 Client:ClientRead         8  881203419901283741
 ```
@@ -162,7 +162,7 @@ From there, the agent joins `query_text_names` on `queryid` to inspect the block
 Because Monitoring v4 cuts storage and compute overhead so sharply, you do not have to limit observability to a single production primary. Every managed plan now covers both production and concurrent non-production clusters (staging, preview environments, and temporary experiment clusters) with zero extra per-host surprise bills:
 
 - **Production clusters:** Full dashboards, automated health checks, prioritized Issues, smart alerts, and weekly health reports.
-- **Non-production and experiment clusters:** Full metrics and dashboards with zero alert noise. When you tear down a temporary experiment cluster, it stops counting toward your active allowance, and its S3 Parquet archive stays queryable through the Console UI, CLI, and MCP for your plan's full retention window, as if the cluster were still running.
+- **Non-production and experiment clusters:** Full metrics and dashboards with zero alert noise. On S3-backed shared plans, when you tear down a temporary experiment cluster, it stops counting toward your active allowance while its S3 Parquet archive stays queryable through the Console UI, CLI, and MCP for your plan's full retention window.
 
 <BlogFigure
   n={3}
@@ -183,11 +183,11 @@ On the managed PostgresAI platform ([console.postgres.ai](https://console.postgr
 
 <div className="pgai-table">
 
-| Plan | Price | Retention (incl. archives) | Concurrent non-prod clusters | Highlights |
+| Plan | Price | Retention | Concurrent non-prod clusters | Highlights |
 | --- | ---: | --- | ---: | --- |
-| **Starter** | `$16/mo` | 14 days | Up to 2 | 1 primary, native Console dashboards, automated health checks, CLI/MCP, 14-day free trial (no card) |
-| **Growth** | `$128/mo` | 3 months | Up to 5 | Production + replicas, 3-month archive retention, forecasting, 14-day free trial (no card) |
-| **Scale** | `$512/mo` | 13 months | Up to 20 | Dedicated monitoring host, PrivateLink, Grafana, 13-month archives, 2 human expert escalations/month |
+| **Starter** | `$16/mo` | 14 days | Up to 2 | Primary only, native Console dashboards, automated health checks, CLI/MCP, 14-day free trial (no card on first plan) |
+| **Growth** | `$128/mo` | 90 days | Up to 5 | Primary only, 90-day retention, native Console dashboards, automated health checks, CLI/MCP, 14-day free trial (no card on first plan) |
+| **Scale** | `$512/mo` | 13 months | Up to 20 | Primary + up to 5 replicas, dedicated monitoring host, PrivateLink, Grafana, forecasting, 2 human expert escalations/month, 14-day trial (first plan) |
 
 </div>
 

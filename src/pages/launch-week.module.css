@@ -447,8 +447,8 @@
 }
 
 .minorBlock {
-  margin: 0 0 1.15rem;
-  padding-top: 0.75rem;
+  margin: auto 0 0;
+  padding-top: 0.85rem;
   border-top: 1px solid var(--line);
 }
 
@@ -489,7 +489,7 @@
 }
 
 .readLink {
-  margin-top: auto;
+  margin: 0 0 1.15rem;
   align-self: flex-start;
   padding: 0.5rem 0.8rem;
   border: 1px solid rgba(255, 97, 18, 0.45);
