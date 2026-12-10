@@ -547,8 +547,8 @@ const Pricing = () => {
             For ongoing help, compare upgrading with buying packs. Buying an expert pack does not change your plan.</p>
           <p>Async email / Slack support is separate from expert requests. None of these plans include
             a dedicated channel. <a href="/contact">Contact us about expert requests and pack terms</a>.</p>
-          <p>Every plan supports agent workflows with Claude Code, Codex, MCP, and other supported
-            tools. Use prompts, CLI skills, or MCP as appropriate for your agent. On every plan, agents
+          <p>Every plan supports agent workflows with Antigravity, Claude Code, Codex, Cursor, OpenCode,
+            and MCP. Use prompts, CLI skills, or MCP as appropriate for your agent. On every plan, agents
             can query the metrics with SQL: <code>npx pgai mon sql</code>.</p>
         </section>
 

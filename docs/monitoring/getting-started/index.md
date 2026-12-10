@@ -26,7 +26,7 @@ Free trials are for an organization's first monitoring plan: one per organizatio
 
 Included monthly expert requests expire at month end and do not roll over or accumulate. Purchased-pack terms are separate; [contact us](/contact) for details.
 
-Starter, Growth, and Scale all include Checkup reports, Work with your AI agent, Issues and action plans, historical root cause analysis, email and Slack notifications when PostgresAI opens or updates an issue, async email / Slack support, and PromQL access for agents (`npx pgai promql`). Agent workflows include Claude Code, Codex, and MCP, using the appropriate integration for each tool. Starter and Growth run on PostgresAI's shared monitoring infrastructure with Console dashboards; Scale runs on a dedicated server with Grafana dashboards.
+Starter, Growth, and Scale all include Checkup reports, Work with your AI agent, Issues and action plans, historical root cause analysis, email and Slack notifications when PostgresAI opens or updates an issue, async email / Slack support, and PromQL access for agents (`npx pgai promql`). Agent workflows include Antigravity, Claude Code, Codex, Cursor, OpenCode, and MCP, using the appropriate integration for each tool. Starter and Growth run on PostgresAI's shared monitoring infrastructure with Console dashboards; Scale runs on a dedicated server with Grafana dashboards.
 
 All self-serve plans offer a one-off pack of two additional expert requests for $500. Expert requests are separate from ordinary async support; none of these plans include a dedicated channel. [Contact us](/contact) for pack terms. For ongoing expert help, compare upgrading with buying packs; buying an expert pack does not change your plan.
 
