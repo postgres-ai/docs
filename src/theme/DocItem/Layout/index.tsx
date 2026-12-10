@@ -51,9 +51,11 @@ export default function DocItemLayout({children}: Props): JSX.Element {
         <DocVersionBanner />
         <div className={styles.docItemContainer}>
           <article>
-            <DocBreadcrumbs />
+            <div className={styles.docTopBar}>
+              <DocBreadcrumbs />
+              <DocsActions />
+            </div>
             <DocVersionBadge />
-            <DocsActions />
             {docTOC.mobile}
             <DocItemContent>{children}</DocItemContent>
             <DocItemFooter />
