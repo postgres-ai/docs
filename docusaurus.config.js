@@ -748,25 +748,31 @@ module.exports = {
           blogTagsPostsComponent: '@theme/BlogTagsPostsPage',
           feedOptions: {
             type: 'all',
-            title: '', // default to siteConfig.title
-            description: '', // default to  `${siteConfig.title} Blog`
+            title: 'PostgresAI Blog',
+            description:
+              'PostgreSQL engineering, performance, health analysis, and AI-assisted database workflows',
             copyright: SITE_NAME,
-            language: undefined, // possible values: http://www.w3.org/TR/REC-html40/struct/dirlang.html#langcodes
+            language: 'en',
             createFeedItems: async ({
               blogPosts,
               siteConfig,
               outDir,
               defaultCreateFeedItems,
             }) => {
+              const { buildFeedItemPreview } = require('./src/utils/rssFeed');
+              const recentPosts = blogPosts.slice(0, 20);
               const items = await defaultCreateFeedItems({
-                blogPosts: blogPosts.slice(0, 20),
+                blogPosts: recentPosts,
                 siteConfig,
                 outDir,
               });
-              return items.map((item) => ({
-                ...item,
-                content: undefined,
-              }));
+              return items.map((item, idx) =>
+                buildFeedItemPreview({
+                  item,
+                  blogPost: recentPosts[idx],
+                  siteUrl: siteConfig.url,
+                }),
+              );
             },
           },
         },
