@@ -87,7 +87,7 @@ ASH is how the largest Postgres fleets are run, but it usually takes custom coll
 - **Automated health checkups in 30 minutes:** PostgresAI audits indexes (unused, redundant, invalid), bloat, autovacuum, timeouts, and query regressions.
 - **Prioritized Issues with exact SQL fixes:** each finding comes with evidence and ready-to-run SQL.
 - **Cliffs & Walls forecasting (Scale plan):** storage runway, transaction ID wraparound, and capacity cliffs, before they become outages.
-- **AI-assisted root cause analysis (RCA):** click `>_ Work with AI` in any Issue, query live telemetry with `npx pgai mon sql`, or connect through MCP, so Claude Code, Cursor, and Codex work from real wait-event history instead of guessing from your schema files.
+- **AI-assisted root cause analysis (RCA):** click `>_ Work with AI` in any Issue, query live telemetry with `npx pgai mon sql`, or connect through MCP, so Antigravity, Claude Code, Codex, Cursor, and OpenCode work from real wait-event history instead of guessing from your schema files.
 
 ```bash
 npx pgai skills

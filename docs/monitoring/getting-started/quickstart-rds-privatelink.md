@@ -307,8 +307,8 @@ managing issues, assigning team members, and integrating with AI coding tools.
 
 - [Dashboard guide](/docs/monitoring/dashboards/) — complete dashboard reference
 - [PostgresAI CLI](/docs/postgresai-howtos/postgresai-cli) — CLI setup and commands
-- [MCP integration](/docs/postgresai-howtos/how-to-install-mcp) — set up MCP for Cursor, Claude
-  Code, or other AI coding tools
+- [MCP integration](/docs/postgresai-howtos/how-to-install-mcp): set up MCP for Antigravity,
+  Claude Code, Codex, Cursor, OpenCode, or other AI coding tools
 
 ## FAQ
 

@@ -431,7 +431,7 @@ export default function MonitoringPage(): JSX.Element {
                 {AGENT_PROMPT}
               </Terminal>
               <ul className={styles.steps}>
-                <li>Claude Code, Cursor, Codex, or any agent that runs commands.</li>
+                <li>Antigravity, Claude Code, Codex, Cursor, OpenCode, or any agent that runs commands.</li>
                 <li>Your agent does the setup. You approve the sign-in, say yes to the price, and add a card.</li>
                 <li>
                   Setup creates a read-only role (<code>postgres_ai_mon</code>), a <code>postgres_ai</code> schema and{' '}

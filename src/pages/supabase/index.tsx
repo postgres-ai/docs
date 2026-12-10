@@ -100,7 +100,7 @@ const AGENT_TOOLS = [
     badge: 'Apache 2.0',
     title: 'npx pgai skills',
     description:
-      'Install five PostgreSQL 17-19 engineering skills plus the scoped postgresai skill for Claude Code, Cursor, Codex, and Antigravity. Free guardrails for migrations, query tuning, schema design, and operations.',
+      'Install five PostgreSQL 17-19 engineering skills plus the scoped postgresai skill for Antigravity, Claude Code, Codex, Cursor, and OpenCode. Free guardrails for migrations, query tuning, schema design, and operations.',
   },
   {
     badge: '19-tool MCP',
@@ -562,7 +562,7 @@ Next step: open in Console Issues, run in your coding agent via MCP, or escalate
           <div className={styles.sectionHeader}>
             <span className={styles.eyebrow}>Agent-Native Workflow</span>
             <h2 className={styles.sectionTitle}>
-              Built for Claude Code, Cursor, Codex, and Antigravity
+              Built for Antigravity, Claude Code, Codex, Cursor, and OpenCode
             </h2>
             <p className={styles.sectionLede}>
               Give your coding agent real Supabase telemetry instead of guesses. Install Apache 2.0
