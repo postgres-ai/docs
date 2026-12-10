@@ -21,10 +21,11 @@ function copyMarkdownFiles(sourceDir, targetDir) {
           fs.mkdirSync(destPath, { recursive: true });
         }
         copyRecursive(srcPath, destPath);
-      } else if (item.endsWith('.md')) {
-        // Copy markdown file
-        fs.copyFileSync(srcPath, destPath);
-        console.log(`Copied: ${srcPath} -> ${destPath}`);
+      } else if (item.endsWith('.md') || item.endsWith('.mdx')) {
+        // Normalize .mdx to .md so raw markdown URLs stay consistent.
+        const outPath = destPath.replace(/\.mdx$/, '.md');
+        fs.copyFileSync(srcPath, outPath);
+        console.log(`Copied: ${srcPath} -> ${outPath}`);
       }
     });
   }
@@ -32,10 +33,13 @@ function copyMarkdownFiles(sourceDir, targetDir) {
   copyRecursive(sourceDir, targetDir);
 }
 
-// Copy docs to static/raw/docs
+// Copy docs and blog posts to static/raw/{docs,blog}
 const docsDir = path.resolve(__dirname, '../docs');
 const rawDocsDir = path.resolve(__dirname, '../static/raw/docs');
+const blogDir = path.resolve(__dirname, '../blog');
+const rawBlogDir = path.resolve(__dirname, '../static/raw/blog');
 
 console.log('Copying markdown files...');
 copyMarkdownFiles(docsDir, rawDocsDir);
-console.log('Done!'); 
+copyMarkdownFiles(blogDir, rawBlogDir);
+console.log('Done!');

@@ -2,7 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Head from '@docusaurus/Head'
 import Layout from '@theme/Layout'
 import Link from '@docusaurus/Link'
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 import { HtmlClassNameProvider } from '@docusaurus/theme-common'
+import CopyPageMenu from '@site/src/components/CopyPageMenu'
+import {
+  buildLaunchDayPromptText,
+  buildMarkdownOrPageUrl,
+  resolveRawBlogUrlFromPath,
+} from '@site/src/components/CopyPageMenu/utils'
 import { launchWeekData, launchWeek1Data, type LaunchWeekDay } from '@site/src/data/launchWeek'
 import styles from './launch-week.module.css'
 
@@ -384,6 +391,7 @@ type TabId = (typeof PRE_LAUNCH_TABS)[number]['id']
 const HEADLINE = ['Launch', 'Week 2']
 
 function LaunchWeekPage() {
+  const { siteConfig } = useDocusaurusContext()
   // null until mounted: the server and the first client render produce identical markup.
   const [now, setNow] = useState<number | null>(null)
   const [showArchive, setShowArchive] = useState(false)
@@ -468,11 +476,30 @@ function LaunchWeekPage() {
           <div className={styles.release}>
             <h3 className={styles.releaseTitle}>{day.mainRelease}</h3>
             {day.description && <p className={styles.releaseDesc}>{day.description}</p>}
-            {day.blogPost.url && (
-              <Link to={day.blogPost.url} className={styles.readLink}>
-                Read the announcement
-              </Link>
-            )}
+            {day.blogPost.url && (() => {
+              const rawBlogUrl = resolveRawBlogUrlFromPath(day.blogPost.url)
+              const targetUrl = buildMarkdownOrPageUrl({
+                rawUrl: rawBlogUrl,
+                pagePath: day.blogPost.url,
+                siteUrl: siteConfig?.url,
+              })
+              return (
+                <div className={styles.releaseActions}>
+                  <Link to={day.blogPost.url} className={styles.readLink}>
+                    Read the announcement
+                  </Link>
+                  <CopyPageMenu
+                    mode="prompt"
+                    compact
+                    surface="dark"
+                    rawUrl={rawBlogUrl}
+                    pagePath={day.blogPost.url}
+                    promptText={buildLaunchDayPromptText(targetUrl)}
+                    align={index >= 3 ? 'right' : 'left'}
+                  />
+                </div>
+              )
+            })()}
             {day.minorReleases.length > 0 && (
               <div className={styles.minorBlock}>
                 <span className={styles.minorLabel}>Also launched</span>

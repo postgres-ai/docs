@@ -5,6 +5,7 @@ import Link from '@docusaurus/Link'
 import Heading from '@theme/Heading'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 
+import CopyPageMenu from '@site/src/components/CopyPageMenu'
 import JsonLd from '@site/src/components/JsonLd'
 
 import { Cta, formatDate, TryIt, VerdictMark } from './parts'
@@ -55,6 +56,9 @@ export default function CompareIndex({ view }: Props): JSX.Element {
         }}
       />
       <main className={styles.page}>
+        <div className={styles.topBarEnd}>
+          <CopyPageMenu rawUrl={view.markdownPath} pagePath={view.path} align="right" />
+        </div>
         <div className={`${styles.hero} ${view.tryIt ? styles.heroSplit : ''}`}>
           <div className={styles.heroMain}>
             <h1>PostgresAI and DBLab, compared</h1>

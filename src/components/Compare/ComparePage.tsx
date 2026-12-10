@@ -5,6 +5,7 @@ import Link from '@docusaurus/Link'
 import Heading from '@theme/Heading'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 
+import CopyPageMenu from '@site/src/components/CopyPageMenu'
 import JsonLd, { ORGANIZATION } from '@site/src/components/JsonLd'
 
 import { Cta, formatDate, OurRefs, Refs, TryIt, VerdictMark } from './parts'
@@ -87,11 +88,14 @@ export default function ComparePage({ view }: Props): JSX.Element {
         }}
       />
       <main className={styles.page}>
-        <nav className={styles.crumbs} aria-label="Breadcrumb">
-          <Link to={view.indexPath}>Compare</Link>
-          <span aria-hidden="true"> / </span>
-          <span>{view.groupLabel}</span>
-        </nav>
+        <div className={styles.topBar}>
+          <nav className={styles.crumbs} aria-label="Breadcrumb">
+            <Link to={view.indexPath}>Compare</Link>
+            <span aria-hidden="true"> / </span>
+            <span>{view.groupLabel}</span>
+          </nav>
+          <CopyPageMenu rawUrl={view.markdownPath} pagePath={view.path} align="right" />
+        </div>
 
         <div className={`${styles.hero} ${view.tryIt ? styles.heroSplit : ''}`}>
           <div className={styles.heroMain}>
