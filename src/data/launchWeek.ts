@@ -67,13 +67,21 @@ export const launchWeekData: LaunchWeekDay[] = [
     day: 'Wednesday',
     date: 'Dec 9',
     isLocked: false,
-    mainRelease: 'PostgresAI for Supabase: 1-click, passwordless',
+    mainRelease: 'Cliffs & Walls',
     description:
-      'Supabase Launch Week 16 Trusted Partner: connect a current Postgres 17 project with no database password and get ASH, checkups, and AI-assisted RCA (Cliffs & Walls on Scale).',
-    minorReleases: [],
+      'Continuous forecasting and precursor detection across 25 PostgreSQL 14-19 hard limits and performance cliffs, with forecast cones, Buy runway, and a PG 18/19 upgrade simulator.',
+    minorReleases: [
+      {
+        name: 'PostgresAI for Supabase: 1-click, passwordless Trusted Partner',
+        blogPost: {
+          title: 'PostgresAI joins Supabase Trusted Partners: 1-click Postgres health analysis',
+          url: '/blog/20261209-supabase-trusted-partner',
+        },
+      },
+    ],
     blogPost: {
-      title: 'PostgresAI joins Supabase Trusted Partners: 1-click Postgres health analysis',
-      url: '/blog/20261209-supabase-trusted-partner',
+      title: 'Cliffs & Walls: see Postgres hard limits and performance cliffs before production hits them',
+      url: '/blog/20261209-cliffs-and-walls',
     },
   },
   {

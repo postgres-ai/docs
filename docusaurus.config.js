@@ -150,7 +150,7 @@ module.exports = {
     announcementBar: {
       id: 'launch_week_2_day3_20261209',
       content:
-        "Launch Week 2, Day 3 is live: <a href='/blog/20261209-supabase-trusted-partner'>PostgresAI joins Supabase Trusted Partners</a> · <a href='/launch-week'>all 5 days →</a>",
+        "Launch Week 2, Day 3 is live: <a href='/blog/20261209-cliffs-and-walls'>Cliffs &amp; Walls</a> + <a href='/blog/20261209-supabase-trusted-partner'>Supabase Trusted Partner</a> · <a href='/launch-week'>all 5 days →</a>",
       backgroundColor: '#D7EEF2',
       textColor: '#013A44',
       isCloseable: true,
