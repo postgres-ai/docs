@@ -33,7 +33,7 @@ const CATEGORIES = [
   "Setup & probe",
   "Branches & worktrees",
   "Clones & subclones",
-  "Checkpoints",
+  "Savepoints",
   "Verify & diff",
   "Joe sessions & plans",
   "Logical CDC & masking",
@@ -135,6 +135,7 @@ export const COMMANDS: CliCommandItem[] = [
       { flag: "--db-user <user> + PGAI_CLONE_DB_PASSWORD", desc: "Clone database user and password env var (required together on `clone create`)." },
       { flag: "--id / --branch / --snapshot", desc: "Clone ID and source branch or snapshot ID." },
       { flag: "--protected / clone protect <clone-id>", desc: "Protect clone from idle auto-deletion (`clone protect` supports `--engine-url` or `--project`, `--unprotect`, `--duration-minutes <n>`)." },
+      { flag: "--subclones <n>", desc: "Pre-create `n` PG 18 in-clone database subclones during `clone create` (requires Postgres 18+ and OpenZFS >= 2.2.4 with `feature@block_cloning`)." },
     ],
   },
   {
@@ -142,7 +143,7 @@ export const COMMANDS: CliCommandItem[] = [
     category: "Clones & subclones",
     command: "dblab subclone create | list | reset | delete <clone-id>",
     summary:
-      "Manage PG 18 fast in-clone database subclones (`file_copy_method = clone` on ZFS) inside a parent clone container.",
+      "Manage PG 18 fast in-clone database subclones (`CREATE DATABASE ... STRATEGY = FILE_COPY` with `file_copy_method = clone` on OpenZFS >= 2.2.4; 2.2.0-2.2.3 blocked) inside a parent clone container.",
     exampleArgs: "dblab subclone create task-42 --count 4 --template-db app_template",
     supportsTarget: true,
     exitCodes: "0, 1, 2",
@@ -168,29 +169,29 @@ export const COMMANDS: CliCommandItem[] = [
     ],
   },
   {
-    id: "dblab-checkpoint-create",
-    category: "Checkpoints",
-    command: "dblab checkpoint create | list <clone-id>",
+    id: "dblab-savepoint-create",
+    category: "Savepoints",
+    command: "dblab savepoint create | list <clone-id>",
     summary:
-      "Take a sub-second ZFS checkpoint of a running clone without stopping Postgres or dropping active connections.",
-    exampleArgs: "dblab checkpoint create task-42 --name before-migration",
+      "Take a sub-second ZFS savepoint of a running clone without stopping Postgres or dropping active connections (`checkpoint` is accepted as an alias).",
+    exampleArgs: "dblab savepoint create task-42 --name before-migration",
     supportsTarget: true,
     exitCodes: "0, 1, 2",
     flags: [
-      { flag: "--name <name>", desc: "Checkpoint name (auto-generated timestamp name if omitted)." },
+      { flag: "--name <name>", desc: "Savepoint name (auto-generated timestamp name if omitted)." },
     ],
   },
   {
-    id: "dblab-checkpoint-rewind",
-    category: "Checkpoints",
-    command: "dblab checkpoint rewind | delete <clone-id>",
+    id: "dblab-savepoint-rewind",
+    category: "Savepoints",
+    command: "dblab savepoint rewind | delete <clone-id>",
     summary:
-      "Rewind a clone back to a checkpoint while keeping the same host and port (DSN stays unchanged), or delete a checkpoint.",
-    exampleArgs: "dblab checkpoint rewind task-42 --name before-migration",
+      "Rewind a clone back to a savepoint while keeping the same host and port (DSN stays unchanged), or delete a savepoint (`checkpoint` is accepted as an alias).",
+    exampleArgs: "dblab savepoint rewind task-42 --name before-migration",
     supportsTarget: true,
     exitCodes: "0, 1, 2",
     flags: [
-      { flag: "--name <name|id>", desc: "Required checkpoint name or ID." },
+      { flag: "--name <name|id>", desc: "Required savepoint name or ID." },
     ],
   },
   {
@@ -226,8 +227,8 @@ export const COMMANDS: CliCommandItem[] = [
     category: "Verify & diff",
     command: "dblab diff <source> <target>",
     summary:
-      "Compute schema diff and optional per-table row deltas between two clones, branches, or checkpoints, including idempotent SQL and PostgREST warnings.",
-    exampleArgs: "dblab diff task-42 checkpoint:before-migration --include-data",
+      "Compute schema diff and optional per-table row deltas between two clones, branches, or savepoints, including idempotent SQL and PostgREST warnings.",
+    exampleArgs: "dblab diff task-42 savepoint:before-migration --include-data",
     supportsTarget: true,
     exitCodes: "0, 1, 2",
     flags: [
@@ -278,7 +279,7 @@ export const COMMANDS: CliCommandItem[] = [
       { flag: "--query <sql> / --query-file <path|->", desc: "Slow query to optimize." },
       { flag: "--candidate <name=sql> / --candidates <json>", desc: "Repeatable inline DDL candidate or JSON array of candidates." },
       { flag: "--cold-passes <n> / --warm-passes <n>", desc: "Cold and warm EXPLAIN passes per candidate (defaults: 1 and 3)." },
-      { flag: "--keep-checkpoints / --format <bundle-json>", desc: "Retain candidate checkpoints, or format a saved bundle as Markdown offline." },
+      { flag: "--keep-savepoints / --format <bundle-json>", desc: "Retain candidate savepoints (`--keep-checkpoints` alias accepted), or format a saved bundle as Markdown offline." },
     ],
   },
   {
@@ -682,7 +683,7 @@ export function CliNavigator(): JSX.Element {
         <input
           type="search"
           className={styles.searchInput}
-          placeholder="Filter DBLab 5 and Joe commands or flags (e.g. checkpoint, verify, cdc, pull, pii-isolated, format)..."
+          placeholder="Filter DBLab 5 and Joe commands or flags (e.g. savepoint, verify, cdc, pull, pii-isolated, format)..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />

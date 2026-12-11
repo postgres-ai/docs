@@ -1,7 +1,7 @@
 ---
 title: DBLab Engine user interface
 sidebar_label: DBLab UI
-description: "DBLab 5 Agent Studio UI and PostgresAI Platform Console embedding: manage branches, thin clones, checkpoints, embedded Joe sessions, migration verdicts, CDC masking, and Supabase preview stacks."
+description: "DBLab 5 unified UI and PostgresAI Platform Console embedding: single-bar navigation with zero nested tabs, modernized clone/branch/snapshot pages, savepoints, PG 18 subclones, embedded Joe, migration verdicts, and role-gated CDC masking and governance."
 keywords:
   - "DBLab Engine UI"
   - "DBLab 5 Agent Studio"
@@ -13,18 +13,25 @@ keywords:
 The Agent Studio UI described below ships in **DBLab 5 pre-release**. No `pgai` build on npm has the DBLab 5 commands yet. DBLab 4.2 deployments continue to run the classic embedded DBLab 4.x UI on port `2346` with the same `embeddedUI` configuration and SSH tunnel access pattern.
 :::
 
-DBLab 5 ships a modernized **Agent Studio UI** as an automatically managed satellite container alongside `dblab-server`. When connected to PostgresAI Platform Console, the same workflows appear inside the multi-instance Console with SSO, RBAC, personal tokens, and audit logs. See the [Pricing page](/pricing) for edition differences.
+DBLab 5 ships a unified **Agent Studio UI** as an automatically managed satellite container alongside `dblab-server`. When connected to PostgresAI Platform Console, the same top-level navigation and modernized pages appear inside the multi-instance Console with SSO, RBAC, personal tokens, and audit logs. See the [Pricing page](/pricing) for edition differences.
 
 ![DBLab 5 Agent Studio UI](/assets/database-lab/v5/agent-studio-overview.png)
 
-## What the DBLab 5 UI includes
+## Unified navigation and version isolation
 
-- **Overview and parity health**: pool usage, snapshot freshness, retrieval status, Postgres/glibc parity report, and `/api/v5/capabilities` matrix.
-- **Branches, clones, and checkpoints**: create thin clones, inspect connection details, take sub-second checkpoints, rewind clones on the same DSN, and manage PG 18 subclones.
-- **Embedded Joe workbench**: run `EXPLAIN (ANALYZE, BUFFERS)` and `CREATE INDEX` experiments across persistent per-user sessions, inspect buffers-first plans, and review command history.
-- **Migration verification and schema diff**: run migration SQL against a clone, inspect lock durations, table rewrites, hazards, and schema/data diffs.
-- **Logical CDC and PII masking**: inspect replication lag, `SlotGuard` status, `fail_closed` quarantined columns, and approve reviewed columns.
-- **Supabase preview stacks and ZFS remotes**: manage per-branch Supabase companion stacks (including `--pii-isolated` status and Mailpit inbox) and bidirectional ZFS pull/push remotes.
+DBLab 5 uses a single top-level tab bar with zero nested tabs:
+
+- **Core tabs (all users)**: `Overview`, `Branches`, `Snapshots`, `Clones`, `Logs`, `Configuration`, and `SQL & Plans`.
+- **Admin tabs (role-gated)**: `CDC & Masking` and `Sync & Governance`. In PostgresAI Platform Console, these two tabs appear only for organization admins; in standalone CE, they are available after verification-token login.
+- **Strict `< 5.0` isolation**: engines running DBLab 4.x keep the classic 4.x interface. The UI checks the engine version and does not render v5 tabs, modernized v5 pages, or `/api/v5/*` requests against `< 5.0` instances.
+
+## Modernized pages and workflows
+
+- **Clones (`Clone` and `CreateClone`)**: create thin clones, pre-create Postgres 18 subclones right from the `CreateClone` form (requires PG 18+ and OpenZFS >= 2.2.4), copy wrapped `pgai` CLI snippets, inspect connection details, take sub-second **Savepoints** directly inside the `Clone` detail page, and **Rewind** clones on the same DSN.
+- **Branches and snapshots (`Branch`, `CreateBranch`, `Snapshot`, `CreateSnapshot`)**: inspect branch history and snapshot provenance, fork branches, promote clones to snapshots, and manage deletion protection without switching between legacy and studio layouts.
+- **SQL & Plans (embedded Joe and migration verdicts)**: run `EXPLAIN (ANALYZE, BUFFERS)` and `CREATE INDEX` experiments across persistent per-user sessions, run migration SQL against a clone, and inspect lock durations, table rewrites, hazards, and schema/data diffs.
+- **CDC & Masking (admin)**: monitor logical replication with the `replicating` state label (distinct from physical streaming replication), view time-based replication lag alongside WAL bytes, toggle 5-second auto-refresh or click **Refresh**, use context-aware **Start CDC** / **Stop CDC** controls, run live read-only preflight checks (`POST /cdc/check`), discover unmasked PII columns (`POST /masking/discover`), and review `fail_closed` quarantined columns.
+- **Sync & Governance (admin)**: manage bidirectional ZFS pull/push remotes, per-branch Supabase preview stacks (including `--pii-isolated` status and Mailpit inbox), snapshot provenance, and governance policies.
 - **Embedded Scalar OpenAPI 3.1 viewer**: explore and test all `/api/v5/*` endpoints directly at `:2345` or `:2346/api`.
 
 ## How it works

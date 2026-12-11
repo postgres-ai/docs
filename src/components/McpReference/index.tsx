@@ -209,17 +209,17 @@ export const TOOLS: McpToolItem[] = [
     name: "dblab_checkpoint",
     surface: "dblab",
     description:
-      "Create, list, rewind (preserving the same clone DSN), or delete sub-second ZFS checkpoints of a running clone.",
+      "Create, list, rewind (preserving the same clone DSN), or delete sub-second ZFS savepoints of a running clone (tool name `dblab_checkpoint` kept for backward compatibility).",
     readOnly: false,
     destructive: true,
     idempotent: false,
     scope: "list: dblab:read; create/rewind/delete: dblab:write",
     params: [
-      { name: "action", type: "create | list | rewind | delete", required: true, desc: "Checkpoint action." },
+      { name: "action", type: "create | list | rewind | delete", required: true, desc: "Savepoint action." },
       { name: "project", type: "string", required: true, desc: "Project ID or alias." },
       { name: "clone_id", type: "string", desc: "Clone ID." },
-      { name: "checkpoint_id", type: "string", desc: "Checkpoint identifier." },
-      { name: "name", type: "string", desc: "Checkpoint name (auto-generated on `create` if omitted)." },
+      { name: "checkpoint_id", type: "string", desc: "Savepoint identifier (compatibility alias for `name`)." },
+      { name: "name", type: "string", desc: "Savepoint name (auto-generated on `create` if omitted)." },
       { name: "message", type: "string", desc: "Optional description." },
       { name: "branch", type: "string", desc: "Filter `list` by branch." },
       { name: "force", type: "boolean", desc: "Force `delete` even with dependent clones." },
@@ -238,7 +238,7 @@ export const TOOLS: McpToolItem[] = [
     name: "dblab_verify_migration",
     surface: "dblab",
     description:
-      "Verify migration SQL on a clone (`mode=verify`: checkpoint, apply, observe locks/rewrites, rewind) or run read-only static analysis (`mode=analyze`, no clone required).",
+      "Verify migration SQL on a clone (`mode=verify`: savepoint, apply, observe locks/rewrites, rewind) or run read-only static analysis (`mode=analyze`, no clone required).",
     readOnly: false,
     destructive: true,
     idempotent: false,
@@ -248,7 +248,7 @@ export const TOOLS: McpToolItem[] = [
       { name: "sql", type: "string", required: true, desc: "Migration SQL to verify or analyze." },
       { name: "mode", type: "verify | analyze", desc: "`verify` (default) runs on a clone; `analyze` runs static analysis via `/verify-migration/analyze`." },
       { name: "clone_id", type: "string", desc: "Clone ID (required for `mode=verify`)." },
-      { name: "rewind", type: "boolean", desc: "Rewind to pre-migration checkpoint after verification (`mode=verify`, default true)." },
+      { name: "rewind", type: "boolean", desc: "Rewind to pre-migration savepoint after verification (`mode=verify`, default true)." },
     ],
     sampleCall: `{
   "name": "dblab_verify_migration",
@@ -265,7 +265,7 @@ export const TOOLS: McpToolItem[] = [
     name: "dblab_diff",
     surface: "dblab",
     description:
-      "Compute schema and optional row-count diff between two clones, branches, or checkpoints, with PostgREST breaking-change warnings for exposed schemas.",
+      "Compute schema and optional row-count diff between two clones, branches, or savepoints, with PostgREST breaking-change warnings for exposed schemas.",
     readOnly: true,
     destructive: false,
     idempotent: true,
@@ -273,10 +273,10 @@ export const TOOLS: McpToolItem[] = [
     params: [
       { name: "project", type: "string", required: true, desc: "Project ID or alias." },
       { name: "from", type: "string", required: true, desc: "Source clone ID or `branch:<name>`." },
-      { name: "to", type: "string", required: true, desc: "Target clone ID, `branch:<name>`, or `checkpoint:<name>`." },
+      { name: "to", type: "string", required: true, desc: "Target clone ID, `branch:<name>`, or `savepoint:<name>` (`checkpoint:<name>` alias accepted)." },
       { name: "source_branch", type: "string", desc: "Optional source branch selector." },
       { name: "target_branch", type: "string", desc: "Optional target branch selector." },
-      { name: "checkpoint_name", type: "string", desc: "Optional target checkpoint name." },
+      { name: "checkpoint_name", type: "string", desc: "Optional target savepoint name." },
       { name: "scope", type: "schema | data | both", desc: "Diff scope." },
       { name: "tables", type: "string[]", desc: "Optional table filter." },
       { name: "exposed_schemas", type: "string[]", desc: "PostgREST `db-schemas` to check (default `[\"public\"]`)." },
@@ -286,7 +286,7 @@ export const TOOLS: McpToolItem[] = [
   "arguments": {
     "project": "my-app",
     "from": "task-42",
-    "to": "checkpoint:before-ddl",
+    "to": "savepoint:before-ddl",
     "scope": "both",
     "exposed_schemas": ["public"]
   }
@@ -568,7 +568,7 @@ export const TOOLS: McpToolItem[] = [
     name: "joe_optimize",
     surface: "dblab",
     description:
-      "Automated optimization loop for a slow query: baseline cold/warm passes, test each candidate index or rewrite on a checkpoint, rewind between candidates, and emit a reproducible evidence bundle with speedup, buffer reduction, lock impact, index size, and `CREATE INDEX CONCURRENTLY` SQL.",
+      "Automated optimization loop for a slow query: baseline cold/warm passes, test each candidate index or rewrite on a savepoint, rewind between candidates, and emit a reproducible evidence bundle with speedup, buffer reduction, lock impact, index size, and `CREATE INDEX CONCURRENTLY` SQL.",
     readOnly: false,
     destructive: true,
     idempotent: false,
@@ -583,7 +583,7 @@ export const TOOLS: McpToolItem[] = [
       { name: "candidates", type: "Array<{name, sql?, query?}>", desc: "Up to 10 candidate indexes or query rewrites." },
       { name: "cold_passes", type: "number", desc: "Cold passes per candidate (default 1)." },
       { name: "warm_passes", type: "number", desc: "Warm passes per candidate (default 3)." },
-      { name: "keep_checkpoints", type: "boolean", desc: "Retain candidate checkpoints after loop completes." },
+      { name: "keep_checkpoints", type: "boolean", desc: "Retain candidate savepoints after loop completes." },
       { name: "bundle", type: "object", desc: "Evidence bundle object for `action=format`." },
     ],
     sampleCall: `{
@@ -1383,7 +1383,7 @@ export function McpReference(): JSX.Element {
         <input
           type="search"
           className={styles.searchInput}
-          placeholder="Search all 35 MCP tools, arguments, or scopes (e.g. verify, checkpoint, mon_sql, joe_optimize, dblab:read)..."
+          placeholder="Search all 35 MCP tools, arguments, or scopes (e.g. verify, savepoint, mon_sql, joe_optimize, dblab:read)..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />

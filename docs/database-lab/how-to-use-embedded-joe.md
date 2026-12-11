@@ -51,16 +51,16 @@ pgai joe explain \
   --passes 2
 ```
 
-### 2. Checkpoint and test a candidate index
+### 2. Create a savepoint and test a candidate index
 
-Save a checkpoint before creating an index so you can rewind cleanly between competing index ideas:
+Create a savepoint before creating an index so you can rewind cleanly between competing index ideas (`checkpoint` is also accepted as an alias):
 
 ```bash
 # Find the session's clone ID
 pgai joe sessions
 
-# Save a checkpoint on that clone
-pgai dblab checkpoint create <clone-id> --name before-index
+# Create a savepoint on that clone
+pgai dblab savepoint create <clone-id> --name before-index
 
 # Build a candidate index on the clone (plain create index is faster on clones)
 pgai joe exec "create index idx_orders_customer_created on orders (customer_id, created_at desc);"
@@ -76,10 +76,10 @@ On an isolated clone, plain `CREATE INDEX` is safe and fast. In the SQL you deli
 
 ### 3. Rewind and compare another candidate
 
-Never leave two experimental indexes on the same clone when measuring, because they affect planner choices and buffer pool usage for each other. Rewind to the checkpoint before testing the next idea:
+Never leave two experimental indexes on the same clone when measuring, because they affect planner choices and buffer pool usage for each other. Rewind to the savepoint before testing the next idea:
 
 ```bash
-pgai dblab checkpoint rewind <clone-id> --name before-index
+pgai dblab savepoint rewind <clone-id> --name before-index
 ```
 
 ### 4. Switch branches, inspect history, and clean up
@@ -114,10 +114,10 @@ Pass `--block-size 8192` if you need to override the default 8 KiB Postgres bloc
 
 When using the PostgresAI MCP server (`--surface dblab` or `all`), the `joe_optimize` tool automates the entire comparison loop:
 
-1. Creates a base checkpoint on the clone.
+1. Creates a base savepoint on the clone.
 2. Runs baseline cold passes (rewinding between cold passes so `shared_buffers` starts empty) and warm passes.
 3. For each candidate index or query rewrite (up to 10 candidates), rewinds to base, applies the candidate, measures build time and lock mode, runs cold and warm passes, and records the new index size.
-4. Rewinds the clone back to the base checkpoint so nothing is left dirty.
+4. Rewinds the clone back to the base savepoint so nothing is left dirty.
 5. Outputs a reproducible Markdown and JSON evidence bundle with speedup factor, buffer reduction percentage, production `CREATE INDEX CONCURRENTLY` DDL, snapshot ID, Postgres and glibc versions, and a link to visualize plans on `https://pgprism.dev`.
 
 ## Testing RLS query performance

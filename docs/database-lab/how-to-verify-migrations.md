@@ -1,7 +1,7 @@
 ---
 title: How to verify database migrations
 sidebar_label: Verify migrations
-description: "Test PostgreSQL schema migrations on production-sized DBLab 5 thin clones using checkpoints, lock and table-rewrite verdicts, schema diffs, same-DSN rewind, and CI pipelines."
+description: "Test PostgreSQL schema migrations on production-sized DBLab 5 thin clones using savepoints, lock and table-rewrite verdicts, schema diffs, same-DSN rewind, and CI pipelines."
 keywords:
   - "PostgreSQL migration testing"
   - "verify migration DBLab 5"
@@ -12,7 +12,7 @@ keywords:
 ---
 
 :::info Pre-release (DBLab v5 beta)
-Migration verification verdicts and checkpoints ship in DBLab 5 pre-release. No `pgai` build on npm has the DBLab 5 commands yet. Until one is published, the CLI commands below fail.
+Migration verification verdicts and savepoints ship in DBLab 5 pre-release. No `pgai` build on npm has the DBLab 5 commands yet. Until one is published, the CLI commands below fail.
 :::
 
 Running a migration against an empty test database hides the two failures that cause production outages: long `AccessExclusiveLock` waits and full table rewrites on multi-gigabyte tables. DBLab 5 verifies migrations against a full-size thin clone in seconds, measures real lock durations and `relfilenode` changes, and exits with code `4` when a migration breaks policy.
@@ -21,12 +21,12 @@ Running a migration against an empty test database hides the two failures that c
 
 ## The 4-step verification loop
 
-1. **Checkpoint** the clone before applying changes.
+1. **Savepoint** the clone before applying changes.
 2. **Verify** the SQL under the lock and rewrite observer.
-3. **Diff** the clone against the checkpoint to inspect schema, row deltas, and PostgREST breaking changes.
-4. **Rewind** the clone back to the checkpoint on the exact same host and port.
+3. **Diff** the clone against the savepoint to inspect schema, row deltas, and PostgREST breaking changes.
+4. **Rewind** the clone back to the savepoint on the exact same host and port.
 
-### Step 1: Create a clone and checkpoint
+### Step 1: Create a clone and savepoint
 
 ```bash
 export PGAI_API_KEY="your-postgresai-api-key"
@@ -39,11 +39,11 @@ npx pgai@beta dblab clone create \
   --branch main \
   --db-user agent
 
-# Save a sub-second ZFS checkpoint (Postgres stays up)
-npx pgai@beta dblab checkpoint create pr-42 --project main-db --name before-pr-42
+# Create a sub-second ZFS savepoint (Postgres stays up; `checkpoint` is also accepted as an alias)
+npx pgai@beta dblab savepoint create pr-42 --project main-db --name before-pr-42
 ```
 
-For a direct self-hosted engine without a Cloud project, create the clone via `POST /api/v5/clone` (or the `dblab` CLI), export `DBLAB_ENGINE_URL` and `DBLAB_TOKEN`, and run `checkpoint`, `verify`, and `diff` directly against the engine.
+For a direct self-hosted engine without a Cloud project, create the clone via `POST /api/v5/clone` (or the `dblab` CLI), export `DBLAB_ENGINE_URL` and `DBLAB_TOKEN`, and run `savepoint`, `verify`, and `diff` directly against the engine.
 
 ### Step 2: Run migration verification
 
@@ -134,17 +134,17 @@ Only one verification runs on a given clone at a time. A concurrent call against
 
 ### Step 4: Diff and rewind
 
-Inspect schema and row-count changes relative to your checkpoint, then rewind the clone to try a revised migration:
+Inspect schema and row-count changes relative to your savepoint, then rewind the clone to try a revised migration:
 
 ```bash
 # Schema + row-count diff (includes PostgREST breaking-change checks via API)
-npx pgai@beta dblab diff pr-42 checkpoint:before-pr-42 --project main-db --include-data
+npx pgai@beta dblab diff pr-42 savepoint:before-pr-42 --project main-db --include-data
 
-# Rewind to the checkpoint (host and port stay identical)
-npx pgai@beta dblab checkpoint rewind pr-42 --project main-db --name before-pr-42
+# Rewind to the savepoint (host and port stay identical)
+npx pgai@beta dblab savepoint rewind pr-42 --project main-db --name before-pr-42
 ```
 
-If you only need the verdict and want the engine to checkpoint and rewind automatically, call `POST /api/v5/clone/{id}/verify-migration` with `"reset_after": true` (or use the `dblab_verify_migration` MCP tool, which sets `rewind: true` by default).
+If you only need the verdict and want the engine to create a savepoint and rewind automatically, call `POST /api/v5/clone/{id}/verify-migration` with `"reset_after": true` (or use the `dblab_verify_migration` MCP tool, which sets `rewind: true` by default).
 
 ## GitHub Actions PR verification template
 
@@ -173,7 +173,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Create thin clone and checkpoint
+      - name: Create thin clone and savepoint
         run: |
           npx pgai@beta dblab clone create \
             --project "$PROJECT" \
@@ -181,7 +181,7 @@ jobs:
             --branch main \
             --db-user ci_agent \
             --json
-          npx pgai@beta dblab checkpoint create "$CLONE_ID" \
+          npx pgai@beta dblab savepoint create "$CLONE_ID" \
             --project "$PROJECT" \
             --name base \
             --json
@@ -202,7 +202,7 @@ jobs:
       - name: Capture schema diff
         if: always()
         run: |
-          npx pgai@beta dblab diff "$CLONE_ID" checkpoint:base \
+          npx pgai@beta dblab diff "$CLONE_ID" savepoint:base \
             --project "$PROJECT" \
             --include-data \
             --json
@@ -230,7 +230,7 @@ verify_migrations:
   script:
     - apk add --no-cache git
     - npx pgai@beta dblab clone create --project "$PROJECT" --id "$CLONE_ID" --branch main --db-user ci_agent --json
-    - npx pgai@beta dblab checkpoint create "$CLONE_ID" --project "$PROJECT" --name base --json
+    - npx pgai@beta dblab savepoint create "$CLONE_ID" --project "$PROJECT" --name base --json
     - |
       set -o pipefail
       git diff --name-only --diff-filter=AM "$CI_MERGE_REQUEST_DIFF_BASE_SHA" HEAD -- 'db/migrations/*.sql' |

@@ -33,7 +33,7 @@ Control which tools an agent sees by passing `--surface` to `mcp start` or `mcp 
 | `--surface` value | Tools exposed | Use case |
 | --- | --- | --- |
 | `monitoring` (alias `pgai`, default) | 17 Console and monitoring tools (`mon_sql`, issues, comments, action items, checkup reports, files, monitoring deploy) | Observability, health checks, and incident triage |
-| `dblab` | 18 DBLab 5 and Joe tools (`dblab_*`, `joe_*`) | Engine discovery, thin cloning, PG 18 subclones, snapshots, checkpoints, migration verification/analysis, schema diff, logical CDC, masking, ZFS pull/push, governance, Supabase previews, and Joe sessions/optimization |
+| `dblab` | 18 DBLab 5 and Joe tools (`dblab_*`, `joe_*`) | Engine discovery, thin cloning, PG 18 subclones, snapshots, savepoints, migration verification/analysis, schema diff, logical CDC, masking, ZFS pull/push, governance, Supabase previews, and Joe sessions/optimization |
 | `all` | All 35 tools (`monitoring` + `dblab`) | Full database engineering workflow in one MCP server |
 
 ## Safety annotations and scopes

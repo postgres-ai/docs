@@ -23,7 +23,7 @@ flowchart TD
     Platform["PostgresAI Platform Console (Optional)"] -->|"Proxied API + Personal Tokens"| Server
 
     Server --> Provision["Provision & Pool Manager (ZFS)"]
-    Server --> Cloning["Clones, Checkpoints, Rewind & PG18 Subclones"]
+    Server --> Cloning["Clones, Savepoints, Rewind & PG18 Subclones"]
     Server --> Joe["Embedded Joe (Sessions, Explain, Exec)"]
     Server --> Observer["Migration Verdicts & Schema/Data Diff"]
     Server --> CDC["Logical CDC & Unified Masking Engine"]
@@ -46,7 +46,7 @@ Every v5 capability lives in a focused internal package under `engine/internal/`
 | Subsystem | Package | Responsibility |
 | --- | --- | --- |
 | Storage and pools | `internal/provision` | ZFS pool discovery, datasets, snapshots, and Postgres clone containers |
-| Clones and checkpoints | `internal/cloning` | Clone lifecycle, crash-consistent `@cp_*` checkpoints, same-DSN rewind, PG 18 subclones |
+| Clones and savepoints | `internal/cloning` | Clone lifecycle, crash-consistent `@cp_*` savepoints, same-DSN rewind, PG 18 subclones |
 | Retrieval and probe | `internal/retrieval` | Physical restore (WAL-G, pgBackRest, `pg_basebackup`), logical dump/restore, source probing |
 | Unified masking | `internal/masking` | GitOps YAML policy, AES-Feistel integer key permutation, format-preserving transforms, `drop_column`, FK-closed subsetting |
 | Continuous logical CDC | `internal/logicalcdc` | Exported-slot initial copy, `pgoutput` WAL streaming, pure-SQL DDL triggers, catalog-diff fallback, `SlotGuard` |
@@ -60,12 +60,12 @@ Every v5 capability lives in a focused internal package under `engine/internal/`
 
 ## Storage layer: ZFS copy-on-write
 
-All clones, branches, and checkpoints share unchanged data blocks on a single OpenZFS pool (typically on local NVMe storage):
+All clones, branches, and savepoints share unchanged data blocks on a single OpenZFS pool (typically on local NVMe storage):
 
 - **Snapshots and branches**: base snapshots live under the configured pool dataset. Creating a branch points a ZFS dataset reference at a snapshot in milliseconds without copying database files.
 - **Thin clones**: each clone is a writable ZFS clone mounted into a Postgres container on a port from `provision.portPool` (default `6000..6099`). Only modified 8 KiB Postgres pages consume additional disk space.
-- **Checkpoints (`@cp_*`) and rewind**: taking a checkpoint creates a ZFS snapshot of the active clone dataset while Postgres keeps running. Rewinding stops Postgres inside the clone container, rolls back the ZFS dataset to the checkpoint snapshot, and restarts Postgres on the same host and port. Because the DSN stays unchanged, clients and agents reconnect immediately.
-- **Postgres 18 subclones**: when the clone runs Postgres 18 or newer on ZFS, `POST /clone/{id}/subclones` uses `CREATE DATABASE ... STRATEGY = FILE_COPY` with `file_copy_method = clone` (ZFS Block Cloning / BRT) to spin up multiple isolated databases inside one clone container.
+- **Savepoints (`@cp_*`) and rewind**: taking a savepoint creates a ZFS snapshot of the active clone dataset while Postgres keeps running. Rewinding stops Postgres inside the clone container, rolls back the ZFS dataset to the savepoint snapshot, and restarts Postgres on the same host and port. Because the DSN stays unchanged, clients and agents reconnect immediately.
+- **Postgres 18 subclones**: when a clone runs Postgres 18 or newer on ZFS, DBLab uses `CREATE DATABASE ... STRATEGY = FILE_COPY` with `file_copy_method = clone` (ZFS Block Cloning / BRT) to spin up multiple isolated databases inside one clone container. You can pre-create subclones at clone creation (`pgai dblab clone create --subclones <N>` or the `CreateClone` UI) or manage them later via `POST /clone/{id}/subclones`. Preflight requires **OpenZFS >= 2.2.4** (2.3+ recommended) and `feature@block_cloning` set to `enabled` or `active`; OpenZFS 2.2.0-2.2.3 are blocked due to block-cloning data corruption bugs.
 
 ## Dual HTTP surface: 4.x root routes and `/api/v5/*`
 
