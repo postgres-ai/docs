@@ -183,6 +183,7 @@ const PLANS: SupabasePlan[] = [
     nodes: 'Primary node',
     highlights: [
       'Everything in Starter with 90-day metric history',
+      'Cliffs & Walls trend forecasting',
       'Compare regressions across weekly and monthly releases',
       'CLI, DuckDB SQL, and 19-tool MCP server',
       'On-demand expert pack available ($500 for 2 requests)',

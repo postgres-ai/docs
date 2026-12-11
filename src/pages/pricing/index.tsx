@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import Link from '@docusaurus/Link'
 import Layout from '@theme/Layout'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 
@@ -744,9 +745,9 @@ const Pricing = () => {
               question="What plan is best for me?"
               answer={
                 <ul>
-                  <li><strong>Starter:</strong> Full monitoring for a primary node, with 14 days of history and no included expert requests. As a first plan, it starts with a 14-day free trial (no card required).</li>
-                  <li><strong>Growth:</strong> Full monitoring for a primary node with 90 days of history on our shared monitoring infrastructure and no included expert requests. As a first plan, it starts with a 14-day free trial (no card required). An upgrade from Starter ends any trial and bills Growth at once.</li>
-                  <li><strong>Scale:</strong> You have critical workloads, need 13-month history, a dedicated server, Grafana dashboards, replica coverage, PrivateLink, and two human expert requests per month with a response within 24 business hours. As a first plan, it starts with a 14-day free trial (card required upfront). An upgrade from Starter or Growth ends any trial and bills Scale at once.</li>
+                  <li><strong>Starter:</strong> Full monitoring for a primary node, with 14 days of history and no included expert requests (does not include Cliffs &amp; Walls trend forecasting). As a first plan, it starts with a 14-day free trial (no card required).</li>
+                  <li><strong>Growth:</strong> Full monitoring for a primary node with 90 days of history and <Link to="/docs/monitoring/cliffs-and-walls">Walls and cliffs</Link> trend forecasting (most forecasts require at least 14 days of history) on our shared monitoring infrastructure, with no included expert requests. As a first plan, it starts with a 14-day free trial (no card required). An upgrade from Starter ends any trial and bills Growth at once.</li>
+                  <li><strong>Scale:</strong> You have critical workloads, need 13-month history, a dedicated server, Grafana dashboards, replica coverage, PrivateLink, <Link to="/docs/monitoring/cliffs-and-walls">Walls and cliffs</Link> trend forecasting, and two human expert requests per month with a response within 24 business hours. As a first plan, it starts with a 14-day free trial (card required upfront). An upgrade from Starter or Growth ends any trial and bills Scale at once.</li>
                   <li><strong>Enterprise:</strong> Contact us to discuss your requirements.</li>
                 </ul>
               }

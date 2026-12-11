@@ -21,6 +21,7 @@ PostgresAI monitoring collects the state of your Postgres at short intervals and
 The core components are open source (Apache 2.0): [gitlab.com/postgres-ai/postgresai](https://gitlab.com/postgres-ai/postgresai).
 
 - Product page: [PostgresAI monitoring](/products/monitoring)
+- Forecasting: [Walls and cliffs](/docs/monitoring/cliffs-and-walls) (11 hard walls and 14 performance cliffs, included in Growth and Scale)
 - Pricing: [plans](/pricing)
 
 <AgentOneLiner hideLocalDemo />
@@ -53,7 +54,7 @@ npx pgai mon local-install --demo
 
 Grafana opens on `http://localhost:3000`.
 
-For a hosted installation, open [PostgresAI Console](https://console.postgres.ai), go to **Monitoring**, and choose a plan. Grafana dashboards are part of the Scale plan and of every self-hosted installation; the Starter plan has checkup reports and issues, without Grafana. See [pricing](/pricing).
+For a hosted installation, open [PostgresAI Console](https://console.postgres.ai), go to **Monitoring**, and choose a plan. Starter ($16/cluster/month, 14-day retention) includes native Console dashboards, checkup reports, and issues. Growth ($128/cluster/month, 90-day retention) adds [Walls and cliffs](/docs/monitoring/cliffs-and-walls) trend forecasting. Scale ($512/cluster/month, 13-month retention) adds a dedicated host, Grafana dashboards, replica coverage, PrivateLink, and two human expert requests per month. See [pricing](/pricing).
 
 To upgrade an existing installation, see [Upgrading the monitoring stack](./getting-started/upgrade.md).
 

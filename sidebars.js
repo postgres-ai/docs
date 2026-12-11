@@ -14,6 +14,16 @@ module.exports = {
       "monitoring/sql-reference",
       {
         type: "category",
+        label: "Walls and cliffs",
+        items: [
+          "monitoring/cliffs-and-walls/index",
+          "monitoring/cliffs-and-walls/walls-catalog",
+          "monitoring/cliffs-and-walls/cliffs-catalog",
+          "monitoring/cliffs-and-walls/cli-and-mcp",
+        ],
+      },
+      {
+        type: "category",
         label: "Getting started",
         items: [
           "monitoring/getting-started/index",

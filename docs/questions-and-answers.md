@@ -80,13 +80,13 @@ Issues can be turned into pull requests using AI coding tools (Cursor, etc.).
 
 ## How much does it cost?
 
-**Starter is $16/month per cluster**: primary only, Full monitoring, 14-day retention, and no included human expert requests. **Scale is $512/month per cluster**: one primary + up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, Private RDS / PrivateLink, Trend analysis (Performance Cliffs and Walls), and two human expert requests per month on two topics.
+**Starter is $16/cluster/month**: primary only, Full monitoring, 14-day retention, Console dashboards, and no included human expert requests. **Growth is $128/cluster/month**: primary only, Full monitoring, 90-day retention, Console dashboards, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and no included human expert requests. **Scale is $512/cluster/month**: one primary + up to 5 replicas in one cluster, dedicated server, 13-month retention, Grafana dashboards, Private RDS / PrivateLink, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and two human expert requests per month on two topics.
 
-Both include Checkup reports, Work with your AI agent, Issues and action plans, historical root cause analysis, email and Slack notifications when PostgresAI opens or updates an issue, and async email / Slack support. Scale has a response guarantee within 24 business hours and a one-week issue conversation. Neither plan includes a dedicated channel.
+All three include Checkup reports, Work with your AI agent, Issues and action plans, historical root cause analysis, email and Slack notifications when PostgresAI opens or updates an issue, and async email / Slack support. Scale has a response guarantee within 24 business hours and a one-week issue conversation. None of the self-serve plans includes a dedicated channel.
 
 Included monthly expert requests expire at month end and do not roll over or accumulate. Purchased-pack terms are separate; [contact us](/contact) for details.
 
-Both plans offer a one-off pack of two additional expert requests for $500. [Contact us](/contact) about pack terms or Enterprise. For ongoing expert help, compare upgrading with buying packs; buying an expert pack does not change your plan. See [Pricing](/pricing) for the full comparison.
+All self-serve plans offer a one-off pack of two additional expert requests for $500. [Contact us](/contact) about pack terms or Enterprise. For ongoing expert help, compare upgrading with buying packs; buying an expert pack does not change your plan. See [Pricing](/pricing) for the full comparison.
 
 The monitoring software is open source (Apache 2.0). Hosted monitoring plans are separate from self-hosting the software.
 

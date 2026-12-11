@@ -24,7 +24,7 @@
         "feature": "Trend analysis (Performance Cliffs and Walls)",
         "values": {
           "startup": false,
-          "growth": false,
+          "growth": true,
           "scale": true,
           "enterprise": true
         }
