@@ -86,7 +86,7 @@ ASH is how the largest Postgres fleets are run, but it usually takes custom coll
 
 - **Automated health checkups in 30 minutes:** PostgresAI audits indexes (unused, redundant, invalid), bloat, autovacuum, timeouts, and query regressions.
 - **Prioritized Issues with exact SQL fixes:** each finding comes with evidence and ready-to-run SQL.
-- **Cliffs & Walls forecasting (Scale plan):** storage runway, transaction ID wraparound, and capacity cliffs, before they become outages.
+- **Cliffs & Walls forecasting:** storage runway, transaction ID wraparound, and capacity cliffs, before they become outages.
 - **AI-assisted root cause analysis (RCA):** click `>_ Work with AI` in any Issue, query live telemetry with `npx pgai mon sql`, or connect through MCP, so Antigravity, Claude Code, Codex, Cursor, and OpenCode work from real wait-event history instead of guessing from your schema files.
 
 ```bash
@@ -106,7 +106,7 @@ npx pgai skills
 | Plan | Price | Retention | Concurrent non-prod clusters | Highlights |
 | --- | ---: | --- | ---: | --- |
 | **Starter** | `$16/mo` | 14 days | Up to 2 | Primary only, health checks, prioritized Issues, Console dashboards, CLI/MCP, 14-day free trial on first plan, no card |
-| **Growth** | `$128/mo` | 90 days | Up to 5 | Everything in Starter with 90-day retention, 14-day free trial on first plan, no card |
+| **Growth** | `$128/mo` | 90 days | Up to 5 | Everything in Starter with 90-day retention, Cliffs & Walls forecasting, 14-day free trial on first plan, no card |
 | **Scale** | `$512/mo` | 13 months | Up to 20 | Primary + up to 5 replicas, dedicated monitoring host, Cliffs & Walls forecasting, 2 human expert escalations/month, 14-day free trial on first plan |
 
 </div>

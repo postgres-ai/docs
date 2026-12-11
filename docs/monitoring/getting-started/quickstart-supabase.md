@@ -22,8 +22,8 @@ monitoring — no manual database credentials or network configuration required.
 Choose **Starter ($16/cluster/month)**, **Growth ($128/cluster/month)**, or **Scale ($512/cluster/month)**. All three include Full monitoring, Checkup reports, agent workflows, issues and action plans, email and Slack notifications when PostgresAI opens or updates an issue, and async support.
 
 - **Starter ($16/cluster/month)** covers the primary node with **14-day retention**, Console dashboards, and no included expert requests (**14-day free trial on first plan · no card required**).
-- **Growth ($128/cluster/month)** covers the primary node with **90-day retention**, Console dashboards, and no included expert requests (**14-day free trial on first plan · no card required**).
-- **Scale ($512/cluster/month)** runs on a dedicated server and covers one primary + up to 5 replicas in one cluster with **13-month retention**, Grafana dashboards, Private RDS / PrivateLink, Trend analysis (Performance Cliffs and Walls), and two human expert requests per month on two topics (**14-day free trial on first plan · card required**). Scale responses are within 24 business hours, with a one-week issue conversation.
+- **Growth ($128/cluster/month)** covers the primary node with **90-day retention**, Console dashboards, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and no included expert requests (**14-day free trial on first plan · no card required**).
+- **Scale ($512/cluster/month)** runs on a dedicated server and covers one primary + up to 5 replicas in one cluster with **13-month retention**, Grafana dashboards, Private RDS / PrivateLink, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and two human expert requests per month on two topics (**14-day free trial on first plan · card required**). Scale responses are within 24 business hours, with a one-week issue conversation.
 
 Free trials are for an organization's first monitoring plan: one per organization, user and database. An upgrade from Starter or Growth ends any trial and bills the new plan at once.
 

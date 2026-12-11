@@ -186,8 +186,8 @@ On the managed PostgresAI platform ([console.postgres.ai](https://console.postgr
 | Plan | Price | Retention | Concurrent non-prod clusters | Highlights |
 | --- | ---: | --- | ---: | --- |
 | **Starter** | `$16/mo` | 14 days | Up to 2 | Primary only, native Console dashboards, automated health checks, CLI/MCP, 14-day free trial (no card on first plan) |
-| **Growth** | `$128/mo` | 90 days | Up to 5 | Primary only, 90-day retention, native Console dashboards, automated health checks, CLI/MCP, 14-day free trial (no card on first plan) |
-| **Scale** | `$512/mo` | 13 months | Up to 20 | Primary + up to 5 replicas, dedicated monitoring host, PrivateLink, Grafana, forecasting, 2 human expert escalations/month, 14-day trial (first plan) |
+| **Growth** | `$128/mo` | 90 days | Up to 5 | Primary only, 90-day retention, native Console dashboards, automated health checks, [Walls and cliffs](/docs/monitoring/cliffs-and-walls) forecasting, CLI/MCP, 14-day free trial (no card on first plan) |
+| **Scale** | `$512/mo` | 13 months | Up to 20 | Primary + up to 5 replicas, dedicated monitoring host, PrivateLink, Grafana, [Walls and cliffs](/docs/monitoring/cliffs-and-walls) forecasting, 2 human expert escalations/month, 14-day trial (first plan) |
 
 </div>
 
