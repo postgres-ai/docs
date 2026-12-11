@@ -49,7 +49,7 @@ What `--pii-isolated` guarantees at the Docker network layer:
 1. **Internal-only network (`internal: true`)**: DBLab creates a per-branch Docker network with no external default route and attaches the Postgres clone, Supabase companion services, and optional `--app-image` container to it.
 2. **Non-internal networks detached**: standard `bridge` networks are detached from the clone container while internal engine management networks (`dle_network_*`) stay attached.
 3. **Host TCP port unbound**: while isolated, the clone's host port is unbound and companions connect over the internal DNS alias. Neither the preview app nor Postgres extensions can reach production APIs, Stripe/Twilio webhooks, or real user mailboxes.
-4. **Persists across clone operations**: isolation state is persisted and automatically re-applied after clone resets, checkpoint rewinds, major upgrades, and engine restarts.
+4. **Persists across clone operations**: isolation state is persisted and automatically re-applied after clone resets, savepoint rewinds, major upgrades, and engine restarts.
 
 Check stack status and endpoints:
 

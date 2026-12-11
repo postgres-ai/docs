@@ -14,7 +14,7 @@ keywords:
 Bidirectional ZFS pull and push ships in DBLab 5 pre-release. No `pgai` build on npm has the DBLab 5 commands yet. Until one is published, the CLI commands below fail.
 :::
 
-DBLab 5 lets you pull a large Postgres branch snapshot (for example a 50 GiB masked production database) from a remote Linux DBLab engine to your local Apple Silicon Mac running Colima, develop and test migrations offline with sub-second checkpoints, and push a resulting branch snapshot back to a cloud DBLab engine.
+DBLab 5 lets you pull a large Postgres branch snapshot (for example a 50 GiB masked production database) from a remote Linux DBLab engine to your local Apple Silicon Mac running Colima, develop and test migrations offline with sub-second savepoints, and push a resulting branch snapshot back to a cloud DBLab engine.
 
 The screenshot shows the ZFS Pull / Push panel before setup: no remote, so pull and push stay disabled.
 

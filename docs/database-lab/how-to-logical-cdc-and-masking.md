@@ -130,6 +130,17 @@ npx pgai@beta dblab cdc start \
 
 You can also declare CDC in `server.yml` under `logicalCDC` so it starts with the engine.
 
+## Monitoring and controls in the DBLab 5 UI
+
+In the role-gated **CDC & Masking** tab (available to admins in Platform Console and after token login in standalone CE), operators can monitor and control the pipeline directly:
+
+- **Replication state**: active logical replication displays as `replicating` (distinguished from PostgreSQL physical streaming replication) rather than `streaming`; stopped consumers show `stopped` or `idle`.
+- **Time and WAL lag**: replication lag shows elapsed time since the last applied event alongside WAL lag in bytes and the percentage of `max_slot_wal_keep_size`.
+- **Auto-refresh and manual refresh**: while CDC is replicating, the panel polls status every 5 seconds with an **Auto-refresh: 5s** toggle, plus a manual **Refresh** button.
+- **Start / Stop controls**: the action bar shows **Start CDC** when stopped and **Stop CDC** when replicating, preventing conflicting actions.
+- **Live preflight (`POST /cdc/check`)**: clicking **Preflight check** runs the real read-only `POST /cdc/check` endpoint against the Source DSN and Target DSN entered in the form and lists each check (`pass`, `warn`, or `fail`).
+- **Live PII discovery (`POST /masking/discover`)**: clicking **Discover PII columns** submits the Schema JSON (and optional base masking YAML) to `POST /masking/discover` and displays each discovered column, PII category, recommended transform, and whether your current masking YAML already covers it.
+
 ## DDL support matrix and managed Postgres compatibility
 
 Postgres `pgoutput` replicates row changes (`INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`), while schema DDL requires capture on top. DBLab 5 is explicit about what it handles automatically, what triggers a fallback resync, and what requires human approval:

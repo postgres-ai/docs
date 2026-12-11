@@ -744,7 +744,7 @@ In DBLab 5 pre-release (no `pgai` build on npm has the DBLab 5 commands yet), wh
 - `joe branch <branch> [--session <id>]`: switch the current session to another branch, provisioning a clone on that branch and cleaning up the previous clone.
 - `joe delete <session>`: delete a Joe session and destroy its engine-created clone once unused.
 - `joe history [--session <id>] [--limit <n>]`: list recent commands for a session.
-- `joe optimize [--clone <id> | --dsn <dsn>] (--query <sql> | --query-file <path|->) [--candidate <name=sql>... | --candidates <json>] [--cold-passes <n>] [--warm-passes <n>] [--keep-checkpoints] [--format <bundle-json>]`: run the cold/warm optimization loop across candidate indexes or rewrites, rewind between candidates, and emit a reproducible evidence bundle (or render a saved bundle offline with `--format`).
+- `joe optimize [--clone <id> | --dsn <dsn>] (--query <sql> | --query-file <path|->) [--candidate <name=sql>... | --candidates <json>] [--cold-passes <n>] [--warm-passes <n>] [--keep-savepoints] [--format <bundle-json>]`: run the cold/warm optimization loop across candidate indexes or rewrites, rewind between candidates, and emit a reproducible evidence bundle (or render a saved bundle offline with `--format`; `--keep-checkpoints` is accepted as an alias for `--keep-savepoints`).
 - `joe format [file] [--block-size <bytes>]` (alias `plan-format`): render `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` into Joe's buffers-first text report completely offline (`-` reads stdin).
 
 See [How to use embedded Joe](/docs/database-lab/how-to-use-embedded-joe) for end-to-end workflows.
@@ -806,7 +806,7 @@ Platform DBLab API the Console uses: the CLI resolves the project's active
 DBLab instance through the projects listing (see
 [`projects`](#command-projects)), then forwards the call.
 
-In **DBLab 5 pre-release** (no `pgai` build on npm has the DBLab 5 commands yet), `dblab` also adds checkpoints, PG18 subclones, migration verification, schema/data diff, logical CDC with PII masking, bidirectional ZFS pull/push, governance, and Supabase companion stacks over two transports:
+In **DBLab 5 pre-release** (no `pgai` build on npm has the DBLab 5 commands yet), `dblab` also adds savepoints (with `checkpoint` accepted as an alias), PG18 subclones, migration verification, schema/data diff, logical CDC with PII masking, bidirectional ZFS pull/push, governance, and Supabase companion stacks over two transports:
 
 - **Direct engine**: pass `--engine-url <url>` (or set `DBLAB_ENGINE_URL`) and `--token <token>` (or `DBLAB_TOKEN`). Non-loopback `http://` URLs are refused unless `DBLAB_ALLOW_HTTP=1`.
 - **PostgresAI Cloud proxy**: pass `--project <id|alias>` to route through the Platform API.
@@ -845,6 +845,7 @@ again.
   - `--id <id>`: clone id (DBLab generates one when omitted).
   - `--db-user <user>`: database user for the clone. Its password is read from the `PGAI_CLONE_DB_PASSWORD` environment variable; set both or neither.
   - `--protected`: protect the clone from auto-deletion.
+  - `--subclones <N>`: (DBLab 5 pre-release) pre-create `N` isolated Postgres 18 database subclones inside the new clone using `CREATE DATABASE ... STRATEGY = FILE_COPY` with `file_copy_method = clone`. Requires Postgres 18+ and **OpenZFS >= 2.2.4** (2.3+ recommended) with `feature@block_cloning` enabled or active; OpenZFS 2.2.0-2.2.3 are blocked because of block-cloning data corruption bugs.
 - `list`: list the project's clones.
 - `status <cloneId>`: show a clone's status. Like `create`, the reply can include connection details, so treat the output as sensitive.
 - `reset <cloneId>`: reset a clone: `--snapshot <id>` to reset to a specific snapshot, or `--latest` (the default when no snapshot is given).
