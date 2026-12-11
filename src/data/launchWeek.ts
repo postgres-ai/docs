@@ -87,13 +87,22 @@ export const launchWeekData: LaunchWeekDay[] = [
   {
     day: 'Thursday',
     date: 'Dec 10',
-    isLocked: true,
-    mainRelease: 'Day 4 — Unlocking Dec 10',
-    description: '',
-    minorReleases: [],
+    isLocked: false,
+    mainRelease: 'Continuous Health Control',
+    description:
+      'Automated Issues from day one, Monday Weekly Health Reports (W001), Deep Checkups (beta), human Postgres expert escalation, and full MCP & CLI parity.',
+    minorReleases: [
+      {
+        name: 'PostgresAI on ClickHouse Managed Postgres',
+        blogPost: {
+          title: 'Running PostgresAI on ClickHouse Managed Postgres',
+          url: 'https://clickhouse.com/blog/postgresai-clickhouse-managed-postgres',
+        },
+      },
+    ],
     blogPost: {
-      title: '',
-      url: '',
+      title: 'Continuous Health Control: AI + human Postgres experts',
+      url: '/blog/20261210-continuous-health-control',
     },
   },
   {
