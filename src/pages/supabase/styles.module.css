@@ -22,6 +22,9 @@
   --sb-cta: #c4470a;
   --sb-cta-hover: #a83b06;
 
+  width: 100%;
+  /* a flex item's default min-width: auto let the widest block stretch the page past the phone screen */
+  min-width: 0;
   max-width: 1180px;
   margin: 0 auto;
   padding: 0 24px 88px;
@@ -64,6 +67,7 @@ html[data-theme='dark'] .page {
 }
 
 .page code {
+  overflow-wrap: anywhere;
   font-size: 0.85em;
   padding: 0.1em 0.38em;
   border-radius: 4px;
@@ -347,6 +351,7 @@ html[data-theme='dark'] .page {
 
 .screenshotFigure {
   margin: 0;
+  min-width: 0;
 }
 
 .windowChrome {
@@ -374,6 +379,7 @@ html[data-theme='dark'] .page {
 }
 
 .windowTitle {
+  min-width: 0;
   font-size: 12px;
   color: var(--sb-muted);
   overflow: hidden;
@@ -482,7 +488,7 @@ html[data-theme='dark'] .page {
   text-decoration: none;
 }
 
-.partnerQuoteName:hover {
+a.partnerQuoteName:hover {
   color: var(--sb-accent);
   text-decoration: underline;
 }
@@ -497,6 +503,21 @@ html[data-theme='dark'] .page {
   width: auto;
   color: var(--sb-ink);
   opacity: 0.9;
+}
+
+/* Customer logo from static/img/customers, painted in the ink colour through a mask */
+.partnerQuoteLogoMask {
+  display: block;
+  height: 22px;
+  max-width: 100%;
+  background: var(--sb-ink);
+  opacity: 0.9;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
 }
 
 /* Sections */

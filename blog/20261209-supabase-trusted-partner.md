@@ -93,6 +93,12 @@ ASH is how the largest Postgres fleets are run, but it usually takes custom coll
 npx pgai skills
 ```
 
+## What Supabase teams catch in production
+
+> “PostgresAI gave our team immediate visibility into lock contention, index waste, and autovacuum issues on Supabase before they turned into outages. Instead of guessing what will break as we grow, we get concrete SQL fixes and clear capacity forecasts.”
+>
+> — Jiahui J., Head of Platform Engineering, Outtake
+
 ## Get started in 1 click
 
 <div className="pgai-table">

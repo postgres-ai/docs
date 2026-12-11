@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import Layout from '@theme/Layout'
 import { PageMetadata } from '@docusaurus/theme-common'
 import Link from '@docusaurus/Link'
+import useBaseUrl from '@docusaurus/useBaseUrl'
 
 import {
   SupabaseMark,
@@ -287,6 +288,7 @@ function FAQRow({ question, answer }: { question: string; answer: string }): JSX
 }
 
 export default function SupabaseLandingPage(): JSX.Element {
+  const outtakeLogoUrl = useBaseUrl('/img/customers/outtake.svg')
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [videoStarted, setVideoStarted] = useState(false)
   const videoRef = useRef<HTMLVideoElement | null>(null)
@@ -449,6 +451,31 @@ export default function SupabaseLandingPage(): JSX.Element {
                 <span className={styles.partnerQuoteRole}>Head of Engineering at Supabase</span>
               </div>
               <SupabaseLogo className={styles.partnerQuoteLogo} aria-label="Supabase" />
+            </figcaption>
+          </figure>
+
+          <figure className={styles.partnerQuoteCard}>
+            <blockquote className={styles.partnerQuoteText}>
+              &ldquo;PostgresAI gave our team immediate visibility into lock contention, index
+              waste, and autovacuum issues on Supabase before they turned into outages. Instead of
+              guessing what will break as we grow, we get concrete SQL fixes and clear capacity
+              forecasts.&rdquo;
+            </blockquote>
+            <figcaption className={styles.partnerQuoteFooter}>
+              <div className={styles.partnerQuoteAuthor}>
+                <span className={styles.partnerQuoteName}>Jiahui J.</span>
+                <span className={styles.partnerQuoteRole}>Head of Platform Engineering at Outtake</span>
+              </div>
+              <span
+                role="img"
+                aria-label="Outtake"
+                className={styles.partnerQuoteLogoMask}
+                style={{
+                  width: `${Math.round(22 * (137 / 25))}px`,
+                  WebkitMaskImage: `url(${outtakeLogoUrl})`,
+                  maskImage: `url(${outtakeLogoUrl})`,
+                }}
+              />
             </figcaption>
           </figure>
         </section>
