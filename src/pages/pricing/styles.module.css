@@ -275,7 +275,67 @@
 .addonSubtitle {
   font-size: 13px;
   color: var(--ifm-font-color-secondary);
-  margin: 0;
+  margin: 0 auto;
+  max-width: 720px;
+  line-height: 1.5;
+}
+
+.dblabPlansGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.dblabCard {
+  padding: 1.5rem;
+  border-radius: 8px;
+  background: var(--ifm-card-background-color);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s ease;
+}
+
+.dblabCard:hover {
+  border-color: var(--ifm-color-emphasis-400);
+}
+
+.dblabCard h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 0.35rem 0;
+  color: var(--ifm-heading-color);
+}
+
+.dblabSpec {
+  font-size: 12px;
+  color: var(--ifm-font-color-secondary);
+  margin: 0 0 0.75rem 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.dblabPriceBlock {
+  margin-bottom: 0.35rem;
+}
+
+.dblabStorageRate {
+  font-size: 12px;
+  color: var(--ifm-font-color-base);
+  margin: 0 0 0.25rem 0;
+  line-height: 1.4;
+}
+
+.dblabExampleTotal {
+  font-size: 12px;
+  color: var(--ifm-font-color-secondary);
+  margin: 0 0 1rem 0;
+  line-height: 1.4;
+}
+
+.dblabCard .addonFeatures {
+  flex-grow: 1;
 }
 
 .addonCards {
@@ -371,7 +431,19 @@
   padding: 2rem;
   border-radius: 8px;
   background: var(--ifm-color-emphasis-50);
+  border: 1px solid var(--ifm-color-emphasis-200);
   scroll-margin-top: 80px;
+}
+
+.dblabTableHeading {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+  color: var(--ifm-heading-color);
+}
+
+.dblabTableWrapper {
+  overflow-x: auto;
 }
 
 .dblabPricingToggle {
@@ -739,6 +811,10 @@
   .addonCards {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .dblabPlansGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 /* Mobile Comparison View - Hidden on desktop */
@@ -777,6 +853,10 @@
   }
 
   .addonCards {
+    grid-template-columns: 1fr;
+  }
+
+  .dblabPlansGrid {
     grid-template-columns: 1fr;
   }
 

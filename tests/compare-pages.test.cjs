@@ -110,11 +110,15 @@ test('prices in postgresai.json are the ones on the pricing page', () => {
   assert.match(listed('monitoring', 'Scale').price, /^\$512 /);
   assert.ok(pricingPage.includes("name: 'Scale', price: '$512'"), 'Scale is $512 on the pricing page');
 
-  assert.match(listed('branching', 'DBLab SE').price, /\$62\/month/);
-  assert.ok(pricingPage.includes('Starting at $62/mo'), 'DBLab SE starts at $62 on the pricing page');
-  assert.match(listed('branching', 'DBLab EE').notes, /\$0\.2662 per 100 GiB per hour/);
-  assert.ok(pricingPage.includes('$0.2662 / 100 GiB / h'), 'DBLab EE rate on the pricing page');
-  assert.ok(pricingPage.includes('Maximum database size 2000 GiB'), 'DBLab SE size limit on the pricing page');
+  const dblabCloud = require('../src/data/dblabCloudPlans.json');
+  assert.match(listed('branching', 'DBLab Cloud').price, /\$49\/month \+ \$0\.15\/GiB/);
+  assert.equal(dblabCloud.tiers[0].computePriceMonthly, 49, 'DBLab Cloud 2 vCPU / 8 GiB is $49/mo');
+  assert.equal(dblabCloud.tiers[1].computePriceMonthly, 99, 'DBLab Cloud 4 vCPU / 16 GiB is $99/mo');
+  assert.equal(dblabCloud.tiers[2].computePriceMonthly, 199, 'DBLab Cloud 8 vCPU / 32 GiB is $199/mo');
+  assert.equal(dblabCloud.storagePricePerGibMonth, 0.15, 'DBLab Cloud storage is $0.15/GiB/mo');
+  assert.ok(pricingPage.includes('dblabCloudPlans'), 'pricing page renders DBLab Cloud pricing data');
+  assert.match(listed('branching', 'Enterprise / Dedicated').price, /Contact us/);
+  assert.equal(dblabCloud.enterprise.priceLabel, 'Contact us', 'DBLab Enterprise is Contact us');
 
   assert.ok(plans.includes('"14 days"') && plans.includes('"13 months"'), 'retention in the plan matrix');
   const retention = us.kinds.monitoring.rows.find((r) => r.key === 'retention').us;

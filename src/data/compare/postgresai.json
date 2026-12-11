@@ -891,14 +891,14 @@
           "notes": "Open source, Apache 2.0; you run it"
         },
         {
-          "plan": "DBLab SE",
-          "price": "From $62/month",
-          "notes": "Billed hourly by machine size, plus your own cloud costs; 2,000 GiB limit; single user"
+          "plan": "DBLab Cloud",
+          "price": "From $49/month + $0.15/GiB",
+          "notes": "Managed on PostgresAI Cloud (Hetzner): 2 vCPU / 8 GiB ($49), 4 vCPU / 16 GiB ($99), 8 vCPU / 32 GiB ($199), scaling up to larger sizes, plus $0.15 / GiB / month storage (100 GiB on 2 vCPU / 8 GiB = $64/month)"
         },
         {
-          "plan": "DBLab EE",
-          "price": "Custom",
-          "notes": "Annual contract, from $0.2662 per 100 GiB per hour; unlimited database size, SSO"
+          "plan": "Enterprise / Dedicated",
+          "price": "Contact us",
+          "notes": "Dedicated AWS or GCP (from $149/$299/$599 + $0.20/GiB), PrivateLink, or BYOC self-hosted DBLab EE; unlimited database size, SSO"
         }
       ],
       "cta": [
@@ -1230,14 +1230,14 @@
           "notes": "Open source, Apache 2.0; you run it"
         },
         {
-          "plan": "DBLab SE",
-          "price": "From $62/month",
-          "notes": "Billed hourly by machine size, plus your own cloud costs; 2,000 GiB limit; single user"
+          "plan": "DBLab Cloud",
+          "price": "From $49/month + $0.15/GiB",
+          "notes": "Managed on PostgresAI Cloud (Hetzner): 2 vCPU / 8 GiB ($49), 4 vCPU / 16 GiB ($99), 8 vCPU / 32 GiB ($199), scaling up to larger sizes, plus $0.15 / GiB / month storage (100 GiB on 2 vCPU / 8 GiB = $64/month)"
         },
         {
-          "plan": "DBLab EE",
-          "price": "Custom",
-          "notes": "Annual contract, from $0.2662 per 100 GiB per hour; unlimited database size, SSO"
+          "plan": "Enterprise / Dedicated",
+          "price": "Contact us",
+          "notes": "Dedicated AWS or GCP (from $149/$299/$599 + $0.20/GiB), PrivateLink, or BYOC self-hosted DBLab EE; unlimited database size, SSO"
         }
       ],
       "cta": [

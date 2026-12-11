@@ -1,0 +1,76 @@
+{
+  "defaultProvider": "PostgresAI Cloud (Hetzner)",
+  "storagePricePerGibMonth": 0.15,
+  "storageUnit": "GiB",
+  "exampleStorageGib": 100,
+  "consoleUrl": "https://console.postgres.ai/",
+  "tiers": [
+    {
+      "id": "2vcpu-8gib",
+      "name": "2 vCPU / 8 GiB",
+      "vcpus": 2,
+      "ramGib": 8,
+      "computePriceMonthly": 49,
+      "exampleTotalMonthly": 64,
+      "description": "Staging and parallel AI agent branches",
+      "features": [
+        "Managed on PostgresAI Cloud (Hetzner)",
+        "Zero-copy branching in seconds",
+        "Parallel clones for AI agents and CI/CD",
+        "No manual VM setup"
+      ],
+      "cta": "Deploy in Console",
+      "ctaLink": "https://console.postgres.ai/"
+    },
+    {
+      "id": "4vcpu-16gib",
+      "name": "4 vCPU / 16 GiB",
+      "vcpus": 4,
+      "ramGib": 16,
+      "computePriceMonthly": 99,
+      "exampleTotalMonthly": 114,
+      "description": "Multiple concurrent branches and CI runs",
+      "features": [
+        "Managed on PostgresAI Cloud (Hetzner)",
+        "Zero-copy branching in seconds",
+        "Parallel clones for AI agents and CI/CD",
+        "More headroom for staging workloads"
+      ],
+      "cta": "Deploy in Console",
+      "ctaLink": "https://console.postgres.ai/"
+    },
+    {
+      "id": "8vcpu-32gib",
+      "name": "8 vCPU / 32 GiB",
+      "vcpus": 8,
+      "ramGib": 32,
+      "computePriceMonthly": 199,
+      "exampleTotalMonthly": 214,
+      "description": "Heavy agent runs and larger working sets",
+      "features": [
+        "Managed on PostgresAI Cloud (Hetzner)",
+        "Zero-copy branching in seconds",
+        "Heavy parallel agent runs and migration tests",
+        "Higher RAM for large working sets"
+      ],
+      "cta": "Deploy in Console",
+      "ctaLink": "https://console.postgres.ai/"
+    }
+  ],
+  "enterprise": {
+    "id": "enterprise",
+    "name": "16+ vCPU / Dedicated",
+    "spec": "16+ vCPU / 64+ GiB · AWS · GCP · PrivateLink · BYOC",
+    "priceLabel": "Contact us",
+    "dedicatedSummary": "Larger sizes scale up on demand; AWS/GCP from $149 / $299 / $599 + $0.20 / GiB",
+    "description": "Larger instance sizes, dedicated clouds, or self-hosted EE",
+    "features": [
+      "16 vCPU / 64 GiB, 32 vCPU / 128 GiB, and larger sizes",
+      "AWS and GCP dedicated cloud deployments",
+      "PrivateLink and BYOC (self-hosted DBLab EE)",
+      "Multi-user SSO, unlimited database size, and SLA support"
+    ],
+    "cta": "Contact us",
+    "ctaLink": "mailto:sales@postgres.ai"
+  }
+}
