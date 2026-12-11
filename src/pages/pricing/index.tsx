@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import Link from '@docusaurus/Link'
 import Layout from '@theme/Layout'
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 
 import styles from './styles.module.css'
 import monitoringPlans from '../../data/monitoringPlans.json'
-
-const MONTHLY_HOURS = 730
+import dblabCloudPlans from '../../data/dblabCloudPlans.json'
 
 const CheckIcon = () => (
   <svg role="img" aria-label="Included" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -373,24 +371,7 @@ const features: FeatureRow[] = monitoringPlans.flatMap(group => [
 ])
 
 const Pricing = () => {
-  const { siteConfig } = useDocusaurusContext()
-  const { customFields } = siteConfig
-  const { apiUrlPrefix } = customFields
-  const [isLoading, setIsLoading] = useState(true)
-  const [tableData, setTableData] = useState([])
   const [selectedPlanIndex, setSelectedPlanIndex] = useState(2) // Default to Scale
-  const [isDblabPricingExpanded, setIsDblabPricingExpanded] = useState(false)
-
-  useEffect(() => {
-    fetch(
-      `${apiUrlPrefix}/cloud_instances?cloud_provider=eq.gcp&only_in_regions&only_in_regions=ov.%7Ball,northamerica-northeast1%7D&order=vcpus.asc,ram_gib.asc`,
-    )
-      .then((response) => response.json())
-      .then((data) => {
-        setTableData(data)
-        setIsLoading(false)
-      })
-  }, [])
 
   return (
     <Layout
@@ -553,161 +534,125 @@ const Pricing = () => {
             can query the metrics with SQL: <code>npx pgai mon sql</code>.</p>
         </section>
 
-        {/* DBLab Add-on Section */}
-        <section className={styles.addonSection}>
+        {/* DBLab Cloud Section */}
+        <section className={styles.addonSection} id="dblab-pricing" aria-labelledby="dblab-cloud-title">
           <div className={styles.addonHeader}>
-            <h2 className={styles.sectionTitle}>Add-on: DBLab Engine</h2>
+            <h2 id="dblab-cloud-title" className={styles.sectionTitle}>DBLab Cloud</h2>
             <p className={styles.addonSubtitle}>
-              Thin cloning for Postgres — instant database branches for development, testing, and CI/CD
+              Production-like staging and instant thin clones for parallel AI agents (<code>git worktree</code> for Postgres). Zero-copy branching in seconds, with no manual VM setup.
             </p>
           </div>
 
-          <div className={styles.addonCards}>
-            <div className={styles.addonCard}>
-              <h3>DBLab SE (Standard)</h3>
-              <ul className={styles.addonFeatures}>
-                <li>Unlimited DB branching and cloning</li>
-                <li>Automated data refresh on schedule</li>
-                <li>Fast and easy setup, takes just a few minutes</li>
-                <li>Various sources: AWS RDS, Aurora, GCP CloudSQL, Supabase, Timescale</li>
-                <li>Maximum database size 2000 GiB</li>
-                <li>Single user / API key</li>
-                <li>Max. response time: 3 business days</li>
-              </ul>
-              <div className={styles.addonPricing}>
-                <span className={styles.addonPrice}>Starting at $62/mo</span>
-                <a href="#dblab-pricing" className={styles.addonLink}>View pricing details</a>
+          <div className={styles.dblabPlansGrid}>
+            {dblabCloudPlans.tiers.map((tier) => (
+              <div key={tier.id} className={styles.dblabCard}>
+                <h3>{tier.name}</h3>
+                <p className={styles.dblabSpec}>{tier.description}</p>
+                <div className={styles.dblabPriceBlock}>
+                  <span className={styles.priceValue}>${tier.computePriceMonthly}</span>
+                  <span className={styles.pricePeriod}>/mo</span>
+                </div>
+                <p className={styles.dblabStorageRate}>
+                  + ${dblabCloudPlans.storagePricePerGibMonth.toFixed(2)} / {dblabCloudPlans.storageUnit} / mo storage
+                </p>
+                <p className={styles.dblabExampleTotal}>
+                  Example: {dblabCloudPlans.exampleStorageGib} {dblabCloudPlans.storageUnit} = ${tier.exampleTotalMonthly}/mo
+                </p>
+                <ul className={styles.addonFeatures}>
+                  {tier.features.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <a
+                  className={styles.addonCta}
+                  href={tier.ctaLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {tier.cta}
+                </a>
               </div>
-              <a
-                className={styles.addonCta}
-                href="https://console.postgres.ai/"
-                target="_blank"
-              >
-                Set up in 3 minutes
-              </a>
-            </div>
+            ))}
 
-            <div className={styles.addonCard}>
-              <h3>DBLab EE (Enterprise)</h3>
-              <ul className={styles.addonFeatures}>
-                <li>Multi-user SSO</li>
-                <li>Unlimited database size</li>
-                <li>Advanced access control</li>
-                <li>Automated database testing in CI/CD pipelines</li>
-                <li>SQL optimization tooling and workflow</li>
-                <li>Unlimited Slack or Zoom support</li>
-                <li>Max. response time: 1 business day</li>
-              </ul>
-              <div className={styles.addonPricing}>
-                <span className={styles.addonPrice}>Custom pricing</span>
-                <span className={styles.addonNote}>Annual contract, starts from $0.2662 / 100 GiB / h</span>
+            <div className={styles.dblabCard}>
+              <h3>{dblabCloudPlans.enterprise.name}</h3>
+              <p className={styles.dblabSpec}>{dblabCloudPlans.enterprise.spec}</p>
+              <div className={styles.dblabPriceBlock}>
+                <span className={styles.priceValue}>{dblabCloudPlans.enterprise.priceLabel}</span>
               </div>
+              <p className={styles.dblabStorageRate}>Larger sizes, dedicated cloud, or self-hosted DBLab EE</p>
+              <p className={styles.dblabExampleTotal}>{dblabCloudPlans.enterprise.dedicatedSummary}</p>
+              <ul className={styles.addonFeatures}>
+                {dblabCloudPlans.enterprise.features.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
               <a
                 className={styles.addonCta}
-                href="mailto:sales@postgres.ai"
+                href={dblabCloudPlans.enterprise.ctaLink}
               >
-                Contact us
-              </a>
-            </div>
-
-            <div className={styles.addonCard}>
-              <h3>"Booster" add-on</h3>
-              <ul className={styles.addonFeatures}>
-                <li>One-time package delivering Enterprise-level support</li>
-                <li>Unlimited Slack communications</li>
-                <li>1 hour live training (Zoom)</li>
-                <li>Custom-built Docker images upon request</li>
-                <li>Max. response time: 1 business day</li>
-              </ul>
-              <div className={styles.addonPricing}>
-                <span className={styles.addonPrice}>$4,500 for 3 months</span>
-              </div>
-              <a
-                className={styles.addonCta}
-                href="mailto:sales@postgres.ai"
-              >
-                Contact us
+                {dblabCloudPlans.enterprise.cta}
               </a>
             </div>
           </div>
 
-          {/* DBLab Pricing Table */}
-          <div className={styles.dblabPricingSection} id="dblab-pricing">
-            <button 
-              className={styles.dblabPricingToggle}
-              onClick={() => setIsDblabPricingExpanded(!isDblabPricingExpanded)}
-              aria-expanded={isDblabPricingExpanded}
-            >
-              <span>DBLab SE pricing by instance size</span>
-              <span className={`${styles.dblabPricingArrow} ${isDblabPricingExpanded ? styles.dblabPricingArrowOpen : ''}`}>
-                ▼
-              </span>
-            </button>
-            
-            {isDblabPricingExpanded && (
-              <>
-                <p className={styles.dblabPricingNote}>
-                  DBLab SE can be installed on any cloud or on-premises environment.
-                </p>
-                {isLoading ? (
-                  <div className={styles.loadingContainer}>
-                    <div className={styles.loadingSpinner} />
-                  </div>
-                ) : (
-                  <table className={styles.dblabTable}>
-                    <thead>
-                      <tr>
-                        <th>Size</th>
-                        <th>vCPUs</th>
-                        <th>RAM, GiB</th>
-                        <th>Per hour</th>
-                        <th>Per month ({MONTHLY_HOURS}h)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {tableData.map((item, index) => (
-                        <tr key={index}>
-                          <td>{item.api_name}</td>
-                          <td>{item.vcpus}</td>
-                          <td>{item.ram_gib}</td>
-                          <td>
-                            {item.native_reference_price_currency}
-                            {item.dle_se_price_hourly}
-                          </td>
-                          <td>
-                            {item.native_reference_price_currency}
-                            {(Number(item.dle_se_price_hourly) * MONTHLY_HOURS).toFixed(2)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </>
-            )}
+          {/* DBLab Cloud Pricing Breakdown */}
+          <div className={styles.dblabPricingSection}>
+            <h3 className={styles.dblabTableHeading}>DBLab Cloud pricing by instance size</h3>
+            <p className={styles.dblabPricingNote}>
+              Self-serve instances deploy on {dblabCloudPlans.defaultProvider} in the PostgresAI Console and scale up to larger vCPU / GiB configurations as needed. Dedicated AWS, GCP, PrivateLink, and BYOC deployments are available on Enterprise.
+            </p>
+            <div className={styles.dblabTableWrapper}>
+              <table className={styles.dblabTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">Instance size</th>
+                    <th scope="col">Compute price</th>
+                    <th scope="col">Storage price</th>
+                    <th scope="col">Example ({dblabCloudPlans.exampleStorageGib} {dblabCloudPlans.storageUnit})</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dblabCloudPlans.tiers.map((tier) => (
+                    <tr key={tier.id}>
+                      <td>{tier.name} RAM</td>
+                      <td>${tier.computePriceMonthly} / month</td>
+                      <td>${dblabCloudPlans.storagePricePerGibMonth.toFixed(2)} / {dblabCloudPlans.storageUnit} / month</td>
+                      <td>${tier.exampleTotalMonthly} / month</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td>16 vCPU / 64 {dblabCloudPlans.storageUnit} RAM and larger</td>
+                    <td>Scales up by instance size</td>
+                    <td>${dblabCloudPlans.storagePricePerGibMonth.toFixed(2)} / {dblabCloudPlans.storageUnit} / month</td>
+                    <td>Custom</td>
+                  </tr>
+                  <tr>
+                    <td>Dedicated AWS, GCP, PrivateLink, or BYOC</td>
+                    <td>Contact us (dedicated AWS/GCP from $149 / $299 / $599)</td>
+                    <td>From $0.20 / {dblabCloudPlans.storageUnit} / month</td>
+                    <td>Custom</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
             <div className={styles.dblabNotes}>
-              <h4>How it works:</h4>
+              <h4>How DBLab Cloud works:</h4>
               <ul>
                 <li>
-                  DBLab SE is built using open-source components. You install it to
-                  <em> your</em> infrastructure. You pay PostgresAI for support,
-                  guaranteed packaging quality, and keeping the product up-to-date.
+                  Self-serve instances run on {dblabCloudPlans.defaultProvider} by default. Provisioning happens in the PostgresAI Console with no manual VM or ZFS setup.
                 </li>
                 <li>
-                  You can use your own hardware — select the "BYOM" ("Bring Your Own Machine") 
-                  option when setting up DBLab SE.
+                  Each clone shares the base data directory via copy-on-write, so parallel AI agents, developers, and CI jobs get isolated Postgres branches in seconds without duplicating storage.
                 </li>
                 <li>
-                  For AWS, GCP, DigitalOcean, and Hetzner.Cloud, there is a simpler setup 
-                  available in the PostgresAI Console. Cloud resource costs are paid directly 
-                  to your cloud provider.
+                  You pay a flat monthly compute rate plus ${dblabCloudPlans.storagePricePerGibMonth.toFixed(2)} / {dblabCloudPlans.storageUnit} / month for provisioned storage. For example, a 2 vCPU / 8 {dblabCloudPlans.storageUnit} instance with {dblabCloudPlans.exampleStorageGib} {dblabCloudPlans.storageUnit} storage costs $64 / month.
                 </li>
                 <li>
-                  Pricing is based on compute capacity, not database size. There is a 2000 GiB 
-                  limit per instance — <a href="mailto:sales@postgres.ai">contact us</a> for larger databases.
+                  Configurations are not capped at 8 vCPU. Larger sizes (16 vCPU / 64 {dblabCloudPlans.storageUnit}, 32 vCPU / 128 {dblabCloudPlans.storageUnit}, and above) scale up on demand. Need AWS, GCP, PrivateLink, or Bring Your Own Cloud (BYOC / self-hosted DBLab EE)?{' '}
+                  <a href="mailto:sales@postgres.ai">Contact us</a> for dedicated cloud deployment and Enterprise terms.
                 </li>
-                <li>Billing is calculated hourly. You're not billed when your instance is off.</li>
               </ul>
             </div>
           </div>

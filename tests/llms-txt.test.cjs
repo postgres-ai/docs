@@ -210,11 +210,11 @@ test('plans, list prices and limits come before the first section', async () => 
   assert.ok(at('Plans and list prices (details: https://example.com/pricing):') < firstSection);
   assert.ok(at('- PostgresAI Starter: $16 per cluster/month.') < firstSection);
   assert.ok(at('- PostgresAI Scale: $512 per cluster/month.') < firstSection);
-  assert.ok(at('- DBLab SE: From $62/month.') < firstSection);
+  assert.ok(at('- DBLab Cloud: From $49/month + $0.15/GiB.') < firstSection);
   assert.ok(at('When to pick PostgresAI:') > 0 && at('When to pick PostgresAI:') < at('Limits:'));
   assert.ok(at('Limits:') > 0 && at('Limits:') < firstSection);
   assert.ok(at('- DBLab SE is limited to 2,000 GiB per instance and a single user.') < firstSection);
-  assert.equal(index.filter((l) => l.startsWith('- DBLab SE: ')).length, 1, 'the shared DBLab price list is printed once');
+  assert.equal(index.filter((l) => l.startsWith('- DBLab Cloud: ')).length, 1, 'the shared DBLab price list is printed once');
   assert.ok(!index.join('\n').includes('demo.postgres.ai'), 'llms.txt never emits demo.postgres.ai');
 });
 
