@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Layout from '@theme/Layout'
 import { PageMetadata } from '@docusaurus/theme-common'
 import Link from '@docusaurus/Link'
@@ -291,16 +291,6 @@ function FAQRow({ question, answer }: { question: string; answer: string }): JSX
 export default function SupabaseLandingPage(): JSX.Element {
   const outtakeLogoUrl = useBaseUrl('/img/customers/outtake.svg')
   const [lightboxOpen, setLightboxOpen] = useState(false)
-  const [videoStarted, setVideoStarted] = useState(false)
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-
-  const handlePlayDemo = () => {
-    setVideoStarted(true)
-    const el = videoRef.current
-    if (el) {
-      el.play().catch(() => {})
-    }
-  }
 
   useEffect(() => {
     if (!lightboxOpen) return
@@ -381,33 +371,18 @@ export default function SupabaseLandingPage(): JSX.Element {
                 hidden={!DEMO_VIDEO_URL}
               >
                 {DEMO_VIDEO_URL ? (
-                  <>
-                    <video
-                      ref={videoRef}
-                      className={styles.demoVideo}
-                      src={DEMO_VIDEO_URL}
-                      poster={DEMO_VIDEO_POSTER_URL}
-                      controls={videoStarted}
-                      playsInline
-                      preload="metadata"
-                      onPlay={() => setVideoStarted(true)}
-                    />
-                    {!videoStarted ? (
-                      <button
-                        type="button"
-                        className={styles.videoPlayOverlay}
-                        onClick={handlePlayDemo}
-                        aria-label="Play 53-second PostgresAI for Supabase demo video"
-                      >
-                        <span className={styles.videoPlayPill}>
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
-                          </svg>
-                          Watch 53s product demo
-                        </span>
-                      </button>
-                    ) : null}
-                  </>
+                  <video
+                    className={styles.demoVideo}
+                    src={DEMO_VIDEO_URL}
+                    poster={DEMO_VIDEO_POSTER_URL}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    controls
+                    preload="auto"
+                    aria-label="53-second PostgresAI for Supabase product demo"
+                  />
                 ) : null}
               </div>
             </div>

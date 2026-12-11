@@ -482,6 +482,9 @@ module.exports = {
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          // Partner landing page shortlinks
+          { from: '/partner/supabase', to: '/supabase' },
+          { from: '/partner/clickhouse', to: '/clickhouse' },
           // Retired monitoring product page.
           { from: '/products/postgres-ai-monitoring', to: '/products/monitoring/' },
           // Blog post URL improvements
