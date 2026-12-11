@@ -191,7 +191,7 @@ sudo sed -i 's/snapshot_autoextend_percent.*/snapshot_autoextend_percent = 20/g'
 
 ## Step 2. Configure and launch the DBLab Engine
 :::caution
-To make your work with the DBLab Engine API secure, do not open the DBLab Engine API and Postgres clone ports to the public; instead, use a VPN or SSH port forwarding. It is also a good idea to encrypt all traffic: for Postgres clones, set up SSL in the configuration files; and for the DBLab Engine API, install and configure NGINX with a self-signed SSL certificate. See [How to secure DBLab Engine](/docs/dblab-howtos/administration/engine-secure).
+To make your work with the DBLab Engine API secure, do not open the DBLab Engine API and Postgres clone ports to the public; instead, use private networking, SSH port forwarding, or [Teleport integration](/docs/dblab-howtos/administration/teleport-integration). See [Platform security](/docs/platform/security) for the full security model.
 :::
 
 ### Prepare database data directory

@@ -171,7 +171,7 @@ const SecurityPage: React.FC = () => {
           <p>
             Full detail — architecture, customer data handling, and the security
             model for self-managed installations — is in the{' '}
-            <a href="/docs/platform/security">DBLab Platform security</a>{' '}
+            <a href="/docs/platform/security">PostgresAI Platform security</a>{' '}
             documentation.
           </p>
           <p>
