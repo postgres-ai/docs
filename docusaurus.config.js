@@ -518,14 +518,14 @@ module.exports = {
           { from: '/docs/how-to-guides/administration', to: '/docs/dblab-howtos' },
           { from: '/docs/how-to-guides/administration/index', to: '/docs/dblab-howtos' },
           { from: '/docs/how-to-guides/administration/add-disk-space-to-zfs-pool', to: '/docs/dblab-howtos/administration/add-disk-space-to-zfs-pool' },
-          { from: '/docs/how-to-guides/administration/ci-observer-postgres-log-masking', to: '/docs/dblab-howtos/administration/ci-observer-postgres-log-masking' },
+          { from: '/docs/how-to-guides/administration/ci-observer-postgres-log-masking', to: '/docs/reference-guides/database-lab-engine-configuration-reference#section-observer-ci-observer-configuration' },
           { from: '/docs/how-to-guides/administration/engine-manage', to: '/docs/dblab-howtos/administration/engine-manage' },
-          { from: '/docs/how-to-guides/administration/engine-secure', to: '/docs/dblab-howtos/administration/engine-secure' },
-          { from: '/docs/how-to-guides/administration/install-database-lab-with-terraform', to: '/docs/dblab-howtos/administration/install-database-lab-with-terraform' },
+          { from: '/docs/how-to-guides/administration/engine-secure', to: '/docs/platform/security' },
+          { from: '/docs/how-to-guides/administration/install-database-lab-with-terraform', to: '/docs/dblab-howtos/administration/install-dle-from-postgres-ai' },
           { from: '/docs/how-to-guides/administration/install-dle-from-aws-marketplace', to: '/docs/dblab-howtos/administration/install-dle-from-aws-marketplace' },
           { from: '/docs/how-to-guides/administration/install-dle-from-postgres-ai', to: '/docs/dblab-howtos/administration/install-dle-from-postgres-ai' },
           { from: '/docs/how-to-guides/administration/install-dle-manually', to: '/docs/dblab-howtos/administration/install-dle-manually' },
-          { from: '/docs/how-to-guides/administration/joe-manage', to: '/docs/dblab-howtos/administration/joe-manage' },
+          { from: '/docs/how-to-guides/administration/joe-manage', to: '/docs/postgresai-howtos/joe-cli' },
           { from: '/docs/how-to-guides/administration/logical-full-refresh', to: '/docs/dblab-howtos/administration/logical-full-refresh' },
           { from: '/docs/how-to-guides/administration/postgresql-configuration', to: '/docs/dblab-howtos/administration/postgresql-configuration' },
           { from: '/docs/how-to-guides/administration/run-database-lab-on-mac', to: '/docs/dblab-howtos/administration/run-database-lab-on-mac' },
@@ -568,23 +568,23 @@ module.exports = {
           { from: '/docs/how-to-guides/snapshots/create-snapshot', to: '/docs/dblab-howtos/snapshots/create-snapshot' },
           { from: '/docs/how-to-guides/snapshots/delete-snapshot', to: '/docs/dblab-howtos/snapshots/delete-snapshot' },
           
-          // Joe Bot redirects
-          { from: '/docs/how-to-guides/joe-bot', to: '/docs/dblab-howtos' },
-          { from: '/docs/how-to-guides/joe-bot/index', to: '/docs/dblab-howtos' },
-          { from: '/docs/how-to-guides/joe-bot/count-rows', to: '/docs/dblab-howtos/joe-bot/count-rows' },
-          { from: '/docs/how-to-guides/joe-bot/create-index', to: '/docs/dblab-howtos/joe-bot/create-index' },
-          { from: '/docs/how-to-guides/joe-bot/get-database-table-index-size', to: '/docs/dblab-howtos/joe-bot/get-database-table-index-size' },
-          { from: '/docs/how-to-guides/joe-bot/get-query-plan', to: '/docs/dblab-howtos/joe-bot/get-query-plan' },
-          { from: '/docs/how-to-guides/joe-bot/query-activity-and-termination', to: '/docs/dblab-howtos/joe-bot/query-activity-and-termination' },
-          { from: '/docs/how-to-guides/joe-bot/reset-session', to: '/docs/dblab-howtos/joe-bot/reset-session' },
-          { from: '/docs/how-to-guides/joe-bot/sql-optimization-history', to: '/docs/dblab-howtos/joe-bot/sql-optimization-history' },
-          { from: '/docs/how-to-guides/joe-bot/visualize-query-plan', to: '/docs/dblab-howtos/joe-bot/visualize-query-plan' },
-          
+          // Joe Bot redirects (superseded by pgai joe CLI)
+          { from: '/docs/how-to-guides/joe-bot', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/index', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/count-rows', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/create-index', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/get-database-table-index-size', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/get-query-plan', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/query-activity-and-termination', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/reset-session', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/sql-optimization-history', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/visualize-query-plan', to: '/docs/postgresai-howtos/joe-cli' },
+
           // Platform redirects
           { from: '/docs/how-to-guides/platform', to: '/docs/dblab-howtos' },
           { from: '/docs/how-to-guides/platform/index', to: '/docs/dblab-howtos' },
           { from: '/docs/how-to-guides/platform/audit-logs', to: '/docs/dblab-howtos/platform/audit-logs' },
-          { from: '/docs/how-to-guides/platform/onboarding', to: '/docs/dblab-howtos/platform/onboarding' },
+          { from: '/docs/how-to-guides/platform/onboarding', to: '/docs/dblab-howtos/platform/start-using-platform' },
           { from: '/docs/how-to-guides/platform/start-using-platform', to: '/docs/dblab-howtos/platform/start-using-platform' },
           { from: '/docs/how-to-guides/platform/tokens', to: '/docs/dblab-howtos/platform/tokens' },
           
@@ -628,7 +628,7 @@ module.exports = {
           { from: '/docs/guides/cloning', to: '/docs/dblab-howtos' },
           { from: '/docs/guides/joe-bot', to: '/docs/dblab-howtos' },
           { from: '/docs/guides/platform', to: '/docs/dblab-howtos' },
-          { from: '/docs/tutorials/onboarding', to: '/docs/dblab-howtos/platform/onboarding' },
+          { from: '/docs/tutorials/onboarding', to: '/docs/dblab-howtos/platform/start-using-platform' },
           { from: '/support', to: '/contact/' },
           {
             from: '/docs/how-to-guides/administration/machine-setup',
@@ -645,7 +645,27 @@ module.exports = {
           {
             from: '/blog/20250725-selft-driving-postgres',
             to: '/blog/20250725-self-driving-postgres'
-          }
+          },
+
+          // Pruned outdated DBLab and legacy Joe Bot docs
+          { from: '/docs/all-features', to: '/pricing' },
+          { from: '/docs/data-access', to: '/docs/database-lab' },
+          { from: '/docs/data-recovery', to: '/docs/database-lab' },
+          { from: '/docs/joe-bot/example', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/administration/engine-secure', to: '/docs/platform/security' },
+          { from: '/docs/dblab-howtos/administration/ci-observer-postgres-log-masking', to: '/docs/reference-guides/database-lab-engine-configuration-reference#section-observer-ci-observer-configuration' },
+          { from: '/docs/dblab-howtos/administration/install-database-lab-with-terraform', to: '/docs/dblab-howtos/administration/install-dle-from-postgres-ai' },
+          { from: '/docs/dblab-howtos/administration/joe-manage', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/platform/onboarding', to: '/docs/dblab-howtos/platform/start-using-platform' },
+          { from: '/docs/dblab-howtos/joe-bot', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/joe-bot/count-rows', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/joe-bot/create-index', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/joe-bot/get-database-table-index-size', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/joe-bot/get-query-plan', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/joe-bot/query-activity-and-termination', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/joe-bot/reset-session', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/joe-bot/sql-optimization-history', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/joe-bot/visualize-query-plan', to: '/docs/postgresai-howtos/joe-cli' }
         ],
       },
     ],

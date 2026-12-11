@@ -69,8 +69,8 @@ Human or agent, the same rule applies: review the evidence and approve the chang
       <h3>Security</h3>
       <ul>
         <li><a href='/docs/platform/security'>Platform security</a></li>
-        <li><a href='/docs/database-lab/masking'>Data masking setup & configuration</a></li>
-        <li><a href='/docs/dblab-howtos/administration/engine-secure'>How to make work with Database Lab secure</a></li>
+        <li><a href='/docs/monitoring/advanced/security'>Monitoring security</a></li>
+        <li><a href='/docs/database-lab/masking'>Data masking and obfuscation</a></li>
       </ul>
     </td>
     <td>

@@ -1,6 +1,6 @@
 ---
 title: Joe bot
-sidebar_label: Overview
+pagination_label: Joe bot
 slug: /joe-bot
 ---
 
@@ -24,7 +24,7 @@ This process is fully automated and takes only a few seconds, even for multi-ter
 ## Features
 - "Serverless EXPLAIN": engineers do not need to worry about the provisioning of independent database clones. The process is fully automated, so all the work looks like requests to analyze some query execution plan or modify database schema – and Joe takes care of it, ensuring that delivered results are identical to production.
 - PostgreSQL versions 10 through 18 are supported.
-- Currently, Joe is provided in the form of Slack chatbot.
+- Use Joe with the [`pgai joe`](/docs/postgresai-howtos/joe-cli) CLI or in the PostgresAI Console.
 - The provisioning of a new clone takes only a few seconds, regardless of the database size.
 - Each database clone is fully independent, so developers do not interfere with each other and do not need to wait.
 - Users do not have direct access to the data, working only with metadata (viewing schema, database sizes, query performance metrics, and execution plans),

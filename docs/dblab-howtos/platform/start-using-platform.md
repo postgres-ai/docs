@@ -1,19 +1,17 @@
 ---
-title: Start using Database Lab (PostgresAI) Platform
+title: Start using PostgresAI Platform
 sidebar_label: Start using Platform
-description: "Sign in to the PostgresAI Platform, create or join an organization, and choose how to begin: the Database Lab tutorial or the postgres-checkup tool."
+description: Sign in to the PostgresAI Console, create or join an organization, and connect PostgresAI monitoring or DBLab Engine.
 ---
 
-[Enter PostgresAI](https://postgres.ai/signin/) using one of the following supported ways to authenticate: Google, LinkedIn, GitLab, GitHub.
+Sign in to the [PostgresAI Console](https://console.postgres.ai/) using Google, GitHub, GitLab, or LinkedIn. By creating an account, you agree to the [PostgresAI Terms of Service](/tos/).
 
-When you do it for the first time, make sure to read and comply with [PostgresAI Terms of Service](https://postgres.ai/tos/).
+Create a new organization (representing your team or company), or ask a colleague to invite you to an existing one. All instances, tokens, monitoring data, and Issues live inside an organization.
 
-Once you are in, you can create an organization (or use an automatically generated one). Alternatively, you can ask your colleague, who is already using PostgresAI, to invite you to an existing organization. In the latter case, you will receive an email with a link that lets you join that organization.
+From there, pick your starting point:
 
-Organizations on the PostgresAI platform can be considered as teams or companies. All activities happen in the context of an organization.
+1. **PostgresAI monitoring:** Connect a Postgres cluster in minutes for continuous observability and daily checkups — see [Install monitoring from Console](/docs/postgresai-howtos/install-postgres-ai-monitoring-from-postgresai-console).
+2. **DBLab Engine:** Provision instant thin clones for development, migration testing, and query tuning — see [Install DBLab from Console](/docs/dblab-howtos/administration/install-dle-from-postgres-ai) or the [DBLab tutorial](/docs/tutorials/database-lab-tutorial).
+3. **CLI and AI agents:** Authenticate with `npx pgai auth login` to use [`pgai` CLI](/docs/postgresai-howtos/postgresai-cli), [`pgai joe`](/docs/postgresai-howtos/joe-cli), and [MCP](/docs/postgresai-howtos/how-to-install-mcp).
 
-To start using PostgresAI, you can choose one of two options:
-1. Read and follow the [Database Lab Tutorial](/docs/tutorials/database-lab-tutorial) that covers Database Lab server installation, database generation, snapshotting, and client CLI install and usage
-1. Install `postgres-checkup` tool to automatically check the health of one of your Postgres setups
-
-Both solutions can be integrated with PostgresAI GUI, so you will have all the metadata collected in centralized storage. Note that PostgresAI does not connect to your databases, and only metadata is transferred to PostgresAI storage. This metadata contains technical details about your database operations. This metadata is encrypted and stored securely and transferred using secure methods (HTTPS). If you have any concerns, please reach out to [PostgresAI support](https://postgres.ai/contact/).
+Self-hosted monitoring and DBLab keep database access inside your network; hosted monitoring connects with a read-only role and collects metadata only without reading table rows. Observed DBLab sessions (DB Migration Checker) send Postgres logs to the Platform. See [Platform security](/docs/platform/security) for details, or [contact us](/contact/) if you have questions.

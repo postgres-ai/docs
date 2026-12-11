@@ -421,7 +421,7 @@ retention:
 ## Section `observer`: CI Observer configuration
 CI Observer helps verify database schema changes (database migrations) automatically in CI/CD pipelines. Available on the PostgresAI Platform.
 
-- `replacementRules` (key-value, optional) - set up rules based on regular expressions (a pair of values `"regexp":"replace"`; to check syntax, use [this document](https://github.com/google/re2/wiki/Syntax )) for Postgres logs that will be sent to the Platform when running Observed Sessions; this helps ensure that sensitive data is masked properly and it doesn't leave the origin
+- `replacementRules` (key-value, optional) - maps [regular expressions](https://github.com/google/re2/wiki/Syntax) to replacement strings (`"regexp": "replace"`). DBLab applies the rules to the CSV log fields listed below before uploading observed-session logs to the Platform. Artifacts are uploaded separately without these replacements, so artifacts such as `log_errors` can still contain sensitive values.
 
 ### Log fields affected
 Replacement rules apply to the following PostgreSQL log fields: `message`, `detail`, `hint`, `internal_query`, `query`

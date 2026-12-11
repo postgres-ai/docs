@@ -126,13 +126,7 @@ module.exports = {
       "database-lab/masking",
       "database-lab/db-migration-checker",
       "database-lab/telemetry",
-      {
-        type: "category",
-        label: "Joe bot",
-        items: [
-          "joe-bot/index",
-          "joe-bot/example",
-        ]},
+      { type: "doc", id: "joe-bot/index", label: "Joe bot" },
       {
         type: "category",
         label: "Platform (SaaS)",
@@ -157,11 +151,8 @@ module.exports = {
           "dblab-howtos/administration/run-database-lab-on-mac",
           "dblab-howtos/administration/postgresql-configuration",
           "dblab-howtos/administration/engine-manage",
-          "dblab-howtos/administration/joe-manage",
-          "dblab-howtos/administration/engine-secure",
           "dblab-howtos/administration/teleport-integration",
           "dblab-howtos/administration/logical-full-refresh",
-          "dblab-howtos/administration/ci-observer-postgres-log-masking",
           "dblab-howtos/administration/add-disk-space-to-zfs-pool",
           {
             "Data sources": [
@@ -206,23 +197,10 @@ module.exports = {
           "dblab-howtos/snapshots/delete-snapshot",
         ]},
       {
-        "SQL optimization chatbot (Joe bot)": [
-          "dblab-howtos/joe-bot/index",
-          "dblab-howtos/joe-bot/get-query-plan",
-          "dblab-howtos/joe-bot/create-index",
-          "dblab-howtos/joe-bot/reset-session",
-          "dblab-howtos/joe-bot/query-activity-and-termination",
-          "dblab-howtos/joe-bot/visualize-query-plan",
-          "dblab-howtos/joe-bot/sql-optimization-history",
-          "dblab-howtos/joe-bot/count-rows",
-          "dblab-howtos/joe-bot/get-database-table-index-size",
-        ]},
-      {
         "Platform": [
           "dblab-howtos/platform/index",
           "dblab-howtos/platform/start-using-platform",
           "dblab-howtos/platform/tokens",
-          "dblab-howtos/platform/onboarding",
           "dblab-howtos/platform/audit-logs",
         ]},
     ],

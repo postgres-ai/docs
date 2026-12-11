@@ -1,101 +1,44 @@
 ---
-title: Database Lab data masking and obfuscation
+title: DBLab data masking and obfuscation
 sidebar_label: Data masking and obfuscation
-description: Strategies for data anonymization of PostgreSQL databases – build secure non-production environments.
+description: Mask or obfuscate PII in Postgres before provisioning DBLab thin clones, using anonymized dumps, snapshot-time SQL transforms, or DBLab 5 unified logical CDC masking.
 keywords:
   - "PostgreSQL masking"
   - "Postgres data obfuscation"
   - "Postgres data anonymization"
-  - "database lab anonymization"
-  - "database lab masking"
-  - "dynamic data masking"
-  - "PostgreSQL GDPR"
-  - "PostgreSQL CCPA"
-  - "PostgreSQL PII data compliance"
+  - "DBLab masking"
+  - "PostgreSQL PII compliance"
 ---
 
-:::tip DBLab 5 beta: unified masking and logical CDC
-In DBLab 5 pre-release, a built-in Go masking engine unified with continuous `pgoutput` logical replication (CDC) adds deterministic AES-Feistel key-preserving transforms, `drop_column`, `fail_closed` new-column quarantine, and zero C extensions on managed Postgres (AWS RDS, Aurora, Supabase, Cloud SQL). No `pgai` build on npm has the DBLab 5 commands yet. See [How to run logical CDC and PII masking](/docs/database-lab/how-to-logical-cdc-and-masking).
-:::
+DBLab Engine creates thin clones from a single underlying dataset on copy-on-write storage. If you mask or remove PII once before DBLab creates a snapshot, every developer, CI job, and AI agent clone created from that snapshot gets the masked data. In-place transforms can leave original values in old row versions on disk. When residual PII is not acceptable, load an anonymized dump.
 
-## Data masking: "pre-masking"
-Allows setting up dynamic masking rules without actual data changes. According to these rules, PII (personally identifiable information) data is masked only when certain users access it.
+## Masking options in DBLab 4 (stable)
 
-### Pre-masking, option 1a: dump without PII directly from a production server
-Database Lab retrieves the data from production in the form of an anonymized logical dump. This approach requires additional masking set up on the primary production database. Dumping may happen on a replica.
+You define and enforce the masking rules yourself; DBLab 4 does not include automatic PII discovery. Two workflows are supported:
 
-![Pre-masking / Option 1a. Anonymized dump](/assets/masking-1a-dump.png)
+1. **Load an anonymized logical dump:** Generate the anonymized dump in the production environment and transfer only the sanitized archive to DBLab. Follow the [existing dump restore workflow](/docs/dblab-howtos/administration/data/dump#how-to-restore-from-an-already-existing-dump) with `logicalRestore` and `logicalSnapshot`. Leave `logicalDump` out of this job sequence. It clears its output directory before dumping the configured source with `pg_dump`. Generating the anonymized dump adds load and takes time.
+2. **Transform data during snapshot preparation:** Run SQL or [PostgreSQL Anonymizer](https://postgresql-anonymizer.readthedocs.io/en/stable/static_masking/) static masking before DBLab creates a snapshot. Put the SQL in [`logicalSnapshot.options.dataPatching.queryPreprocessing`](/docs/reference-guides/database-lab-engine-configuration-reference#job-logicalsnapshot) or [`physicalSnapshot.options.promotion.queryPreprocessing`](/docs/reference-guides/database-lab-engine-configuration-reference#job-physicalsnapshot). The `preprocessingScript` option runs a shell script on the host, not SQL.
 
-#### Pros
-- Very secure: PII is stored only on production and does not reach the DBLab Engine
-- In some cases, easier to set up: does not require an additional DBLab Engine
+   For physical snapshots, set `physicalSnapshot.options.promotion.enabled: true`. With promotion disabled (the default), DBLab can create a snapshot without running the masking SQL. On DBLab 4, restart DBLab Engine after changing the physical `queryPreprocessing` settings so the snapshot job loads them.
 
-#### Cons
-- May require installation of additional extensions on production servers.
-- Anonymization affects production servers' performance: increased disk IO, bloat growth and/or replication lags.
-- Data structure is not identical to production, making SQL troubleshooting and optimization less reliable.
+   An in-place `UPDATE` or `DELETE` leaves original row versions in table files, planner statistics (`pg_statistic`, `pg_statistic_ext_data`), and WAL files. Clone users are superusers by default and can read these files. To clean table files and planner statistics:
+   - Put the transforms in `queryPath` files and start every file with `\set ON_ERROR_STOP on` so a failed statement aborts snapshot preparation rather than shipping unmasked data.
+   - Add a last file that runs `VACUUM FULL` on the changed tables, `ANALYZE` on those tables, `VACUUM FULL pg_statistic`, `VACUUM FULL pg_statistic_ext_data` (Postgres 12 and later), and `CHECKPOINT`. Files run in name order. Do not put `VACUUM` in `inline`: `inline` runs as one transaction, and `VACUUM` fails there.
+   - Create a test clone from the newly prepared snapshot and verify the masked columns before granting user access. `pg_wal` in the snapshot can still hold earlier values. If residual PII on disk is unacceptable, use an anonymized logical dump.
+   - To limit filesystem access on clones, create clones with [restricted users](/docs/reference-guides/dblab-client-cli-reference#subcommand-create) (<code style={{whiteSpace: 'nowrap'}}>--restricted</code>).
 
-### Pre-masking, option 1b: anonymized dump using additional DBLab Engine
-DBLab Engine in the production infrastructure is used to create an anonymized dump. DBLab Engine in the test/dev/staging environment retrieves the data from the production in the form of an anonymized dump.
+In both approaches, protect the DBLab host and any intermediate storage according to your security policy. See [Platform security](/docs/platform/security) for network and access isolation.
 
-![Pre-masking / Option 1b. Anonymized dump using additional DBLab Engine](/assets/masking-1b-dump-add.png)
+## Unified logical CDC and masking (DBLab 5 pre-release)
 
-#### Pros
-- Very secure: PII is stored only on production and does not reach the DBLab Engine
-- Data anonymization is not affecting production servers
-- Data recovery and heavy analytics queries are not affecting production servers (executed on the "production" DBLab Engine server)
+DBLab 5 introduces a built-in Go masking engine unified with continuous `pgoutput` logical replication (CDC). It replaces periodic masked dumps and source-side C extensions:
 
-#### Cons
-- Requires an additional DBLab Engine
-- Data structure is not identical to production, making SQL troubleshooting and optimization less reliable
+- Works with managed Postgres providers (AWS RDS, Aurora, Supabase, Google Cloud SQL) with zero C extensions on the source database.
+- Applies the same YAML masking policy during both initial snapshot load and continuous WAL streaming (`INSERT`, `UPDATE`, `DELETE`).
+- Supports deterministic key-preserving transforms (AES-Feistel) so joins and foreign keys stay intact, format-preserving PII transforms (email, phone, name, SSN), `drop_column`, `nullify`, `redact`, and `fail_closed` quarantine when new unmapped columns appear.
 
-## Data masking: "post-masking"
-Allows setting up dynamic masking rules without actual data changes. Data is dynamically masked on the side of the DBLab Engine.
+The DBLab 5 commands are pending publication in the npm `pgai` package. See [How to run logical CDC and PII masking](/docs/database-lab/how-to-logical-cdc-and-masking) for setup and CLI availability.
 
-### Post-masking, option 2a: DBLab Engine on production
-DBLab Engine is deployed only on production infrastructure, and it physically stores PII. Depending on the access level, developers may or may not have access to the unmasked data.
+## Impact on query plans
 
-![Post-masking / Option 2a. DBLab Engine on production](/assets/masking-2a-production.png)
-
-#### Pros
-- Very secure: PII is stored only on the production environment (the Database Lab server also has it, but it also resides in the production environment)
-- Physical data layout is identical to production, best conditions for SQL troubleshooting, and optimization
-- Data anonymization is not affecting production servers
-
-#### Cons
-- High requirements for security administration
-- More difficult to configure and maintain access (developers need to deal with the production environment; automation scripts need to reach the DBLab Engine, which may cause complications)
-
-### Post-masking, option 2b: DBLab Engine in test/dev/staging
-DBLab Engine is deployed only on test/dev/staging infrastructure, and it physically stores PII. Developers work with masked data.
-
-![Post-masking / Option 2b. DBLab Engine in Test/Dev/Staging](/assets/masking-2b-staging.png)
-
-#### Pros
-- Identical data structure for development and optimization
-- Physical data layout is identical to production, best conditions for SQL troubleshooting, and optimization
-- Data anonymization is not affecting production servers
-- Data recovery and heavy analytics queries are not affecting production servers
-
-#### Cons
-- PII is physically copied from the production infrastructure and stored non-production (but cannot be accessed by developers).
-- High requirements for security administration of test/dev/staging environments.
-
-## Data obfuscation
-Instead of masking, the data can be deleted permanently, e.g., during snapshot creation. Usually, this is a massive change requiring significant time and disk space.
-
-DBLab Engine supports obfuscation of any type via injecting an SQL transformation to the process of preparation of snapshots for thin clones.
-
-Options:
-- Use custom obfuscation script (define it using `preprocessingScript` option of [`logicalSnapshot`](/docs/reference-guides/database-lab-engine-configuration-reference#job-logicalsnapshot) or [`physicalSnapshot`](/docs/reference-guides/database-lab-engine-configuration-reference#job-physicalsnapshot) jobs)
-- Use PostgreSQL Anonymizer: [Permanently remove sensitive data](https://postgresql-anonymizer.readthedocs.io/en/stable/static_masking/)
-
-#### Pros
-- PII data anonymization not affecting production servers
-- Data recovery and heavy analytics queries are not affecting production servers
-- Moderately difficult to set up
-
-#### Cons
-- Data structure is not identical to production, making SQL troubleshooting and optimization less reliable
-- PII is physically copied from the production infrastructure (but cannot be accessed by developers)
-- High requirements for security administration of test/dev/staging environments
+Static masking and obfuscation rewrite table rows, which changes physical layout, bloat, and planner statistics. After SQL transforms in `queryPreprocessing`, run `ANALYZE` on modified tables so planner row estimates stay reasonable. Keep in mind that physical buffer counts in `EXPLAIN (ANALYZE, BUFFERS)` on heavily rewritten tables can still differ from production.
