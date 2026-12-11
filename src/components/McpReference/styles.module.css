@@ -1,0 +1,427 @@
+.root {
+  --mcp-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mcp-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --mcp-bg: #ffffff;
+  --mcp-surface: #f8fafc;
+  --mcp-surface-hover: #f1f5f9;
+  --mcp-border: #e2e8f0;
+  --mcp-border-strong: #cbd5e1;
+  --mcp-text: #0f172a;
+  --mcp-text-muted: #475569;
+  --mcp-accent: var(--ifm-color-primary, #ff6111);
+  --mcp-accent-text: #c23d00;
+  --mcp-accent-soft: rgba(255, 97, 17, 0.1);
+  --mcp-code-bg: #f1f5f9;
+  --mcp-inline-code-bg: rgba(15, 23, 42, 0.06);
+  --mcp-safe-bg: rgba(16, 128, 80, 0.1);
+  --mcp-safe-fg: #0b6e45;
+  --mcp-warn-bg: rgba(180, 105, 14, 0.12);
+  --mcp-warn-fg: #9a5508;
+  --mcp-danger-bg: rgba(204, 41, 54, 0.1);
+  --mcp-danger-fg: #b01e2b;
+  margin: 1.25rem 0 2.5rem;
+  font-family: var(--mcp-font-sans);
+  color: var(--mcp-text);
+  line-height: 1.5;
+}
+
+:global([data-theme="dark"]) .root {
+  --mcp-bg: #13161c;
+  --mcp-surface: #1a1e26;
+  --mcp-surface-hover: #222733;
+  --mcp-border: #2a303d;
+  --mcp-border-strong: #3e4758;
+  --mcp-text: #f1f5f9;
+  --mcp-text-muted: #94a3b8;
+  --mcp-accent: var(--ifm-color-primary-light, #ff732c);
+  --mcp-accent-text: #ff8c4d;
+  --mcp-accent-soft: rgba(255, 115, 44, 0.16);
+  --mcp-code-bg: #0e1116;
+  --mcp-inline-code-bg: rgba(241, 245, 249, 0.09);
+  --mcp-safe-bg: rgba(46, 204, 135, 0.14);
+  --mcp-safe-fg: #5de2a5;
+  --mcp-warn-bg: rgba(245, 176, 65, 0.15);
+  --mcp-warn-fg: #f7c36a;
+  --mcp-danger-bg: rgba(248, 113, 113, 0.16);
+  --mcp-danger-fg: #fca5a5;
+}
+
+.root code {
+  font-family: var(--mcp-font-mono) !important;
+  font-size: 0.875em !important;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--mcp-inline-code-bg);
+  border: 1px solid transparent;
+  color: var(--mcp-text);
+}
+
+.root :is(p, td, th, label, span, button, input, a, h3, h4, div) {
+  font-family: var(--mcp-font-sans) !important;
+}
+
+.root :is(code, pre, .toolName, .typeCode) {
+  font-family: var(--mcp-font-mono) !important;
+}
+
+.panel {
+  border: 1px solid var(--mcp-border);
+  border-radius: 12px;
+  background: var(--mcp-surface);
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+
+.root h4.panelTitle {
+  margin: 0 0 6px;
+  font-family: var(--mcp-font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mcp-text);
+}
+
+.panelSub {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--mcp-text-muted);
+  line-height: 1.55;
+}
+
+.panelNote {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--mcp-text-muted);
+  line-height: 1.55;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rowLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mcp-text-muted);
+  min-width: 82px;
+}
+
+.pill {
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--mcp-font-sans);
+  border-radius: 7px;
+  border: 1px solid var(--mcp-border);
+  background: var(--mcp-bg);
+  color: var(--mcp-text-muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.pill:hover {
+  border-color: var(--mcp-border-strong);
+  color: var(--mcp-text);
+}
+
+.pillActive {
+  border-color: var(--mcp-accent-text);
+  background: var(--mcp-accent-soft);
+  color: var(--mcp-accent-text);
+  font-weight: 600;
+}
+
+.codeBlock {
+  border: 1px solid var(--mcp-border);
+  border-radius: 8px;
+  background: var(--mcp-code-bg);
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+
+.codeHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--mcp-border);
+  font-size: 12px;
+  font-family: var(--mcp-font-mono);
+  color: var(--mcp-text-muted);
+}
+
+.codePre {
+  margin: 0;
+  font-family: var(--mcp-font-mono) !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  overflow-x: auto;
+  color: var(--mcp-text);
+}
+
+.copyBtn {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  font-family: var(--mcp-font-sans);
+  border-radius: 6px;
+  border: 1px solid var(--mcp-border-strong);
+  background: var(--mcp-bg);
+  color: var(--mcp-text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.copyBtn:hover {
+  border-color: var(--mcp-accent);
+  color: var(--mcp-accent);
+}
+
+.searchBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.searchInput {
+  flex: 1 1 260px;
+  padding: 9px 13px;
+  font-size: 13.5px;
+  font-family: var(--mcp-font-sans);
+  border-radius: 9px;
+  border: 1px solid var(--mcp-border-strong);
+  background: var(--mcp-bg);
+  color: var(--mcp-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--mcp-accent);
+  box-shadow: 0 0 0 3px var(--mcp-accent-soft);
+}
+
+.safetyPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.listMeta {
+  font-size: 12.5px;
+  color: var(--mcp-text-muted);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toolList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toolCard {
+  border: 1px solid var(--mcp-border);
+  border-radius: 10px;
+  background: var(--mcp-bg);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.toolCard:hover {
+  border-color: var(--mcp-border-strong);
+}
+
+.toolHeader {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--mcp-font-sans);
+  color: var(--mcp-text);
+  transition: background-color 0.12s ease;
+}
+
+.toolHeader:hover {
+  background: var(--mcp-surface-hover);
+}
+
+.toolName {
+  font-family: var(--mcp-font-mono);
+  font-size: 13.5px !important;
+  font-weight: 700;
+  color: var(--mcp-text);
+  background: transparent !important;
+  padding: 0 !important;
+  word-break: break-word;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.badgeSafe {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--mcp-safe-bg);
+  color: var(--mcp-safe-fg);
+}
+
+.badgeWarn {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--mcp-warn-bg);
+  color: var(--mcp-warn-fg);
+}
+
+.badgeDanger {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--mcp-danger-bg);
+  color: var(--mcp-danger-fg);
+}
+
+.badgeNeutral {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--mcp-border);
+  background: var(--mcp-surface);
+  color: var(--mcp-text-muted);
+}
+
+.chevronSvg {
+  color: var(--mcp-text-muted);
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.chevronSvgOpen {
+  transform: rotate(180deg);
+}
+
+.toolBody {
+  border-top: 1px solid var(--mcp-border);
+  background: var(--mcp-surface);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toolDesc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--mcp-text);
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--mcp-border);
+  border-radius: 8px;
+  background: var(--mcp-bg);
+}
+
+.schemaTable {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--mcp-bg);
+}
+
+.schemaTable tr,
+.schemaTable tr:nth-child(2n) {
+  background: transparent;
+}
+
+.schemaTable th,
+.schemaTable td {
+  text-align: left;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 1px solid var(--mcp-border);
+  vertical-align: top;
+}
+
+.schemaTable tr:last-child td {
+  border-bottom: none;
+}
+
+.schemaTable th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--mcp-surface);
+  color: var(--mcp-text-muted);
+  font-weight: 600;
+}
+
+.typeCode {
+  font-size: 12px !important;
+  color: var(--mcp-accent-text) !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.reqMark {
+  color: var(--mcp-danger-fg);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+@media (max-width: 640px) {
+  .panel,
+  .toolBody {
+    padding: 14px;
+  }
+
+  .toolHeader {
+    padding: 11px 12px;
+  }
+
+  .rowLabel {
+    min-width: 100%;
+  }
+
+  .searchInput {
+    flex: 1 1 100%;
+  }
+}

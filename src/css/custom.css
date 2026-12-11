@@ -2288,3 +2288,10 @@ body .pgai-longread .pgai-hero-deck {
   .pgai-hero-art { margin-bottom: 1rem; }
   body .pgai-longread .pgai-hero-deck { font-size: 17px !important; }
 }
+
+/* Clean uniform 1px borders on doc admonitions (no thick one-sided left accent stripe) */
+.theme-doc-markdown .alert,
+.theme-doc-markdown .theme-admonition {
+  --ifm-alert-border-left-width: 1px;
+  border-left-width: 1px;
+}

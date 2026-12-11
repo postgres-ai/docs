@@ -14,6 +14,10 @@ keywords:
   - "PostgreSQL PII data compliance"
 ---
 
+:::tip DBLab 5 beta: unified masking and logical CDC
+In DBLab 5 pre-release, a built-in Go masking engine unified with continuous `pgoutput` logical replication (CDC) adds deterministic AES-Feistel key-preserving transforms, `drop_column`, `fail_closed` new-column quarantine, and zero C extensions on managed Postgres (AWS RDS, Aurora, Supabase, Cloud SQL). No `pgai` build on npm has the DBLab 5 commands yet. See [How to run logical CDC and PII masking](/docs/database-lab/how-to-logical-cdc-and-masking).
+:::
+
 ## Data masking: "pre-masking"
 Allows setting up dynamic masking rules without actual data changes. According to these rules, PII (personally identifiable information) data is masked only when certain users access it.
 

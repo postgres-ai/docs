@@ -107,6 +107,19 @@ module.exports = {
     ],
     "DBLab Engine": [
       "database-lab/index",
+      "database-lab/dblab-5-overview",
+      "database-lab/architecture",
+      {
+        type: "category",
+        label: "DBLab 5 guides",
+        items: [
+          "database-lab/how-to-verify-migrations",
+          "database-lab/how-to-use-embedded-joe",
+          "database-lab/how-to-logical-cdc-and-masking",
+          "database-lab/how-to-zfs-pull-push-macos",
+          "database-lab/how-to-supabase-pii-isolated",
+        ],
+      },
       "database-lab/supported-databases",
       "database-lab/user-interface",
       "database-lab/prometheus-monitoring",
@@ -474,6 +487,7 @@ module.exports = {
       "reference-guides/index",
       "reference-guides/postgres-ai-monitoring-reference",
       "reference-guides/postgresai-cli-reference",
+      "reference-guides/postgresai-mcp-reference",
       "reference-guides/postgres-ai-bot-reference",
       "reference-guides/database-lab-engine-components",
       "reference-guides/database-lab-engine-api-reference",

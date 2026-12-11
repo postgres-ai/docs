@@ -15,7 +15,9 @@ keywords:
 
 # How to install MCP for AI coding tools
 
-MCP (Model Context Protocol) lets AI coding tools interact with PostgresAI services. This guide shows how to install the PostgresAI MCP server with `npx pgai` (no global installation required).
+MCP (Model Context Protocol) lets AI coding tools interact with PostgresAI services, including Console monitoring, issues, reports, and (in DBLab 5 beta) thin clones and embedded Joe query optimization. This guide shows how to install the PostgresAI MCP server with `npx pgai` (no global installation required).
+
+For interactive JSON config generation and the complete schema of every tool, see the [PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference).
 
 ## Supported tools
 
@@ -28,7 +30,9 @@ MCP (Model Context Protocol) lets AI coding tools interact with PostgresAI servi
 ## Prerequisites
 
 - **Node.js 18+** (for `npx`)
-- Authenticated with PostgresAI (see below)
+- One authentication mode:
+  - **PostgresAI Cloud**: run `npx pgai auth login` (works for monitoring, Console issues/reports, and Cloud-proxied DBLab instances).
+  - **Direct local or self-hosted DBLab 5 engine (beta)**: export `DBLAB_ENGINE_URL` and `DBLAB_TOKEN` (no Cloud account required when using `--surface dblab`).
 
 ## Authenticate
 
@@ -95,15 +99,30 @@ npx pgai@rc mcp install <client>
 
 :::
 
+### DBLab 5 beta tool surfaces (`--surface`)
+
+In DBLab 5 pre-release, pass `--surface` to choose which tools the MCP client loads:
+
+- `--surface all`: all 35 tools (18 DBLab 5 and Joe tools plus 17 Console/monitoring tools).
+- `--surface dblab`: only the 18 DBLab 5 and Joe tools (`dblab_*`, `joe_*`).
+- `--surface monitoring` (alias `pgai`, default when omitted): only the 17 Console and monitoring tools.
+
+```bash
+npx pgai@beta mcp install claude-code --surface all
+```
+
+The installer writes `npx -y pgai mcp start --surface all`. No `pgai` build on npm has the `--surface` option yet. Until one is published, `mcp install --surface` and the entry it adds both fail.
+
 ## Verify installation
 
-After installation, restart your AI coding tool. The PostgresAI MCP server exposes 17 tools in five groups (see the [`mcp` section of the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-mcp) for full details):
+After installation, restart your AI coding tool. The default PostgresAI MCP server exposes 17 Console and monitoring tools in five groups (and 18 additional DBLab 5 and Joe tools with `--surface dblab` or `--surface all`; see the [`mcp` section of the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-mcp) and the [PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference) for full details):
 
-- **Issues:** `list_issues`, `view_issue`, `create_issue`, `update_issue`, `post_issue_comment`, `update_issue_comment` — browse and manage issues and their comments in PostgresAI Console.
-- **Action items:** `list_action_items`, `view_action_item`, `create_action_item`, `update_action_item` — manage action items on an issue (including the approval workflow).
-- **Reports:** `list_reports`, `list_report_files`, `get_report_data` — list and read checkup reports stored in PostgresAI Console.
-- **Monitoring:** `deploy_monitoring`, `mon_sql` — deploy PostgresAI Cloud monitoring for a database and run read-only DuckDB SQL over monitoring telemetry.
-- **Files:** `upload_file`, `download_file` — upload local files to PostgresAI storage and download them back.
+- **Issues:** `list_issues`, `view_issue`, `create_issue`, `update_issue`, `post_issue_comment`, `update_issue_comment` -- browse and manage issues and their comments in PostgresAI Console.
+- **Action items:** `list_action_items`, `view_action_item`, `create_action_item`, `update_action_item` -- manage action items on an issue (including the approval workflow).
+- **Reports:** `list_reports`, `list_report_files`, `get_report_data` -- list and read checkup reports stored in PostgresAI Console.
+- **Monitoring:** `deploy_monitoring`, `mon_sql` -- deploy PostgresAI Cloud monitoring for a database and run read-only DuckDB SQL over monitoring telemetry.
+- **Files:** `upload_file`, `download_file` -- upload local files to PostgresAI storage and download them back.
+- **DBLab 5 and Joe (beta, `--surface dblab` or `all`):** `dblab_probe`, `dblab_status`, `dblab_branch`, `dblab_clone`, `dblab_snapshot`, `dblab_subclone`, `dblab_checkpoint`, `dblab_verify_migration`, `dblab_diff`, `dblab_cdc`, `dblab_masking`, `dblab_pull`, `dblab_governance`, `dblab_supabase`, `joe_sessions`, `joe_explain`, `joe_exec`, `joe_optimize`.
 
 To check the install landed, inspect your client config file. For Cursor (`~/.cursor/mcp.json`) or Antigravity (`~/.gemini/config/mcp_config.json`):
 
@@ -164,6 +183,20 @@ OpenCode uses `environment` for environment overrides, not `env` (used by `mcpSe
 
 See the [`mcp install` section of the CLI reference](/docs/reference-guides/postgresai-cli-reference#mcp-install) for environment overrides (such as pointing to a non-production endpoint).
 
+## Hosted Streamable HTTP for cloud agents (DBLab 5 beta)
+
+For cloud agents that cannot spawn a local stdio process, `npx pgai@beta mcp serve` exposes the 18 DBLab and Joe tools over Streamable HTTP. No `pgai` build on npm has `mcp serve` yet, so this command fails until one is published:
+
+```bash
+npx pgai@beta mcp serve --host 127.0.0.1 --port 8787 --surface dblab \
+  --resource-url https://mcp.example.com/mcp
+```
+
+Bearer tokens sent in `Authorization: Bearer <token>` are verified against PostgresAI using your account `PGAI_API_KEY` (the server also publishes RFC 9728 metadata at `/.well-known/oauth-protected-resource/mcp`). Every valid key carries both `dblab:read` and `dblab:write` scopes today, so a key cannot be limited to read-only tools. Place a TLS reverse proxy in front of `127.0.0.1:8787` before exposing it beyond localhost.
+
 ## Next steps
 
-- [How to work with issues](/docs/postgresai-howtos/how-to-work-with-issues) — manage issue reports in AI coding tools
+- [PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference) -- interactive config generator and schemas for all 35 tools
+- [How to work with issues](/docs/postgresai-howtos/how-to-work-with-issues) -- manage issue reports in AI coding tools
+- [How to verify database migrations](/docs/database-lab/how-to-verify-migrations) -- pre-release DBLab 5 migration gate
+- [How to use embedded Joe](/docs/database-lab/how-to-use-embedded-joe) -- pre-release DBLab 5 query optimization workflow
