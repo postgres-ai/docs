@@ -1,28 +1,111 @@
 ---
-title: DBLab API reference
+title: DBLab Engine API reference
 sidebar_label: DBLab API
-description: "API reference for DBLab Engine – Swagger, OpenAPI"
+hide_table_of_contents: true
+description: "DBLab Engine API reference: interactive DBLab 5 pre-release OpenAPI 3.1.0 explorer (84 paths, 104 operations) and stable DBLab 4.x endpoints."
 keywords:
   - "database lab API"
   - "dblab engine API"
-  - "DBLab API"
+  - "DBLab 5 API"
+  - "OpenAPI 3.1"
   - "postgres cloning API"
   - "database branching API"
 ---
 
-DBLab API (DLE API) is a REST API. It can be used in multiple ways:
-- directly, using a common tool (e.g., [curl](https://curl.se/), [HTTPie](https://httpie.io/)) or code (Python, Go, Ruby, PHP, NodeJS, and virtually any language or framework that supports work with REST APIs)
-- indirectly, in command-line environment: [DLE CLI](https://postgres.ai/docs/reference-guides/dblab-client-cli-reference) operates on top of the DLE API
-- indirectly, in browser: [DBLab UI](https://postgres.ai/docs/database-lab/user-interface), being a React application, speaks to the DLE API as well
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import DblabApiExplorer from '@site/src/components/DblabApiExplorer';
 
-DBLab API reference documentation is available at the following locations:
+DBLab exposes a REST API on port `2345`. Call it directly from `curl`, CI pipelines, AI agents, or through the [`pgai` CLI](/docs/reference-guides/postgresai-cli-reference) and the [DBLab UI](/docs/database-lab/user-interface).
+
+<Tabs groupId="dblab-api-version" queryString>
+<TabItem value="v5" label="DBLab 5 (beta)" default>
+
+:::info Pre-release (`/api/v5/*` beta)
+The `/api/v5/*` endpoints and OpenAPI 3.1.0 contract below document DBLab 5 pre-release. No `pgai` build on npm has the DBLab 5 commands yet. Every DBLab 4.x root route remains stable and unchanged.
+:::
+
+DBLab 5 adds the `/api/v5` contract in OpenAPI 3.1.0 (`84` paths, `104` operations) while keeping all DBLab 4.x root routes intact for existing GitLab pipelines, `dblab` CLI scripts, and Platform proxies. Set your `DBLAB_ENGINE_URL` and optional `Verification-Token` below to generate snippets or send requests directly from your browser.
+
+<DblabApiExplorer />
+
+## Authentication
+
+Send the `Verification-Token` header on every request except `GET /healthz` and `GET /metrics`:
+
+```bash
+curl -s -H "Verification-Token: $DBLAB_TOKEN" \
+  http://localhost:2345/api/v5/capabilities
+```
+
+Admin routes under `/admin/*`, `/pull/*`, and CDC write routes require the engine's shared verification token and reject personal tokens.
+
+## v5 response envelope and exit codes
+
+Every JSON response under `/api/v5/*` uses one uniform envelope:
+
+```json
+{
+  "ok": true,
+  "requestId": "5f0c9a2e",
+  "exitCode": 0,
+  "data": {},
+  "meta": {
+    "apiVersion": "v5",
+    "engineVersion": "5.0.0",
+    "durationMs": 12
+  }
+}
+```
+
+On failure, `ok` is `false` and `error` carries a stable machine code:
+
+```json
+{
+  "ok": false,
+  "requestId": "5f0c9a2e",
+  "exitCode": 4,
+  "error": {
+    "code": "CHECK_FAILED",
+    "message": "Migration failed policy checks: 1 table rewrite(s), 1 AccessExclusiveLock violation(s)."
+  },
+  "data": {},
+  "meta": {}
+}
+```
+
+Branch on `exitCode` first and `error.code` second. Never parse `error.message` in automation.
+
+| `exitCode` | Meaning | Expected client action |
+| --- | --- | --- |
+| `0` | Success | Continue workflow. |
+| `1` | Engine or transport error | Retry with backoff; escalate `requestId` if errors persist. |
+| `2` | Validation or compatibility error | Fix the request or target mismatch; the same request will fail again. |
+| `3` | Human action required | Stop and show `error.message` and `error.actionRequiredUrl` to a human. |
+| `4` | Policy or check rejected the action | Stop; do not retry or bypass. Fix the migration, schema, or policy prerequisite. |
+
+## Capability discovery
+
+Call `GET /api/v5/capabilities` at the start of any agent or CI session. The response reports every feature group as `available`, `partial`, or `unavailable`, along with runtime facts (`postgresMajor`, pool mode `zfs`, and any unmet requirements such as `postgres>=18` for subclones).
+
+## Embedded Scalar viewer on your engine
+
+In addition to the in-docs explorer above, every running DBLab 5 engine serves an embedded Scalar API Reference viewer on port `2345` (and at `:2346/api` when behind the embedded UI proxy). That engine-hosted viewer loads `/api/openapi-v5.yaml` by default, works offline with a vendored bundle, supports `Cmd+K` search, and switches to the legacy 4.x OpenAPI 3.0 spec (`/api/swagger-spec/dblab_openapi.yaml`).
+
+## Backward compatibility with DBLab 4.x
+
+DBLab 5 keeps every DBLab 4.x root path listed under the **DBLab 4.x (stable)** tab, with identical HTTP status codes and JSON response shapes.
+
+</TabItem>
+<TabItem value="v4" label="DBLab 4.x (stable)">
+
+External DBLab 4.x API references:
+
 - [DBLab API Reference (latest)](https://dblab.readme.io/)
 - [DBLab 4.0.x API Reference](https://dblab.readme.io/v4.0.0/)
 - [DLE 3.5.x API Reference](https://dblab.readme.io/v3.5.0/)
 
-The references are published using the comprehensive ReadMe service, equipped with a developer dashboard and providing code snippets in numerous languages.
-
-Most of the endpoints added in 4.1 and 4.2 (listed below; `POST /admin/probe-source` is not in the spec yet) are described in the OpenAPI specification shipped with the engine source: [`engine/api/swagger-spec/dblab_openapi.yaml` at v4.2.0](https://gitlab.com/postgres-ai/database-lab/-/blob/v4.2.0/engine/api/swagger-spec/dblab_openapi.yaml). Every engine also serves its own Swagger UI on the API port.
+Most endpoints added in 4.1 and 4.2 (listed below; `POST /admin/probe-source` is not in the spec yet) are defined in [`engine/api/swagger-spec/dblab_openapi.yaml` at v4.2.0](https://gitlab.com/postgres-ai/database-lab/-/blob/v4.2.0/engine/api/swagger-spec/dblab_openapi.yaml). Every engine also serves its own Swagger UI on port `2345`.
 
 ## Authentication
 
@@ -112,3 +195,6 @@ curl -H "Verification-Token: YOUR_TOKEN" http://localhost:2345/status
 - **`/metrics` endpoint**: Prometheus metrics for monitoring (no authentication required). See [Prometheus monitoring](/docs/database-lab/prometheus-monitoring).
 - **Protection leases**: The `CreateClone` and `UpdateClone` requests now accept a `protectionDurationMinutes` field for time-limited clone protection. The `Clone` response includes `protectedTill` showing when protection expires. See [Clone protection](/docs/dblab-howtos/cloning/clone-protection).
 - **`clone_delete` webhook**: A new webhook trigger type for clone deletion events. See [Webhook configuration](/docs/reference-guides/database-lab-engine-configuration-reference#section-webhooks-webhook-configuration).
+
+</TabItem>
+</Tabs>

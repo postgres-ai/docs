@@ -10,6 +10,18 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 <img src={useBaseUrl('assets/database-lab/dblab.png')} width="256" align="right" vspace="20" hspace="20" />
 
+## DBLab 5 guides (pre-release)
+
+DBLab 5 is currently in pre-release (ZFS-only). No `pgai` build on npm has the DBLab 5 commands yet. Stable production setups run DBLab 4.2 (ZFS or LVM).
+
+- [DBLab 5 overview](/docs/database-lab/dblab-5-overview)
+- [DBLab 5 architecture](/docs/database-lab/architecture)
+- [How to verify database migrations](/docs/database-lab/how-to-verify-migrations)
+- [How to use embedded Joe](/docs/database-lab/how-to-use-embedded-joe)
+- [How to run logical CDC and PII masking](/docs/database-lab/how-to-logical-cdc-and-masking)
+- [How to pull and push ZFS snapshots with macOS](/docs/database-lab/how-to-zfs-pull-push-macos)
+- [How to run PII-isolated Supabase previews](/docs/database-lab/how-to-supabase-pii-isolated)
+
 ## Tutorials and explanations
 - [DBLab tutorial for any PostgreSQL database](/docs/tutorials/database-lab-tutorial)
 - [DBLab tutorial for Amazon RDS Postgres](/docs/tutorials/database-lab-tutorial-amazon-rds)
@@ -22,7 +34,9 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 ## References
 - [DBLab Engine components](/docs/reference-guides/database-lab-engine-components)
-- [DBLab Engine API reference](/docs/reference-guides/database-lab-engine-api-reference)
+- [DBLab Engine API reference (OpenAPI 3.1 interactive)](/docs/reference-guides/database-lab-engine-api-reference)
+- [PostgresAI CLI reference (`pgai dblab` and `pgai joe`)](/docs/reference-guides/postgresai-cli-reference)
+- [PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference)
 - [Client CLI reference (`dblab`)](/docs/reference-guides/dblab-client-cli-reference)
 - [DBLab Engine configuration reference](/docs/reference-guides/database-lab-engine-configuration-reference)
 

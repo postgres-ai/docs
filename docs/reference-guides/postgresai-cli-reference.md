@@ -1,6 +1,7 @@
 ---
 title: PostgresAI CLI reference
 sidebar_label: PostgresAI CLI
+toc_max_heading_level: 2
 keywords:
   - "postgresai cli"
   - "pgai cli"
@@ -20,6 +21,7 @@ keywords:
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import CliNavigator from '@site/src/components/CliNavigator';
 
 ## Description
 
@@ -28,8 +30,9 @@ preparing databases for monitoring, running local monitoring stacks,
 generating health-check reports, browsing and managing issues in the
 PostgresAI Console, running [Joe](/docs/joe-bot) SQL optimization commands
 on ephemeral DBLab clones, managing DBLab clones, branches, and snapshots,
-running PromQL queries against a monitoring instance, and exposing
-PostgresAI tools to AI coding clients over MCP.
+running read-only DuckDB SQL queries and inspecting dashboards against a
+Monitoring v4 instance, and exposing PostgresAI tools to AI coding clients
+over MCP.
 
 The CLI is published as two equivalent npm packages (`pgai` and `postgresai`)
 that provide the `pgai` and `postgresai` binaries. Run it directly with
@@ -82,10 +85,10 @@ nested subcommands too, e.g. `npx pgai mon targets --help`).
 These options apply to every command and override the corresponding
 environment variables and configuration file values:
 
-- `--api-key <key>` — API key (overrides `PGAI_API_KEY`).
-- `--api-base-url <url>` — API base URL for backend RPC (overrides `PGAI_API_BASE_URL`; default `https://postgres.ai/api/general/`).
-- `--ui-base-url <url>` — UI base URL for browser routes (overrides `PGAI_UI_BASE_URL`; default `https://console.postgres.ai`).
-- `--storage-base-url <url>` — Storage base URL for file uploads (overrides `PGAI_STORAGE_BASE_URL`).
+- `--api-key <key>`: API key (overrides `PGAI_API_KEY`).
+- `--api-base-url <url>`: API base URL for backend RPC (overrides `PGAI_API_BASE_URL`; default `https://postgres.ai/api/general/`).
+- `--ui-base-url <url>`: UI base URL for browser routes (overrides `PGAI_UI_BASE_URL`; default `https://console.postgres.ai`).
+- `--storage-base-url <url>`: Storage base URL for file uploads (overrides `PGAI_STORAGE_BASE_URL`).
 
 Configuration is stored in `~/.config/postgresai/config.json`.
 
@@ -105,8 +108,8 @@ before and need no extra options.
 A global token cannot guess which organization a command means, so every
 organization-scoped command takes:
 
-- `--org <alias>` — organization alias (or the `PGAI_ORG` environment variable).
-- `--org-id <id>` — numeric organization id (or the `PGAI_ORG_ID` environment variable).
+- `--org <alias>`: organization alias (or the `PGAI_ORG` environment variable).
+- `--org-id <id>`: numeric organization id (or the `PGAI_ORG_ID` environment variable).
 
 With a global token, one of them is **required**; without it the command
 exits with code `1` before making any request and suggests running
@@ -155,12 +158,13 @@ COMMANDS:
   login                 top-level alias for `auth login`
   auth                  authenticate and manage the local API key
   orgs                  list organizations the current credential can reach
-  joe                   Joe — plan/EXPLAIN/exec queries on ephemeral DBLab clones
+  joe                   Joe -- plan/EXPLAIN/exec queries on ephemeral DBLab clones
   projects              list the org's projects (shows which have Joe ready)
   dblab                 manage DBLab thin clones, branches, and snapshots
   issues                manage issues, comments, and action items in PostgresAI Console
   reports               list and download checkup reports stored in PostgresAI Console
   mcp                   MCP server integration for AI coding tools
+  skills                install bundled PostgresAI agent skills offline
   set-default-project   store the default project for checkup uploads
   set-storage-url       store the storage base URL for file uploads
   feedback              share ideas or feedback about the CLI
@@ -227,33 +231,33 @@ SUPABASE_ACCESS_TOKEN=... SUPABASE_PROJECT_REF=... \
 
 **Connection options**
 
-- `-h, --host <host>` — PostgreSQL host (psql-like).
-- `-p, --port <port>` — PostgreSQL port (psql-like).
-- `-U, --username <username>` — PostgreSQL admin user (psql-like).
-- `-d, --dbname <dbname>` — PostgreSQL database name (psql-like).
-- `--admin-password <password>` — admin password (otherwise uses `PGPASSWORD` if set).
-- `--db-url <url>` — admin connection URL (deprecated; pass it as the positional `[conn]` argument).
+- `-h, --host <host>`: PostgreSQL host (psql-like).
+- `-p, --port <port>`: PostgreSQL port (psql-like).
+- `-U, --username <username>`: PostgreSQL admin user (psql-like).
+- `-d, --dbname <dbname>`: PostgreSQL database name (psql-like).
+- `--admin-password <password>`: admin password (otherwise uses `PGPASSWORD` if set).
+- `--db-url <url>`: admin connection URL (deprecated; pass it as the positional `[conn]` argument).
 
 **Monitoring role options**
 
-- `--monitoring-user <name>` — monitoring role name to create or update (default: `postgres_ai_mon`).
-- `--password <password>` — monitoring role password (overrides `PGAI_MON_PASSWORD`). If neither is provided, a strong password is generated.
-- `--print-password` — print the generated monitoring password (dangerous in CI logs).
-- `--skip-optional-permissions` — skip optional permissions (RDS / self-managed extras).
-- `--provider <provider>` — database provider (e.g. `supabase`); affects which steps run.
+- `--monitoring-user <name>`: monitoring role name to create or update (default: `postgres_ai_mon`).
+- `--password <password>`: monitoring role password (overrides `PGAI_MON_PASSWORD`). If neither is provided, a strong password is generated.
+- `--print-password`: print the generated monitoring password (dangerous in CI logs).
+- `--skip-optional-permissions`: skip optional permissions (RDS / self-managed extras).
+- `--provider <provider>`: database provider (e.g. `supabase`); affects which steps run.
 
 **Modes**
 
-- `--verify` — verify that the monitoring role and permissions are in place; make no changes.
-- `--reset-password` — reset only the monitoring role password.
-- `--print-sql` — print the SQL plan and exit; apply no changes.
-- `--json` — output the result as machine-readable JSON.
+- `--verify`: verify that the monitoring role and permissions are in place; make no changes.
+- `--reset-password`: reset only the monitoring role password.
+- `--print-sql`: print the SQL plan and exit; apply no changes.
+- `--json`: output the result as machine-readable JSON.
 
 **Supabase mode**
 
-- `--supabase` — use the Supabase Management API instead of a direct PostgreSQL connection.
-- `--supabase-access-token <token>` — Supabase Management API token (or `SUPABASE_ACCESS_TOKEN` env var). Tokens can be created on the [Supabase access tokens page](https://supabase.com/dashboard/account/tokens).
-- `--supabase-project-ref <ref>` — Supabase project reference (or `SUPABASE_PROJECT_REF` env var). Auto-detected from a Supabase database URL when one is supplied as `[conn]`.
+- `--supabase`: use the Supabase Management API instead of a direct PostgreSQL connection.
+- `--supabase-access-token <token>`: Supabase Management API token (or `SUPABASE_ACCESS_TOKEN` env var). Tokens can be created on the [Supabase access tokens page](https://supabase.com/dashboard/account/tokens).
+- `--supabase-project-ref <ref>`: Supabase project reference (or `SUPABASE_PROJECT_REF` env var). Auto-detected from a Supabase database URL when one is supplied as `[conn]`.
 
 ## Command: `unprepare-db`
 
@@ -269,14 +273,14 @@ postgresai unprepare-db [conn] [options]
 **Options**
 
 - `-h, --host`, `-p, --port`, `-U, --username`, `-d, --dbname`,
-  `--admin-password`, `--db-url <url>` (deprecated) — admin connection
+  `--admin-password`, `--db-url <url>` (deprecated): admin connection
   parameters, same as `prepare-db`.
-- `--monitoring-user <name>` — monitoring role to remove (default: `postgres_ai_mon`).
-- `--keep-role` — keep the monitoring role; only revoke permissions and drop objects.
-- `--provider <provider>` — database provider (affects which steps run).
-- `--print-sql` — print the SQL plan and exit; apply no changes.
-- `--force` — skip the confirmation prompt.
-- `--json` — output the result as machine-readable JSON.
+- `--monitoring-user <name>`: monitoring role to remove (default: `postgres_ai_mon`).
+- `--keep-role`: keep the monitoring role; only revoke permissions and drop objects.
+- `--provider <provider>`: database provider (affects which steps run).
+- `--print-sql`: print the SQL plan and exit; apply no changes.
+- `--force`: skip the confirmation prompt.
+- `--json`: output the result as machine-readable JSON.
 
 ## Command: `checkup`
 
@@ -294,7 +298,7 @@ for version-aware metric selection and preserves pre-release labels when present
 # Run all checks
 postgresai checkup <conn>
 
-# Run a specific check (CHECK_ID matches /^[A-Z]\d{3}$/i — case-insensitive, e.g. H002 or h002)
+# Run a specific check (CHECK_ID matches /^[A-Z]\d{3}$/i -- case-insensitive, e.g. H002 or h002)
 postgresai checkup <CHECK_ID> <conn>
 ```
 
@@ -303,13 +307,13 @@ postgresai checkup <CHECK_ID> <conn>
 
 **Options**
 
-- `--check-id <id>` — specific check to run (or `ALL`). Equivalent to passing the check ID as the first positional argument.
-- `--node-name <name>` — node name embedded in reports (default: `node-01`).
-- `--output <path>` — write per-check JSON results to this directory. Only the report payload is written; progress and error messages go to stderr, so the output files stay clean.
-- `--upload` / `--no-upload` — upload JSON results to PostgresAI Console (requires API key). Default depends on whether an API key is configured.
-- `--project <project>` — project name or ID for the upload (used with `--upload`). Defaults to the value stored by [`set-default-project`](#command-set-default-project); a project is auto-generated on first run if needed. With a global token the stored default is ignored and a generated name is not saved, so pass `--project` to upload to a stable project.
-- `--json` — print JSON to stdout.
-- `--org <alias>` / `--org-id <id>` — organization; required with a global token. See [Organization selection](#organization-selection).
+- `--check-id <id>`: specific check to run (or `ALL`). Equivalent to passing the check ID as the first positional argument.
+- `--node-name <name>`: node name embedded in reports (default: `node-01`).
+- `--output <path>`: write per-check JSON results to this directory. Only the report payload is written; progress and error messages go to stderr, so the output files stay clean.
+- `--upload` / `--no-upload`: upload JSON results to PostgresAI Console (requires API key). Default depends on whether an API key is configured.
+- `--project <project>`: project name or ID for the upload (used with `--upload`). Defaults to the value stored by [`set-default-project`](#command-set-default-project); a project is auto-generated on first run if needed. With a global token the stored default is ignored and a generated name is not saved, so pass `--project` to upload to a stable project.
+- `--json`: print JSON to stdout.
+- `--org <alias>` / `--org-id <id>`: organization; required with a global token. See [Organization selection](#organization-selection).
 
 :::tip stdout vs stderr
 Progress and error messages are written to **stderr**; **stdout** carries only the report
@@ -325,7 +329,7 @@ postgresai checkup <conn> --json | jq '.checks[] | select(.id == "H002")'
 Run `postgresai checkup --help` to see the full list of check IDs and titles bundled with your
 CLI version. The express-mode checks span the A (general / version / cluster), D (logging and
 `pg_stat_statements` settings), F (autovacuum / bloat), G (memory and timeouts), H (index), and I
-(I/O) groups — there are no K (query) checks in the express-mode CLI. Autovacuum and bloat checks
+(I/O) groups: there are no K (query) checks in the express-mode CLI. Autovacuum and bloat checks
 worth knowing about:
 
 | Check | Finds |
@@ -373,25 +377,25 @@ postgresai mon <subcommand> [options]
 
 **Subcommands**
 
-- `local-install` — install the local monitoring stack: generate `.env`, configure services, and start them.
-- `start` — start monitoring services. Runs `docker compose up -d` **only when the stack is not already running**: if any Grafana/pgwatch container is already up, it prints `Monitoring services are already running` and exits **without** running `up -d` (suggesting `mon restart`). When it does run, `up -d` creates or recreates containers as needed, so it applies a newly pulled image and triggers a `config-init` reseed when the image version no longer matches the config-volume marker. It uses plain `docker compose up -d` (not `--force-recreate`). A full-stack `up -d --force-recreate` is used by `mon local-install` (on a stopped stack only); `mon targets add`/`remove` also force-recreate, but only the two pgwatch collector containers (`pgwatch-prometheus`, `pgwatch-postgres`). On an **already-running** stack a bare `mon start` is therefore a no-op — to apply a pulled image or recreate `config-init` on a live stack, run `docker compose up -d` directly, or `mon stop` then `mon start`.
-- `stop` — stop monitoring services.
-- `restart [service]` — restart all services or a specific one (`docker compose restart [service]`). Restarts the **existing** containers in place: it does **not** recreate them, does **not** apply a newly pulled image, and does **not** trigger a `config-init` reseed. To apply a new image or changed container env vars on a running stack, recreate the containers with `docker compose up -d` (a bare `mon start` no-ops while the stack is running, since it short-circuits with `Monitoring services are already running`).
-- `status` — show services status.
-- `health` — check that services are up and healthy.
-- `logs [service]` — show logs for all services or a specific one.
-- `config` — show monitoring configuration.
-- `update-config` — apply configuration changes after editing `.env`: migrates `.env` additively (preserving existing values), refreshes the CLI-owned `docker-compose.yml` for non-git installs, and regenerates the pgwatch `sources.yml` (`docker compose run --rm sources-generator`). Since 0.17, if `sink-prometheus` is running, it is then brought in line with `.env` and the compose file (`docker compose up -d --no-deps sink-prometheus`, which recreates it only if that configuration changed), so the VictoriaMetrics admin-endpoint keys and `VM_*` settings take effect. It does not reload a re-seeded `prometheus.yml`; use `docker compose restart sink-prometheus` for that. It does **not** regenerate the Grafana datasources or restart any other service. Because `sources-generator` depends on `config-init`, a run after a `PGAI_TAG` change also re-seeds the config volume with the new version's files.
-- `update` — update the monitoring stack: migrates `.env` additively (preserving existing values), refreshes the repo/compose, and pulls the pinned images for the current tag (`docker compose pull`). Since 0.17 it then recreates `sink-prometheus` if it is running (to apply the VictoriaMetrics admin-endpoint keys) and, when the instance-jobs profile is enabled and the stack is running, starts `instance-jobs` with a scoped `up -d --no-deps`. It does **not** recreate any other service — afterward you must recreate the containers to apply the new images. On a running stack do this with `docker compose up -d` directly (or `mon stop` then `mon start`). Re-running `mon local-install` does not apply them: on a running stack it exits early (see [`mon local-install`](#subcommand-mon-local-install)). The command prints a hint to run `mon restart`, but `docker compose restart` restarts containers in place on the old image and does not apply a pulled image; and a bare `mon start` is a **no-op** while the stack is running (it short-circuits with `Monitoring services are already running`), so it will not apply the new image on its own either. See [Upgrading the monitoring stack](/docs/monitoring/getting-started/upgrade) for the full upgrade flow (including the required `VM_AUTH_*` keys in 0.15).
-- `reset [service]` — reset all services or a specific one (removes data).
-- `clean` — clean up monitoring artifacts (stops services and removes volumes).
-- `check` — system readiness check.
-- `shell <service>` — open an interactive shell in a monitoring service container.
-- `targets` — manage databases to monitor (see below).
+- `local-install`: install the local monitoring stack: generate `.env`, configure services, and start them.
+- `start`: start monitoring services. Runs `docker compose up -d` **only when the stack is not already running**: if any Grafana/pgwatch container is already up, it prints `Monitoring services are already running` and exits **without** running `up -d` (suggesting `mon restart`). When it does run, `up -d` creates or recreates containers as needed, so it applies a newly pulled image and triggers a `config-init` reseed when the image version no longer matches the config-volume marker. It uses plain `docker compose up -d` (not `--force-recreate`). A full-stack `up -d --force-recreate` is used by `mon local-install` (on a stopped stack only); `mon targets add`/`remove` also force-recreate, but only the two pgwatch collector containers (`pgwatch-prometheus`, `pgwatch-postgres`). On an **already-running** stack a bare `mon start` is therefore a no-op: to apply a pulled image or recreate `config-init` on a live stack, run `docker compose up -d` directly, or `mon stop` then `mon start`.
+- `stop`: stop monitoring services.
+- `restart [service]`: restart all services or a specific one (`docker compose restart [service]`). Restarts the **existing** containers in place: it does **not** recreate them, does **not** apply a newly pulled image, and does **not** trigger a `config-init` reseed. To apply a new image or changed container env vars on a running stack, recreate the containers with `docker compose up -d` (a bare `mon start` no-ops while the stack is running, since it short-circuits with `Monitoring services are already running`).
+- `status`: show services status.
+- `health`: check that services are up and healthy.
+- `logs [service]`: show logs for all services or a specific one.
+- `config`: show monitoring configuration.
+- `update-config`: apply configuration changes after editing `.env`: migrates `.env` additively (preserving existing values), refreshes the CLI-owned `docker-compose.yml` for non-git installs, and regenerates the pgwatch `sources.yml` (`docker compose run --rm sources-generator`). Since 0.17, if `sink-prometheus` is running, it is then brought in line with `.env` and the compose file (`docker compose up -d --no-deps sink-prometheus`, which recreates it only if that configuration changed), so the VictoriaMetrics admin-endpoint keys and `VM_*` settings take effect. It does not reload a re-seeded `prometheus.yml`; use `docker compose restart sink-prometheus` for that. It does **not** regenerate the Grafana datasources or restart any other service. Because `sources-generator` depends on `config-init`, a run after a `PGAI_TAG` change also re-seeds the config volume with the new version's files.
+- `update`: update the monitoring stack: migrates `.env` additively (preserving existing values), refreshes the repo/compose, and pulls the pinned images for the current tag (`docker compose pull`). Since 0.17 it then recreates `sink-prometheus` if it is running (to apply the VictoriaMetrics admin-endpoint keys) and, when the instance-jobs profile is enabled and the stack is running, starts `instance-jobs` with a scoped `up -d --no-deps`. It does **not** recreate any other service: afterward you must recreate the containers to apply the new images. On a running stack do this with `docker compose up -d` directly (or `mon stop` then `mon start`). Re-running `mon local-install` does not apply them: on a running stack it exits early (see [`mon local-install`](#subcommand-mon-local-install)). The command prints a hint to run `mon restart`, but `docker compose restart` restarts containers in place on the old image and does not apply a pulled image; and a bare `mon start` is a **no-op** while the stack is running (it short-circuits with `Monitoring services are already running`), so it will not apply the new image on its own either. See [Upgrading the monitoring stack](/docs/monitoring/getting-started/upgrade) for the full upgrade flow (including the required `VM_AUTH_*` keys in 0.15).
+- `reset [service]`: reset all services or a specific one (removes data).
+- `clean`: clean up monitoring artifacts (stops services and removes volumes).
+- `check`: system readiness check.
+- `shell <service>`: open an interactive shell in a monitoring service container.
+- `targets`: manage databases to monitor (see below).
 - `sql`: query Monitoring v4 telemetry with read-only DuckDB SQL.
 - `dashboard`: inspect a Monitoring v4 dashboard or panel and its SQL.
-- `generate-grafana-password` — generate a new Grafana password.
-- `show-grafana-credentials` — show Grafana credentials.
+- `generate-grafana-password`: generate a new Grafana password.
+- `show-grafana-credentials`: show Grafana credentials.
 
 ### Subcommand: `mon local-install`
 
@@ -404,16 +408,16 @@ postgresai mon local-install [options]
 
 **Options**
 
-- `--demo` — demo mode with a sample database (for testing; cannot be combined with `--api-key`).
-- `--api-key <key>` — PostgresAI API key for automated report uploads. Saved in `.pgwatch-config` in the monitoring directory (owner-only, `0600`) and in the CLI configuration file. It must be a per-organization token: the stack's report uploader and `instance-jobs` send no organization selector, so a global token registers the instance (with `--org`) but cannot upload reports or poll for jobs.
-- `--org <alias>` / `--org-id <id>` — organization to register the monitoring instance in (or `PGAI_ORG` / `PGAI_ORG_ID`). Needed only to register with a global token, which the stack itself cannot use (see `--api-key`); not needed for `--demo` or an install without an API key. See [Organization selection](#organization-selection).
-- `--db-url <url>` — PostgreSQL connection URL to monitor (form: `postgresql://user:pass@host:port/db`).
-- `--tag <tag>` — Docker image tag to use (e.g. `0.17.0`, `0.17.0-dev.3`).
-- `--project <name>` — the PostgresAI Console project, saved as `project_name` in `.pgwatch-config`, where the report uploader reads it. Despite the `--help` text, it is not the Docker Compose project name: the CLI does not set one, so Compose uses the monitoring directory's name. When an `--api-key` is supplied (non-demo install) without `--instance-id`, it is also the project this monitoring instance self-registers in, and it is required for that: there is no default (the former `postgres-ai-monitoring` default was removed), so without `--project` the stack is installed but registration fails and the command exits with code `1`.
-- `--instance-id <uuid>` — adopt a monitoring instance already provisioned in the Console instead of self-registering a new one (or `PGAI_INSTANCE_ID`). Set automatically by the Console provisioning flow.
-- `--vcpus <n>` — vCPU count of the source database, used for Average Active Sessions (AAS) zone thresholds (or `PGAI_VCPUS`). Used only together with `--instance-id`; a self-registering install ignores it. Omitted or `0` means unknown: the platform keeps the value it recorded at provisioning time. An explicit non-zero value overwrites the stored one; changing it re-arms the AAS backfill.
-- `--instance-jobs` / `--no-instance-jobs` — enable or disable the `instance-jobs` container, the outbound job channel the platform uses to send work (such as [`mon sql`](#subcommand-mon-sql) queries) to this instance (or `PGAI_INSTANCE_JOBS=true|false`; `1/0`, `yes/no`, `on/off` also work, anything else is an error). Enabling writes `COMPOSE_PROFILES=instance-jobs` to `.env`, so later `mon start` / `stop` / `update` cover the container; disabling also removes the container. Passing neither keeps the current setting, so a re-install or upgrade never turns the channel on or off.
-- `-y, --yes` — accept all defaults and skip interactive prompts.
+- `--demo`: demo mode with a sample database (for testing; cannot be combined with `--api-key`).
+- `--api-key <key>`: PostgresAI API key for automated report uploads. Saved in `.pgwatch-config` in the monitoring directory (owner-only, `0600`) and in the CLI configuration file. It must be a per-organization token: the stack's report uploader and `instance-jobs` send no organization selector, so a global token registers the instance (with `--org`) but cannot upload reports or poll for jobs.
+- `--org <alias>` / `--org-id <id>`: organization to register the monitoring instance in (or `PGAI_ORG` / `PGAI_ORG_ID`). Needed only to register with a global token, which the stack itself cannot use (see `--api-key`); not needed for `--demo` or an install without an API key. See [Organization selection](#organization-selection).
+- `--db-url <url>`: PostgreSQL connection URL to monitor (form: `postgresql://user:pass@host:port/db`).
+- `--tag <tag>`: Docker image tag to use (e.g. `0.17.0`, `0.17.0-dev.3`).
+- `--project <name>`: the PostgresAI Console project, saved as `project_name` in `.pgwatch-config`, where the report uploader reads it. Despite the `--help` text, it is not the Docker Compose project name: the CLI does not set one, so Compose uses the monitoring directory's name. When an `--api-key` is supplied (non-demo install) without `--instance-id`, it is also the project this monitoring instance self-registers in, and it is required for that: there is no default (the former `postgres-ai-monitoring` default was removed), so without `--project` the stack is installed but registration fails and the command exits with code `1`.
+- `--instance-id <uuid>`: adopt a monitoring instance already provisioned in the Console instead of self-registering a new one (or `PGAI_INSTANCE_ID`). Set automatically by the Console provisioning flow.
+- `--vcpus <n>`: vCPU count of the source database, used for Average Active Sessions (AAS) zone thresholds (or `PGAI_VCPUS`). Used only together with `--instance-id`; a self-registering install ignores it. Omitted or `0` means unknown: the platform keeps the value it recorded at provisioning time. An explicit non-zero value overwrites the stored one; changing it re-arms the AAS backfill.
+- `--instance-jobs` / `--no-instance-jobs`: enable or disable the `instance-jobs` container, the outbound job channel the platform uses to send work (such as [`mon sql`](#subcommand-mon-sql) queries) to this instance (or `PGAI_INSTANCE_JOBS=true|false`; `1/0`, `yes/no`, `on/off` also work, anything else is an error). Enabling writes `COMPOSE_PROFILES=instance-jobs` to `.env`, so later `mon start` / `stop` / `update` cover the container; disabling also removes the container. Passing neither keeps the current setting, so a re-install or upgrade never turns the channel on or off.
+- `-y, --yes`: accept all defaults and skip interactive prompts.
 
 :::caution Re-running `local-install`
 If the stack is running (any Grafana or pgwatch container is up), `local-install` writes `.env`
@@ -447,7 +451,7 @@ from the monitoring directory.
 postgresai mon health [--wait <seconds>]
 ```
 
-- `--wait <seconds>` — wait up to `<seconds>` for services to become healthy (default: `0`, i.e. check once and return).
+- `--wait <seconds>`: wait up to `<seconds>` for services to become healthy (default: `0`, i.e. check once and return).
 
 When the instance-jobs profile is enabled (see `mon local-install --instance-jobs`), a missing
 `instance-jobs` container is reported as a fault (`enabled but not running`); with the profile
@@ -459,8 +463,8 @@ off, it is skipped.
 postgresai mon logs [service] [options]
 ```
 
-- `-f, --follow` — follow logs.
-- `--tail <lines>` — number of trailing lines (default: `all`).
+- `-f, --follow`: follow logs.
+- `--tail <lines>`: number of trailing lines (default: `all`).
 
 ### Subcommand: `mon clean`
 
@@ -468,7 +472,7 @@ postgresai mon logs [service] [options]
 postgresai mon clean [--keep-volumes]
 ```
 
-- `--keep-volumes` — keep data volumes (only stop and remove containers).
+- `--keep-volumes`: keep data volumes (only stop and remove containers).
 
 ### Subcommand group: `mon targets`
 
@@ -480,10 +484,10 @@ postgresai mon targets <subcommand> [args]
 
 **Subcommands**
 
-- `list` — list configured monitoring targets.
-- `add [conn-string] [name]` — add a Postgres instance to monitor. Both arguments are optional; missing values are prompted for interactively.
-- `remove <name>` — remove a monitoring target.
-- `test <name>` — test connectivity to a configured target.
+- `list`: list configured monitoring targets.
+- `add [conn-string] [name]`: add a Postgres instance to monitor. Both arguments are optional; missing values are prompted for interactively.
+- `remove <name>`: remove a monitoring target.
+- `test <name>`: test connectivity to a configured target.
 
 `add` and `remove` keep `instances.yml` (which holds connection strings with passwords)
 owner-only (`0600`), tightening an existing file with looser permissions.
@@ -544,16 +548,16 @@ npx pgai login --port 7777 --debug        # use a fixed callback port with debug
 
 **Options**
 
-- `--set-key <key>` — store an API key directly without going through the OAuth flow.
-- `--port <port>` — local callback server port (default: random).
-- `--debug` — enable debug output.
+- `--set-key <key>`: store an API key directly without going through the OAuth flow.
+- `--port <port>`: local callback server port (default: random).
+- `--debug`: enable debug output.
 
 The browser flow opens your default browser, prompts for organization
 selection, and writes the resulting API key to
 `~/.config/postgresai/config.json`. Pick a single organization for a
 per-organization token, or **All my organizations** for a global token
 (see [Organization selection](#organization-selection)). With a global
-token — from the browser flow or `--set-key pai_global_…` — any stored
+token (from the browser flow or `--set-key pai_global_…`) any stored
 organization ID and default project are removed, and the command prints
 `Scope: all organizations you belong to (global token)`.
 
@@ -571,9 +575,9 @@ npx pgai auth [subcommand] [options]
 
 **Subcommands**
 
-- `login` (default) — authenticate via browser (OAuth) or store an API key directly.
-- `show-key` — show the current API key, masked, with its scope (the stored organization ID, or "all organizations" for a global token).
-- `remove-key` — remove the stored API key.
+- `login` (default): authenticate via browser (OAuth) or store an API key directly.
+- `show-key`: show the current API key, masked, with its scope (the stored organization ID, or "all organizations" for a global token).
+- `remove-key`: remove the stored API key.
 
 ### Subcommand: `auth login`
 
@@ -588,9 +592,9 @@ command.
 
 **Options**
 
-- `--set-key <key>` — store an API key directly without going through the OAuth flow.
-- `--port <port>` — local callback server port (default: random).
-- `--debug` — enable debug output.
+- `--set-key <key>`: store an API key directly without going through the OAuth flow.
+- `--port <port>`: local callback server port (default: random).
+- `--debug`: enable debug output.
 
 The browser flow opens your default browser (OAuth with PKCE), prompts
 for organization selection, and writes the resulting API key to
@@ -637,7 +641,7 @@ Every `joe` subcommand is synchronous: the CLI submits one raw Joe
 command (the same text you could type at Joe in the Console or in chat),
 then polls for the result until it is ready or the one-shot poll budget
 (default 25 seconds) is exhausted. On budget expiry the CLI exits `0` and
-prints a resume handle — fetch the result later with
+prints a resume handle: fetch the result later with
 `postgresai joe result <commandId>`. Each invocation starts a fresh
 Joe command; the command and its full result (plans, statistics,
 recommendations) are stored in the Joe history in the PostgresAI
@@ -655,22 +659,22 @@ Provide it in one of three ways: pass `--instance-id`, pass `--project`,
 or configure a default project once with
 [`set-default-project <project>`](#command-set-default-project) and omit
 both flags. Resolution order is `--instance-id`, then `--project`, then
-the stored default project — an explicit flag always wins. With no flag
+the stored default project: an explicit flag always wins. With no flag
 **and** no default project configured, the command errors and prompts you
 to supply `--instance-id` (or `--project`).
 
 **Shared options** (every subcommand except `result`)
 
-- `--instance-id <id>` — target the Joe instance id directly (skips `--project` resolution). Takes precedence over `--project` and the default project.
-- `--project <id|alias>` — target a project by numeric id OR alias/name (case-insensitive; resolved via the projects API — see [`projects`](#command-projects)). Requires the project to have a registered, active Joe instance. When omitted, falls back to the default project set by [`set-default-project`](#command-set-default-project).
-- `--budget <seconds>` — one-shot poll budget in seconds (default: `25`).
-- `--org <alias>` / `--org-id <id>` — organization; required with a global token (also accepted by `joe result`). See [Organization selection](#organization-selection).
-- `--debug` — enable debug output.
-- `--json` — output the full result row as raw JSON (includes `plan_text`, structured `plan_json`, `plan_execution_text`, `plan_execution_json`, `stats`, `recommendations`, `queryid`, and, once a result is stored, the Console permalink fields `console_url`, `console_command_id`, `session_id` — see [Console links](/docs/postgresai-howtos/joe-cli#console-links)).
+- `--instance-id <id>`: target the Joe instance id directly (skips `--project` resolution). Takes precedence over `--project` and the default project.
+- `--project <id|alias>`: target a project by numeric id OR alias/name (case-insensitive; resolved via the projects API: see [`projects`](#command-projects)). Requires the project to have a registered, active Joe instance. When omitted, falls back to the default project set by [`set-default-project`](#command-set-default-project).
+- `--budget <seconds>`: one-shot poll budget in seconds (default: `25`).
+- `--org <alias>` / `--org-id <id>`: organization; required with a global token (also accepted by `joe result`). See [Organization selection](#organization-selection).
+- `--debug`: enable debug output.
+- `--json`: output the full result row as raw JSON (includes `plan_text`, structured `plan_json`, `plan_execution_text`, `plan_execution_json`, `stats`, `recommendations`, `queryid`, and, once a result is stored, the Console permalink fields `console_url`, `console_command_id`, `session_id`: see [Console links](/docs/postgresai-howtos/joe-cli#console-links)).
 
 ### `joe plan`
 
-`plan <sql>` — plan a query (`EXPLAIN`, plan-only — **no execution**; the fast/safe default).
+`plan <sql>`: plan a query (`EXPLAIN`, plan-only: **no execution**; the fast/safe default).
 
 ```bash
 postgresai joe plan "select * from users where email = 'x@y.com'" --project main-db
@@ -678,7 +682,7 @@ postgresai joe plan "select * from users where email = 'x@y.com'" --project main
 
 ### `joe explain`
 
-`explain <sql>` — `EXPLAIN` + `EXPLAIN ANALYZE` a query (**executes** on the DBLab clone).
+`explain <sql>`: `EXPLAIN` + `EXPLAIN ANALYZE` a query (**executes** on the DBLab clone).
 
 ```bash
 postgresai joe explain "select * from users where email = 'x@y.com'" --project 12
@@ -686,7 +690,7 @@ postgresai joe explain "select * from users where email = 'x@y.com'" --project 1
 
 ### `joe exec`
 
-`exec <sql>` — run arbitrary DDL/DML on the clone (e.g. `create index`, `analyze`, `set` planner parameters).
+`exec <sql>`: run arbitrary DDL/DML on the clone (e.g. `create index`, `analyze`, `set` planner parameters).
 
 ```bash
 postgresai joe exec "create index i_users_email on users (email)" --instance-id 34
@@ -694,23 +698,23 @@ postgresai joe exec "create index i_users_email on users (email)" --instance-id 
 
 ### `joe hypo`
 
-`hypo <args>` — [HypoPG](https://github.com/HYPOPG/hypopg) hypothetical indexes (e.g. `hypo "create index on users (email)"`, `hypo desc`, `hypo reset`).
+`hypo <args>`: [HypoPG](https://github.com/HYPOPG/hypopg) hypothetical indexes (e.g. `hypo "create index on users (email)"`, `hypo desc`, `hypo reset`).
 
 ### `joe activity`
 
-`activity` — running-activity snapshot (`pg_stat_activity`) on the clone.
+`activity`: running-activity snapshot (`pg_stat_activity`) on the clone.
 
 ### `joe terminate`
 
-`terminate <pid>` — `pg_terminate_backend(pid)` on the clone. The pid must be a bare positive integer; anything else is rejected client-side before any API call.
+`terminate <pid>`: `pg_terminate_backend(pid)` on the clone. The pid must be a bare positive integer; anything else is rejected client-side before any API call.
 
 ### `joe reset`
 
-`reset` — reset/recreate the session's thin clone.
+`reset`: reset/recreate the session's thin clone.
 
 ### `joe describe`
 
-`describe <object>` — `\d`-family schema/relation/index metadata. Takes
+`describe <object>`: `\d`-family schema/relation/index metadata. Takes
 `--variant <variant>` to select the `\d`-family form (default `\d`).
 Supported variants: `\d`, `\d+`, `\dt`, `\dt+`, `\di`, `\di+`, `\l`,
 `\l+`, `\dv`, `\dv+`, `\dm`, `\dm+`.
@@ -721,13 +725,29 @@ postgresai joe describe users --variant '\d+' --project main-db
 
 ### `joe result`
 
-`result <commandId>` — fetch a Joe command's output by id (resume a
+`result <commandId>`: fetch a Joe command's output by id (resume a
 budget-expired one-shot; accepts only `--debug` / `--json` and the
 organization options).
 
 ```bash
 postgresai joe result 3523
 ```
+
+### DBLab 5 embedded Joe subcommands (pre-release)
+
+In DBLab 5 pre-release (no `pgai` build on npm has the DBLab 5 commands yet), when targeting a DBLab 5 engine (`--engine-url <url>` or `DBLAB_ENGINE_URL`, or Cloud proxy via `--project`), `pgai joe` adds persistent per-user sessions, branch-following clones, multi-pass warm-cache runs (`--passes 1..10` on `plan` and `explain`), automated optimization loops, and offline plan formatting:
+
+- `joe create [--name <name>] [--branch <branch>] [--clone <id>] [--snapshot <id>]`: create a persistent Joe session (auto-provisions a clone when `--clone` is omitted).
+- `joe sessions`: list embedded Joe sessions and mark the active session.
+- `joe session <id>`: inspect a single embedded Joe session (`GET /joe/sessions/{id}`).
+- `joe switch <session> [--clone <id>]`: set the default Joe session in `~/.config/postgresai/joe-v5.json`.
+- `joe branch <branch> [--session <id>]`: switch the current session to another branch, provisioning a clone on that branch and cleaning up the previous clone.
+- `joe delete <session>`: delete a Joe session and destroy its engine-created clone once unused.
+- `joe history [--session <id>] [--limit <n>]`: list recent commands for a session.
+- `joe optimize [--clone <id> | --dsn <dsn>] (--query <sql> | --query-file <path|->) [--candidate <name=sql>... | --candidates <json>] [--cold-passes <n>] [--warm-passes <n>] [--keep-checkpoints] [--format <bundle-json>]`: run the cold/warm optimization loop across candidate indexes or rewrites, rewind between candidates, and emit a reproducible evidence bundle (or render a saved bundle offline with `--format`).
+- `joe format [file] [--block-size <bytes>]` (alias `plan-format`): render `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` into Joe's buffers-first text report completely offline (`-` reads stdin).
+
+See [How to use embedded Joe](/docs/database-lab/how-to-use-embedded-joe) for end-to-end workflows.
 
 ### Output and exit codes for `joe`
 
@@ -738,8 +758,8 @@ ANALYZE):`, `stats:`, `recommendations:`, and the `queryid`.
 
 Exit codes:
 
-- `0` — terminal `ok` result, or budget expired (resume by id).
-- `1` — terminal `error` result, `result` on a still-pending command, or any other failure.
+- `0`: terminal `ok` result, or budget expired (resume by id).
+- `1`: terminal `error` result, `result` on a still-pending command, or any other failure.
 
 ## Command: `projects`
 
@@ -755,14 +775,14 @@ postgresai projects [--json] [--debug] [--org <alias> | --org-id <id>]
 
 **Output columns**
 
-- `PROJECT_ID` — numeric project id (usable as `--project <id>`).
-- `ALIAS` — project alias (usable as `--project <alias>`; `-` if not set).
-- `PROJECT` — human-readable project name.
-- `JOE` — `ready` when the project has an active Joe instance targetable by `joe` commands; `no` otherwise.
-- `TUNNEL` — whether the project's DBLab tunnel is connected.
+- `PROJECT_ID`: numeric project id (usable as `--project <id>`).
+- `ALIAS`: project alias (usable as `--project <alias>`; `-` if not set).
+- `PROJECT`: human-readable project name.
+- `JOE`: `ready` when the project has an active Joe instance targetable by `joe` commands; `no` otherwise.
+- `TUNNEL`: whether the project's DBLab tunnel is connected.
 
 With `--json`, each row also includes `instance_id` (the Joe instance id
-that `joe` commands target — usable as `--instance-id`) and
+that `joe` commands target: usable as `--instance-id`) and
 `dblab_instance_id` (the project's active DBLab instance, not used by
 `joe` commands).
 
@@ -772,6 +792,12 @@ PROJECT_ID  ALIAS      PROJECT        JOE    TUNNEL
 15          analytics  Analytics      no     no
 ```
 
+## Interactive DBLab 5 and Joe command navigator (pre-release)
+
+Browse DBLab 5 and embedded Joe CLI commands, switch between `npx`, `bunx`, and installed `pgai` runners, toggle direct engine (`--engine-url`) vs Cloud proxy (`--project`), and inspect the `0..4` exit code contract.
+
+<CliNavigator />
+
 ## Command: `dblab`
 
 Manage [DBLab](/docs/database-lab) thin clones, branches, and snapshots
@@ -779,6 +805,13 @@ of a project's DBLab instance (CLI 0.16+). The commands proxy the same
 Platform DBLab API the Console uses: the CLI resolves the project's active
 DBLab instance through the projects listing (see
 [`projects`](#command-projects)), then forwards the call.
+
+In **DBLab 5 pre-release** (no `pgai` build on npm has the DBLab 5 commands yet), `dblab` also adds checkpoints, PG18 subclones, migration verification, schema/data diff, logical CDC with PII masking, bidirectional ZFS pull/push, governance, and Supabase companion stacks over two transports:
+
+- **Direct engine**: pass `--engine-url <url>` (or set `DBLAB_ENGINE_URL`) and `--token <token>` (or `DBLAB_TOKEN`). Non-loopback `http://` URLs are refused unless `DBLAB_ALLOW_HTTP=1`.
+- **PostgresAI Cloud proxy**: pass `--project <id|alias>` to route through the Platform API.
+
+Target resolution precedence: `--engine-url` > `--project` > `DBLAB_ENGINE_URL` > `.dblab/config.json` (`engine_url` requires `DBLAB_TRUST_REPO_CONFIG=1` or `DBLAB_TRUSTED_ENGINES`; tokens in repo files are always ignored).
 
 **Usage**
 
@@ -788,14 +821,14 @@ postgresai dblab <clone|branch|snapshot> <subcommand> [arguments] --project <id|
 
 **Shared options** (every subcommand)
 
-- `--project <id|alias>` — **required**. Project by numeric id, or by alias or name (case-insensitive). The project must have an active DBLab instance registered in the Console.
-- `--org <alias>` / `--org-id <id>` — organization; required with a global token. See [Organization selection](#organization-selection).
-- `--json` — output raw JSON. Without it, output is YAML on a terminal and JSON when piped.
-- `--debug` — enable debug output (clone passwords are redacted).
+- `--project <id|alias>`: **required** in DBLab 4.x and Cloud proxy mode (in DBLab 5 pre-release, pass `--engine-url` for direct engine mode instead). Project by numeric id, or by alias or name (case-insensitive). The project must have an active DBLab instance registered in the Console.
+- `--org <alias>` / `--org-id <id>`: organization; required with a global token. See [Organization selection](#organization-selection).
+- `--json`: output raw JSON. Without it, output is YAML on a terminal and JSON when piped.
+- `--debug`: enable debug output (clone passwords are redacted).
 
 **Permissions.** Listing, viewing, creating, and `clone reset` work for
-any valid token for the organization. The destructive commands — `clone
-destroy`, `branch delete`, and `snapshot destroy` — require the token
+any valid token for the organization. The destructive commands: `clone
+destroy`, `branch delete`, and `snapshot destroy`: require the token
 owner to hold the **Admin** or **AllFeaturesUser** role; other roles
 receive HTTP `403`.
 
@@ -806,29 +839,29 @@ again.
 
 ### `dblab clone`
 
-- `create` — create a thin clone of the project's database.
-  - `--branch <branch>` — branch to clone from.
-  - `--snapshot <id>` — snapshot to clone from.
-  - `--id <id>` — clone id (DBLab generates one when omitted).
-  - `--db-user <user>` — database user for the clone. Its password is read from the `PGAI_CLONE_DB_PASSWORD` environment variable; set both or neither.
-  - `--protected` — protect the clone from auto-deletion.
-- `list` — list the project's clones.
-- `status <cloneId>` — show a clone's status. Like `create`, the reply can include connection details, so treat the output as sensitive.
-- `reset <cloneId>` — reset a clone: `--snapshot <id>` to reset to a specific snapshot, or `--latest` (the default when no snapshot is given).
-- `destroy <cloneId>` — destroy a clone (Admin or AllFeaturesUser).
+- `create`: create a thin clone of the project's database.
+  - `--branch <branch>`: branch to clone from.
+  - `--snapshot <id>`: snapshot to clone from.
+  - `--id <id>`: clone id (DBLab generates one when omitted).
+  - `--db-user <user>`: database user for the clone. Its password is read from the `PGAI_CLONE_DB_PASSWORD` environment variable; set both or neither.
+  - `--protected`: protect the clone from auto-deletion.
+- `list`: list the project's clones.
+- `status <cloneId>`: show a clone's status. Like `create`, the reply can include connection details, so treat the output as sensitive.
+- `reset <cloneId>`: reset a clone: `--snapshot <id>` to reset to a specific snapshot, or `--latest` (the default when no snapshot is given).
+- `destroy <cloneId>`: destroy a clone (Admin or AllFeaturesUser).
 
 ### `dblab branch`
 
-- `list` — list the project's branches.
-- `create <name>` — create a branch; `--snapshot <id>` to base it on a snapshot, `--base-branch <branch>` to fork from a parent branch.
-- `delete <name>` — delete a branch (Admin or AllFeaturesUser).
-- `log <name>` — show a branch's snapshot log.
+- `list`: list the project's branches.
+- `create <name>`: create a branch; `--snapshot <id>` to base it on a snapshot, `--base-branch <branch>` to fork from a parent branch.
+- `delete <name>`: delete a branch (Admin or AllFeaturesUser).
+- `log <name>`: show a branch's snapshot log.
 
 ### `dblab snapshot`
 
-- `list` — list the project's snapshots; filter with `--branch <branch>` or `--dataset <dataset>`.
-- `create` — create a snapshot from a clone: `--clone <id>` (required), optional `--message <message>`.
-- `destroy <snapshotId>` — destroy a snapshot (Admin or AllFeaturesUser); `--force` deletes it even when dependent clones exist.
+- `list`: list the project's snapshots; filter with `--branch <branch>` or `--dataset <dataset>`.
+- `create`: create a snapshot from a clone: `--clone <id>` (required), optional `--message <message>`.
+- `destroy <snapshotId>`: destroy a snapshot (Admin or AllFeaturesUser); `--force` deletes it even when dependent clones exist.
 
 **Examples**
 
@@ -851,8 +884,8 @@ PGPASSWORD=<password> postgresai dblab deploy 'postgresql://<user>@<host>:5432/<
 ```
 
 - `--size S|M|L` (default `S`), `--disk <GiB>` (default 50), `--cloud hetzner|aws|gcp`, `--location <location>`.
-- `--provider generic|rds|supabase` — where the source runs (default: detected).
-- `--name`, `--wait <minutes>` / `--no-wait`, `--yes`, `--json` — as in `mon deploy`.
+- `--provider generic|rds|supabase`: where the source runs (default: detected).
+- `--name`, `--wait <minutes>` / `--no-wait`, `--yes`, `--json`: as in `mon deploy`.
 - It shows the estimated monthly cost before asking. Without a payment method it stops with the
   billing page (exit 3).
 
@@ -868,11 +901,11 @@ Which SSH keys can open a tunnel to the clones of a DBLab in PostgresAI cloud. T
 `dblab-tunnel`, can only forward connections to the clone ports; it has no shell on the server.
 Organization admins change the keys; a change applies to new connections within a minute.
 
-- `list <id|name>` — the allowed keys and the tunnel command.
-- `add <id|name> --public-key-file <path>` — allow a public key; it is added to the organization's SSH
+- `list <id|name>`: the allowed keys and the tunnel command.
+- `add <id|name> --public-key-file <path>`: allow a public key; it is added to the organization's SSH
   keys if it is new (`--name` names it). A private key file is refused.
-- `add <id|name> --ssh-key <name|id>...` — allow keys the organization already has.
-- `remove <id|name> --ssh-key <name|id>...` — stop keys from opening a tunnel; the organization keeps them.
+- `add <id|name> --ssh-key <name|id>...`: allow keys the organization already has.
+- `remove <id|name> --ssh-key <name|id>...`: stop keys from opening a tunnel; the organization keeps them.
 
 ```bash
 postgresai dblab access add main-db --public-key-file ~/.ssh/id_ed25519.pub
@@ -899,18 +932,18 @@ selected automatically. All of them also accept `--org <alias>` /
 
 **Subcommands**
 
-- `list` — list issues.
-- `view <issueId>` — view issue details and comments.
-- `create <title> [options]` — create a new issue.
-- `update <issueId> [options]` — update an existing issue.
-- `post-comment <issueId> <content> [options]` — post a comment.
-- `update-comment <commentId> <content> [options]` — update an existing comment.
-- `files upload <path>` — upload a file to storage and print a markdown link.
-- `files download <url> [-o <path>]` — download a file from storage.
-- `action-items <issueId>` — list action items for an issue.
-- `view-action-item <id> [<id> ...]` — view one or more action items in detail.
-- `create-action-item <issueId> <title> [options]` — create an action item.
-- `update-action-item <actionItemId> [options]` — update an action item.
+- `list`: list issues.
+- `view <issueId>`: view issue details and comments.
+- `create <title> [options]`: create a new issue.
+- `update <issueId> [options]`: update an existing issue.
+- `post-comment <issueId> <content> [options]`: post a comment.
+- `update-comment <commentId> <content> [options]`: update an existing comment.
+- `files upload <path>`: upload a file to storage and print a markdown link.
+- `files download <url> [-o <path>]`: download a file from storage.
+- `action-items <issueId>`: list action items for an issue.
+- `view-action-item <id> [<id> ...]`: view one or more action items in detail.
+- `create-action-item <issueId> <title> [options]`: create an action item.
+- `update-action-item <actionItemId> [options]`: update an action item.
 
 ### `issues list`
 
@@ -918,15 +951,15 @@ selected automatically. All of them also accept `--org <alias>` /
 postgresai issues list [--status <status>] [--limit <n>] [--offset <n>]
 ```
 
-- `--status <status>` — filter by status: `open` (default), `closed`, or `all`. Any other value is rejected.
-- `--limit <n>` — maximum number of issues to return (default: `20`).
-- `--offset <n>` — number of issues to skip (default: `0`).
+- `--status <status>`: filter by status: `open` (default), `closed`, or `all`. Any other value is rejected.
+- `--limit <n>`: maximum number of issues to return (default: `20`).
+- `--offset <n>`: number of issues to skip (default: `0`).
 
 :::note Changed in 0.17
 `issues list` shows only **open** issues unless you pass `--status closed`
 or `--status all` (before 0.17 the default was `all`). `issues list` and
 `issues view` print `status` as `open` / `closed` instead of `0` / `1`,
-including in JSON output — update scripts that compare `.status == 0`
+including in JSON output: update scripts that compare `.status == 0`
 to `.status == "open"`.
 :::
 
@@ -942,11 +975,11 @@ postgresai issues view <issueId>
 postgresai issues create <title> [options]
 ```
 
-- `--org <alias>` / `--org-id <id>` — organization to create the issue in. Optional with a per-organization token (defaults to the stored organization ID); required with a global token.
-- `--project-id <id>` — project ID.
-- `--description <text>` — issue description (use `\n` for newlines).
-- `--label <label>` — issue label; repeat to add multiple.
-- `--attach <path>` — attach a local file (uploads to storage and appends a markdown link to the description); repeatable.
+- `--org <alias>` / `--org-id <id>`: organization to create the issue in. Optional with a per-organization token (defaults to the stored organization ID); required with a global token.
+- `--project-id <id>`: project ID.
+- `--description <text>`: issue description (use `\n` for newlines).
+- `--label <label>`: issue label; repeat to add multiple.
+- `--attach <path>`: attach a local file (uploads to storage and appends a markdown link to the description); repeatable.
 
 ### `issues update`
 
@@ -954,12 +987,12 @@ postgresai issues create <title> [options]
 postgresai issues update <issueId> [options]
 ```
 
-- `--title <text>` — new title (use `\n` for newlines).
-- `--description <text>` — new description (use `\n` for newlines).
-- `--status <value>` — `open`, `closed`, `0`, or `1`.
-- `--label <label>` — set labels; repeatable. If provided, replaces existing labels.
-- `--clear-labels` — set labels to an empty list.
-- `--attach <path>` — attach a file; appends a markdown link to `--description`. If `--description` is omitted, the existing description is fetched and the link appended to it.
+- `--title <text>`: new title (use `\n` for newlines).
+- `--description <text>`: new description (use `\n` for newlines).
+- `--status <value>`: `open`, `closed`, `0`, or `1`.
+- `--label <label>`: set labels; repeatable. If provided, replaces existing labels.
+- `--clear-labels`: set labels to an empty list.
+- `--attach <path>`: attach a file; appends a markdown link to `--description`. If `--description` is omitted, the existing description is fetched and the link appended to it.
 
 ### `issues post-comment`
 
@@ -967,8 +1000,8 @@ postgresai issues update <issueId> [options]
 postgresai issues post-comment <issueId> <content> [options]
 ```
 
-- `--parent <uuid>` — parent comment ID (for threaded replies).
-- `--attach <path>` — attach a file; appends a markdown link to the comment body. Repeatable.
+- `--parent <uuid>`: parent comment ID (for threaded replies).
+- `--attach <path>`: attach a file; appends a markdown link to the comment body. Repeatable.
 
 ### `issues update-comment`
 
@@ -976,7 +1009,7 @@ postgresai issues post-comment <issueId> <content> [options]
 postgresai issues update-comment <commentId> <content> [options]
 ```
 
-- `--attach <path>` — attach a file; appends a markdown link to `<content>`. Repeatable.
+- `--attach <path>`: attach a file; appends a markdown link to `<content>`. Repeatable.
 
 ### `issues files`
 
@@ -1023,9 +1056,9 @@ postgresai issues view-action-item <actionItemId> [<actionItemId> ...]
 postgresai issues create-action-item <issueId> <title> [options]
 ```
 
-- `--description <text>` — detailed description (use `\n` for newlines).
-- `--sql-action <sql>` — SQL command to execute.
-- `--config <json>` — config change as JSON, e.g. `'{"parameter":"work_mem","value":"64MB"}'`. Repeatable.
+- `--description <text>`: detailed description (use `\n` for newlines).
+- `--sql-action <sql>`: SQL command to execute.
+- `--config <json>`: config change as JSON, e.g. `'{"parameter":"work_mem","value":"64MB"}'`. Repeatable.
 
 ### `issues update-action-item`
 
@@ -1033,13 +1066,13 @@ postgresai issues create-action-item <issueId> <title> [options]
 postgresai issues update-action-item <actionItemId> [options]
 ```
 
-- `--title <text>`, `--description <text>` — update title or description.
-- `--done` / `--not-done` — mark as done or not done.
-- `--status <value>` — `waiting_for_approval`, `approved`, or `rejected`.
-- `--status-reason <text>` — reason for the status change.
-- `--sql-action <sql>` — update the SQL command (use `""` to clear).
-- `--config <json>` — replace config changes; repeatable.
-- `--clear-configs` — remove all config changes.
+- `--title <text>`, `--description <text>`: update title or description.
+- `--done` / `--not-done`: mark as done or not done.
+- `--status <value>`: `waiting_for_approval`, `approved`, or `rejected`.
+- `--status-reason <text>`: reason for the status change.
+- `--sql-action <sql>`: update the SQL command (use `""` to clear).
+- `--config <json>`: replace config changes; repeatable.
+- `--clear-configs`: remove all config changes.
 
 ### Output format for `issues` commands
 
@@ -1071,9 +1104,9 @@ postgresai reports <subcommand> [options]
 
 **Subcommands**
 
-- `list [options]` — list checkup reports.
-- `files [reportId] [options]` — list files (metadata only) of a checkup report.
-- `data [reportId] [options]` — fetch report file contents (JSON; markdown only for legacy postgres-checkup uploads).
+- `list [options]`: list checkup reports.
+- `files [reportId] [options]`: list files (metadata only) of a checkup report.
+- `data [reportId] [options]`: fetch report file contents (JSON; markdown only for legacy postgres-checkup uploads).
 
 All `reports` subcommands accept `--org <alias>` / `--org-id <id>`,
 required with a global token (see
@@ -1085,11 +1118,11 @@ required with a global token (see
 postgresai reports list [options]
 ```
 
-- `--project-id <id>` — filter by project ID.
-- `--limit <n>` — maximum number of reports to return (default: `20`, max: `100`).
-- `--before <date>` — show reports created before this date (`YYYY-MM-DD`, `DD.MM.YYYY`, etc.).
-- `--all` — fetch all reports (paginated automatically). Mutually exclusive with `--before`.
-- `--json` — output raw JSON.
+- `--project-id <id>`: filter by project ID.
+- `--limit <n>`: maximum number of reports to return (default: `20`, max: `100`).
+- `--before <date>`: show reports created before this date (`YYYY-MM-DD`, `DD.MM.YYYY`, etc.).
+- `--all`: fetch all reports (paginated automatically). Mutually exclusive with `--before`.
+- `--json`: output raw JSON.
 
 ### `reports files`
 
@@ -1099,9 +1132,9 @@ postgresai reports files [reportId] [options]
 
 Either `reportId` or `--check-id` is required.
 
-- `--type <type>` — file type: `json` (default), or `md` for markdown that the legacy postgres-checkup tool uploaded.
-- `--check-id <id>` — filter by check ID (e.g. `H002`).
-- `--json` — output raw JSON.
+- `--type <type>`: file type: `json` (default), or `md` for markdown that the legacy postgres-checkup tool uploaded.
+- `--check-id <id>`: filter by check ID (e.g. `H002`).
+- `--json`: output raw JSON.
 
 ### `reports data`
 
@@ -1109,11 +1142,11 @@ Either `reportId` or `--check-id` is required.
 postgresai reports data [reportId] [options]
 ```
 
-- `--type <type>` — file type: `json` (default), or `md` for markdown that the legacy postgres-checkup tool uploaded.
-- `--check-id <id>` — filter by check ID (e.g. `H002`).
-- `--formatted` — render `md` files with ANSI styling in a terminal (experimental). In a terminal, JSON is indented by default; piped output stays as stored.
-- `-o, --output <dir>` — save files to a directory (using their original filenames).
-- `--json` — print files and metadata as one JSON array (for scripts / jq).
+- `--type <type>`: file type: `json` (default), or `md` for markdown that the legacy postgres-checkup tool uploaded.
+- `--check-id <id>`: filter by check ID (e.g. `H002`).
+- `--formatted`: render `md` files with ANSI styling in a terminal (experimental). In a terminal, JSON is indented by default; piped output stays as stored.
+- `-o, --output <dir>`: save files to a directory (using their original filenames).
+- `--json`: print files and metadata as one JSON array (for scripts / jq).
 
 ## Command: `mcp`
 
@@ -1127,18 +1160,32 @@ npx pgai mcp <subcommand> [options]
 
 **Subcommands**
 
-- `start` — start the MCP stdio server, exposing PostgresAI tools.
-- `install [client]` — install MCP client configuration for a supported AI coding tool.
+- `start [--surface <all|dblab|monitoring|pgai>] [--debug]` -- start the MCP stdio server, exposing PostgresAI tools.
+- `install [client] [--surface <all|dblab|monitoring|pgai>]` -- install MCP client configuration for a supported AI coding tool. The installer writes bare `npx -y pgai mcp start [--surface <surface>]`. No `pgai` build on npm has the `--surface` option yet. Until one is published, `mcp install --surface` and the entry it adds both fail.
+- `serve [--host <host>] [--port <port>] [--surface dblab] [--resource-url <url>]` -- (DBLab 5 beta) serve the 18 DBLab and Joe tools over Streamable HTTP for cloud agents.
+
+See the [Interactive PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference) for every tool schema, safety hint, and client config generator.
 
 ### `mcp start`
 
 ```bash
 npx pgai mcp start [--debug]
+# DBLab 5 pre-release, not on npm yet: select tool surface (all | dblab | monitoring | pgai)
+npx pgai@beta mcp start --surface all [--debug]
 ```
 
 Starts an MCP server over stdio. Intended to be launched by an MCP
 client (Claude Code, Antigravity, Codex, Cursor, or OpenCode) rather
-than invoked directly.
+than invoked directly. `--surface` defaults to `pgai` (alias `monitoring`, 17 Console and monitoring tools); in the DBLab 5 CLI (not on npm yet), pass `--surface dblab` for the 18 DBLab 5 and Joe tools or `--surface all` for all 35 tools.
+
+### `mcp serve` (DBLab 5 beta)
+
+```bash
+npx pgai@beta mcp serve --host 127.0.0.1 --port 8787 --surface dblab \
+  --resource-url https://mcp.example.com/mcp
+```
+
+Serves the 18 DBLab 5 and Joe tools over Streamable HTTP (`POST/GET/DELETE /mcp`) for cloud agents that cannot spawn a local stdio process. No `pgai` build on npm has `mcp serve` yet. Bearer tokens are verified against PostgresAI using your account `PGAI_API_KEY` (the server also exposes RFC 9728 metadata at `/.well-known/oauth-protected-resource/mcp`). Every valid key carries both `dblab:read` and `dblab:write` scopes today, so a key cannot be limited to read-only tools. Put TLS in front before exposing it beyond `127.0.0.1`.
 
 ### `mcp install`
 
@@ -1153,11 +1200,11 @@ installation is required.
 
 `client` may be one of:
 
-- `claude-code` (alias `claude`) — runs `claude mcp add -s user postgresai -- npx -y pgai mcp start`.
-- `antigravity` (alias `agy`) — writes `mcpServers.postgresai` to `~/.gemini/config/mcp_config.json`.
-- `codex` — runs `codex mcp add postgresai -- npx -y pgai mcp start`.
-- `cursor` — writes `mcpServers.postgresai` to `~/.cursor/mcp.json`.
-- `opencode` — writes `mcp.postgresai` to `~/.config/opencode/opencode.json`.
+- `claude-code` (alias `claude`): runs `claude mcp add -s user postgresai -- npx -y pgai mcp start`.
+- `antigravity` (alias `agy`): writes `mcpServers.postgresai` to `~/.gemini/config/mcp_config.json`.
+- `codex`: runs `codex mcp add postgresai -- npx -y pgai mcp start`.
+- `cursor`: writes `mcpServers.postgresai` to `~/.cursor/mcp.json`.
+- `opencode`: writes `mcp.postgresai` to `~/.config/opencode/opencode.json`.
 
 If `client` is omitted, you are prompted to choose interactively
 (1=Cursor, 2=Claude Code, 3=Antigravity, 4=Codex, 5=OpenCode).
@@ -1231,39 +1278,43 @@ The MCP server registers 17 tools in five groups (including read-only DuckDB SQL
 
 *Issues:*
 
-- `list_issues` — same JSON as `npx pgai issues list`.
-- `view_issue` — view a single issue with its comments.
-- `create_issue` — create a new issue.
-- `update_issue` — update title / description / status / labels.
-- `post_issue_comment` — post a comment.
-- `update_issue_comment` — update an existing comment.
+- `list_issues`: same JSON as `npx pgai issues list`.
+- `view_issue`: view a single issue with its comments.
+- `create_issue`: create a new issue.
+- `update_issue`: update title / description / status / labels.
+- `post_issue_comment`: post a comment.
+- `update_issue_comment`: update an existing comment.
 
 *Action items:*
 
-- `list_action_items` — list action items for an issue.
-- `view_action_item` — view one or more action items with full detail.
-- `create_action_item` — create an action item (title, description, optional `sql_action` and config changes) for an issue.
-- `update_action_item` — mark done / not done, approve / reject, or edit an action item.
+- `list_action_items`: list action items for an issue.
+- `view_action_item`: view one or more action items with full detail.
+- `create_action_item`: create an action item (title, description, optional `sql_action` and config changes) for an issue.
+- `update_action_item`: mark done / not done, approve / reject, or edit an action item.
 
-*Reports:* (new in 0.15 — the only place the reports capability is exposed to AI agents)
+*Reports:* (new in 0.15: the only place the reports capability is exposed to AI agents)
 
-- `list_reports` — list checkup reports (metadata: id, project, status, timestamps; supports `before_date` filtering).
-- `list_report_files` — list the JSON files of a report, one per check (filter by `report_id`, `type`, or `check_id`).
-- `get_report_data` — fetch the JSON data of a report's checks. For findings and recommendations, use the issues tools.
+- `list_reports`: list checkup reports (metadata: id, project, status, timestamps; supports `before_date` filtering).
+- `list_report_files`: list the JSON files of a report, one per check (filter by `report_id`, `type`, or `check_id`).
+- `get_report_data`: fetch the JSON data of a report's checks. For findings and recommendations, use the issues tools.
 
 *Monitoring:*
 
-- `deploy_monitoring` — put a database under PostgresAI Cloud monitoring, the same as `npx pgai mon deploy`. A billed box is provisioned only with `yes: true`; without it the result is `action_required` with the price.
-- `mon_sql` — run read-only DuckDB SQL over PostgresAI Monitoring v4 Parquet telemetry (`wait_events`, locks, `pg_stat_statements`, host metrics), matching `npx pgai mon sql`.
+- `deploy_monitoring`: put a database under PostgresAI Cloud monitoring, the same as `npx pgai mon deploy`. A billed box is provisioned only with `yes: true`; without it the result is `action_required` with the price.
+- `mon_sql`: run read-only DuckDB SQL over PostgresAI Monitoring v4 Parquet telemetry (`wait_events`, locks, `pg_stat_statements`, host metrics), matching `npx pgai mon sql`.
 
 *Files:*
 
-- `upload_file` — upload a local file and return the storage URL plus a ready-to-paste markdown link.
-- `download_file` — download a file from storage.
+- `upload_file`: upload a local file and return the storage URL plus a ready-to-paste markdown link.
+- `download_file`: download a file from storage.
+
+*DBLab 5 and Joe (pre-release, `--surface dblab` or `--surface all`):*
+
+18 additional tools (`35` total with `--surface all`): `dblab_probe`, `dblab_status`, `dblab_branch`, `dblab_clone`, `dblab_snapshot`, `dblab_subclone`, `dblab_checkpoint`, `dblab_verify_migration`, `dblab_diff`, `dblab_cdc`, `dblab_masking`, `dblab_pull`, `dblab_governance`, `dblab_supabase`, `joe_sessions`, `joe_explain`, `joe_exec`, and `joe_optimize`. See the [PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference) for every parameter and safety hint.
 
 **Organization (`org_id`).** Every organization-scoped tool takes an optional numeric `org_id`
 argument. With a per-organization token it falls back to the stored
-organization ID; with a **global token it is required** — the server does not
+organization ID; with a **global token it is required**: the server does not
 assume an organization. Run [`npx pgai orgs`](#command-orgs) to find the
 IDs. As in the CLI, `list_issues` and `view_issue` return `status` as
 `open` / `closed`; unlike the CLI, `list_issues` without `status` returns
@@ -1284,7 +1335,7 @@ description is fetched first and the new links are appended to it.
 #### MCP threat model
 
 The MCP server runs in your local user account with your PostgresAI API
-key. It treats the connected MCP client (the LLM agent) as **trusted** —
+key. It treats the connected MCP client (the LLM agent) as **trusted**  -- 
 the same way the CLI treats you when you type a command. In particular:
 
 - `upload_file` and the `attachments: string[]` parameter on the issue /
@@ -1302,12 +1353,23 @@ the same way the CLI treats you when you type a command. In particular:
 This is fine when the agent and the upstream context the agent is
 reading are trusted. It is **not** safe to run this MCP server against
 an agent that is processing untrusted text (issue bodies, comments, web
-pages, third-party docs) without additional sandboxing — a
+pages, third-party docs) without additional sandboxing: a
 prompt-injection in any input the agent reads could be used to
 exfiltrate local secrets or write arbitrary files. If you need to
 expose this MCP server to such an agent, run the agent (and this
 server) in a container or restricted user account that has no access
 to anything sensitive.
+
+## Command: `skills`
+
+Install, list, or remove bundled PostgresAI agent skills offline without logging in. Use `npx pgai skills` for the `postgresai` skill. `pgai@beta` has no `skills` command. The DBLab 5 CLI adds `dblab-daily-agent` and `dblab-cloud-setup`. No `pgai` build on npm has these two skills yet, so the `pgai@beta` commands below fail until one is published. Supported `--agent` targets: `claude`, `antigravity` (`agy`), `codex`, `cursor`, `opencode`, `universal`, or `all`.
+
+```bash
+npx pgai skills install --global                           # core skills, including postgresai
+npx pgai skills list
+npx pgai@beta skills install dblab-daily-agent --project   # fails until published
+npx pgai@beta skills remove dblab-cloud-setup --global     # fails until published
+```
 
 ## Command: `set-default-project`
 
@@ -1335,8 +1397,8 @@ Print where to share ideas or feedback about the CLI.
 postgresai feedback [--open] [--json]
 ```
 
-- `--open` — also open the feedback page in your browser.
-- `--json` — print the feedback URL as JSON.
+- `--open`: also open the feedback page in your browser.
+- `--json`: print the feedback URL as JSON.
 
 ## Configuration
 
@@ -1381,17 +1443,17 @@ path joining.
 
 ### Environment variables
 
-- `PGAI_API_KEY` — API key for PostgresAI services.
-- `PGAI_ORG` — organization alias for organization-scoped commands (equivalent to `--org`; see [Organization selection](#organization-selection)).
-- `PGAI_ORG_ID` — numeric organization id (equivalent to `--org-id`). Setting both `PGAI_ORG` and `PGAI_ORG_ID` is an error.
-- `PGAI_API_BASE_URL` — API endpoint for backend RPC (default: `https://postgres.ai/api/general/`).
-- `PGAI_UI_BASE_URL` — UI endpoint for browser routes (default: `https://console.postgres.ai`).
-- `PGAI_STORAGE_BASE_URL` — storage endpoint for file uploads.
-- `PGAI_MON_PASSWORD` — default password for the monitoring role created by `prepare-db`.
-- `PGPASSWORD` — admin password used by `prepare-db` / `unprepare-db` when `--admin-password` is not given.
-- `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` — credentials for `prepare-db --supabase`.
-- `PGAI_INSTANCE_ID`, `PGAI_VCPUS`, `PGAI_INSTANCE_JOBS` — equivalents of `mon local-install --instance-id`, `--vcpus`, and `--instance-jobs` / `--no-instance-jobs`.
-- `PGAI_CLONE_DB_PASSWORD` — password for the clone user given with `dblab clone create --db-user`.
+- `PGAI_API_KEY`: API key for PostgresAI services.
+- `PGAI_ORG`: organization alias for organization-scoped commands (equivalent to `--org`; see [Organization selection](#organization-selection)).
+- `PGAI_ORG_ID`: numeric organization id (equivalent to `--org-id`). Setting both `PGAI_ORG` and `PGAI_ORG_ID` is an error.
+- `PGAI_API_BASE_URL`: API endpoint for backend RPC (default: `https://postgres.ai/api/general/`).
+- `PGAI_UI_BASE_URL`: UI endpoint for browser routes (default: `https://console.postgres.ai`).
+- `PGAI_STORAGE_BASE_URL`: storage endpoint for file uploads.
+- `PGAI_MON_PASSWORD`: default password for the monitoring role created by `prepare-db`.
+- `PGPASSWORD`: admin password used by `prepare-db` / `unprepare-db` when `--admin-password` is not given.
+- `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`: credentials for `prepare-db --supabase`.
+- `PGAI_INSTANCE_ID`, `PGAI_VCPUS`, `PGAI_INSTANCE_JOBS`: equivalents of `mon local-install --instance-id`, `--vcpus`, and `--instance-jobs` / `--no-instance-jobs`.
+- `PGAI_CLONE_DB_PASSWORD`: password for the clone user given with `dblab clone create --db-user`.
 
 ### Examples
 
