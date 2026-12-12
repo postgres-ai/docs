@@ -12,6 +12,149 @@ Postgres 18 can preserve planner statistics during major version upgrades. But c
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>7 corrections made on <time dateTime="2025-09-22">2025-09-22</time></summary>
+
+<p className="article-corrections-topic">Release announcement attribution</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Postgres 18 introduces statistics export and import. From the [release notes](https://www.postgresql.org/about/news/postgresql-18-released-3142/):
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Postgres 18 introduces statistics export and import. From the [PostgreSQL 18 release announcement](https://www.postgresql.org/about/news/postgresql-18-released-3142/):
+
+</div>
+</div>
+
+<p className="article-corrections-topic">PG18 restore functions</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+The implementation (commit [`1fd1bd871012`](https://github.com/postgres/postgres/commit/1fd1bd871012) by Corey Huinker and Jeff Davis, with Nathan Bossart's follow-up [`pg_restore_extended_stats()`](https://github.com/postgres/postgres/commit/0e80f3f88dea)) also handles version differences gracefully:
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+The PG18 implementation (commit [`1fd1bd871012`](https://github.com/postgres/postgres/commit/1fd1bd871012) by Corey Huinker and Jeff Davis) handles version differences gracefully. PG18 uses `pg_restore_relation_stats()` and `pg_restore_attribute_stats()`; `pg_restore_extended_stats()` is not part of PG18:
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Statistics that are not transferred</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+One important limitation: **extended statistics** created with `create statistics` (multivariate n_distinct, functional dependencies, multivariate MCV lists) are **not** preserved. Single-column statistics from `pg_stats` (including per-column `most_common_vals` and `histogram_bounds`) and relation-level statistics from `pg_class` are all carried over — it's only the multi-column extended stats that require re-analysis.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+One important limitation: PG18 does **not** transfer the collected **extended statistics** associated with `CREATE STATISTICS` objects, although their definitions are retained. It transfers supported column and relation planner statistics, subject to the source-version limitations above. The [PG18 documentation](https://www.postgresql.org/docs/18/pgupgrade.html) also lists extension-provided custom statistics and cumulative statistics as not transferred. Do not treat multi-column extended statistics as the only information that needs rebuilding.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Why both post-upgrade analysis passes matter</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+The first command uses `--missing-stats-only` (also new in PG18) to quickly regenerate only the statistics that were not carried over — extended statistics and expression index stats. The second command re-analyzes everything, which is still worthwhile: the new major version may have improved statistics collection algorithms, so fresh stats can produce better plans than the carried-over ones.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+The first command uses `--missing-stats-only` (also new in PG18) to generate initial planner statistics for relations that lack them. The second command analyzes all relations, including those with transferred planner statistics, and updates the cumulative statistics used to trigger automatic vacuum and analyze. Follow both steps; the first pass alone is not a replacement for the full post-upgrade analysis.
+
+</div>
+</div>
+
+These corrections were checked against the [PG18 upgrade documentation](https://www.postgresql.org/docs/18/pgupgrade.html), [PG18 statistics export implementation](https://github.com/postgres/postgres/blob/REL_18_3/src/bin/pg_dump/pg_dump.c#L10960-L11220), and [PostgreSQL 18 release announcement](https://www.postgresql.org/about/news/postgresql-18-released-3142/). The earlier specific claim about expression-index statistics was removed because the cited evidence did not establish it; this is not a claim that all such statistics are transferred.
+
+<p className="article-corrections-topic">Summary guidance 1</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Limitation: extended statistics (create statistics) are NOT preserved — run vacuumdb --missing-stats-only after upgrade
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Limitation: collected extended statistics are NOT preserved — run both documented post-upgrade vacuumdb analysis passes
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Summary guidance 2</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Extended statistics (create statistics, multivariate) not yet covered — use vacuumdb --missing-stats-only for those
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Collected extended statistics are not transferred by PG18 — run both documented post-upgrade vacuumdb analysis passes
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Summary guidance 3</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Limitation: extended statistics (create statistics) not preserved — use vacuumdb --missing-stats-only.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Limitation: collected extended statistics are not preserved — run both documented post-upgrade vacuumdb analysis passes.
+
+</div>
+</div>
+
+</details>
+</aside>
+
 <TldrTabs
   founders={{
     title: "PG18 eliminates the post-upgrade performance cliff:",
@@ -213,145 +356,4 @@ Note: statistics preservation applies to `pg_upgrade`-based workflows. Logical r
 
 [Learn about zero-downtime upgrades](https://postgres.ai/products/postgres-ai-zdu) | [See what customers say about our help](https://postgres.ai/consulting)
 
-<aside className="article-corrections" aria-label="Article corrections">
-
-<details>
-<summary>7 corrections made on <time dateTime="2025-09-22">2025-09-22</time></summary>
-
-<p className="article-corrections-topic">Release announcement attribution</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-Postgres 18 introduces statistics export and import. From the [release notes](https://www.postgresql.org/about/news/postgresql-18-released-3142/):
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-Postgres 18 introduces statistics export and import. From the [PostgreSQL 18 release announcement](https://www.postgresql.org/about/news/postgresql-18-released-3142/):
-
-</div>
-</div>
-
-<p className="article-corrections-topic">PG18 restore functions</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-The implementation (commit [`1fd1bd871012`](https://github.com/postgres/postgres/commit/1fd1bd871012) by Corey Huinker and Jeff Davis, with Nathan Bossart's follow-up [`pg_restore_extended_stats()`](https://github.com/postgres/postgres/commit/0e80f3f88dea)) also handles version differences gracefully:
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-The PG18 implementation (commit [`1fd1bd871012`](https://github.com/postgres/postgres/commit/1fd1bd871012) by Corey Huinker and Jeff Davis) handles version differences gracefully. PG18 uses `pg_restore_relation_stats()` and `pg_restore_attribute_stats()`; `pg_restore_extended_stats()` is not part of PG18:
-
-</div>
-</div>
-
-<p className="article-corrections-topic">Statistics that are not transferred</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-One important limitation: **extended statistics** created with `create statistics` (multivariate n_distinct, functional dependencies, multivariate MCV lists) are **not** preserved. Single-column statistics from `pg_stats` (including per-column `most_common_vals` and `histogram_bounds`) and relation-level statistics from `pg_class` are all carried over — it's only the multi-column extended stats that require re-analysis.
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-One important limitation: PG18 does **not** transfer the collected **extended statistics** associated with `CREATE STATISTICS` objects, although their definitions are retained. It transfers supported column and relation planner statistics, subject to the source-version limitations above. The [PG18 documentation](https://www.postgresql.org/docs/18/pgupgrade.html) also lists extension-provided custom statistics and cumulative statistics as not transferred. Do not treat multi-column extended statistics as the only information that needs rebuilding.
-
-</div>
-</div>
-
-<p className="article-corrections-topic">Why both post-upgrade analysis passes matter</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-The first command uses `--missing-stats-only` (also new in PG18) to quickly regenerate only the statistics that were not carried over — extended statistics and expression index stats. The second command re-analyzes everything, which is still worthwhile: the new major version may have improved statistics collection algorithms, so fresh stats can produce better plans than the carried-over ones.
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-The first command uses `--missing-stats-only` (also new in PG18) to generate initial planner statistics for relations that lack them. The second command analyzes all relations, including those with transferred planner statistics, and updates the cumulative statistics used to trigger automatic vacuum and analyze. Follow both steps; the first pass alone is not a replacement for the full post-upgrade analysis.
-
-</div>
-</div>
-
-These corrections were checked against the [PG18 upgrade documentation](https://www.postgresql.org/docs/18/pgupgrade.html), [PG18 statistics export implementation](https://github.com/postgres/postgres/blob/REL_18_3/src/bin/pg_dump/pg_dump.c#L10960-L11220), and [PostgreSQL 18 release announcement](https://www.postgresql.org/about/news/postgresql-18-released-3142/). The earlier specific claim about expression-index statistics was removed because the cited evidence did not establish it; this is not a claim that all such statistics are transferred.
-
-<p className="article-corrections-topic">Summary guidance 1</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-Limitation: extended statistics (create statistics) are NOT preserved — run vacuumdb --missing-stats-only after upgrade
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-Limitation: collected extended statistics are NOT preserved — run both documented post-upgrade vacuumdb analysis passes
-
-</div>
-</div>
-
-<p className="article-corrections-topic">Summary guidance 2</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-Extended statistics (create statistics, multivariate) not yet covered — use vacuumdb --missing-stats-only for those
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-Collected extended statistics are not transferred by PG18 — run both documented post-upgrade vacuumdb analysis passes
-
-</div>
-</div>
-
-<p className="article-corrections-topic">Summary guidance 3</p>
-
-<div className="article-corrections-pair">
-<div className="article-corrections-removed">
-
-**− Removed**
-
-Limitation: extended statistics (create statistics) not preserved — use vacuumdb --missing-stats-only.
-
-</div>
-<div className="article-corrections-added">
-
-**+ Added**
-
-Limitation: collected extended statistics are not preserved — run both documented post-upgrade vacuumdb analysis passes.
-
-</div>
-</div>
-
-</details>
-</aside>
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/66dcbec1-e338-4b08-8207-c3dd1d527713/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/66dcbec1-e338-4b08-8207-c3dd1d527713)

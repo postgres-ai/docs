@@ -6,11 +6,78 @@ tags: [Postgres insights, PostgresMarathon, internals, locks, lockmanager, prepa
 description: "How PostgreSQL prepared statements cause a lock explosion on partitioned tables once generic plans replace custom plans, tested on Postgres 18."
 ---
 
-In [#PostgresMarathon 2-008](https://postgres.ai/blog/20251014-postgres-marathon-2-008), we discovered that prepared statements can dramatically reduce `LWLock:LockManager` contention by switching from planner locks (which lock everything) to executor locks (which lock only what's actually used). Starting with execution 7, we saw locks drop from 6 (table + 5 indexes) to just 1 (table only).
+In [#PostgresMarathon 2-008](https://postgres.ai/blog/20251014-postgres-marathon-2-008), we saw that reusing a cached generic plan on an unpartitioned table reduces relation locks: while `GetCachedPlan()` still revalidates the query (`AcquirePlannerLocks()`), reusing the cached plan skips the optimizer's `index_open()` pass that otherwise opens and locks every candidate index (`plancat.c:230-256`). Starting with execution 7 on our sequential-scan test, relation locks dropped from 6 (table + 5 indexes) to 1 (table only) -- which can help reduce `LWLock:LockManager` contention under concurrency (measure wait events separately to quantify contention impact).
 
 There we tested only a simple, unpartitioned table. What happens if the table is partitioned?
 
 <!--truncate-->
+
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>3 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Cached-plan partition locks happen in CheckCachedPlan(), before InitPlan()</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+The executor acquires locks on all partitions in `InitPlan()` before runtime pruning occurs in `ExecInitAppend()`.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+`CheckCachedPlan()` calls `AcquireExecutorLocks()` (`plancache.c:969, 1912-1927`) to lock the parent and all 12 partitions in the cached range table before executor startup; `InitPlan()` then runs `ExecDoInitialPruning()` (`execMain.c:871`), and `ExecInitAppend()` consumes that saved result (`execPartition.c:1908`).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Populating tables can change scan plans, generic-plan selection, and index locks</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+the presence or absence of data doesn't affect what gets locked.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Table size changes scan costs (`costsize.c:323`), which can change scan choice (`Seq Scan` vs. `Index Scan`) and whether `auto` accepts or rejects the generic plan (`plancache.c:1201-1204`); executing an `Index Scan` (unlike plain `EXPLAIN`) also opens and locks the scanned index (`nodeIndexscan.c:973-978`).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Generic reuse still runs AcquirePlannerLocks() for query revalidation</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+switching from planner locks (which lock everything) to executor locks (which lock only what's actually used)
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that `GetCachedPlan()` still calls `RevalidateCachedQuery()` / `AcquirePlannerLocks()` on generic-plan reuse, while skipping the optimizer's `index_open()` pass (`plancat.c:230-256`) that locks all candidate indexes during fresh planning.
+
+</div>
+</div>
+
+Verified against PostgreSQL 18.0 source ([`plancache.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/utils/cache/plancache.c#L969), [`execMain.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/executor/execMain.c#L871), [`execPartition.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/executor/execPartition.c#L1908), [`plancat.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/optimizer/util/plancat.c#L230-L256), [`nodeIndexscan.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/executor/nodeIndexscan.c#L973-L978)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/01a253d2-7a6e-7bc3-a54a-8cee3f78f589).
+
+</details>
+</aside>
 
 The following was tested on Postgres 18.0 with default settings:
 - `enable_partition_pruning = on`
@@ -97,7 +164,7 @@ show plan_cache_mode;
 
 Should return `auto` (the default). This is critical because we want to observe the natural transition from custom plans (executions 1-5) to generic plans (execution 6+).
 
-Note: We're intentionally testing with empty tables. Since we're studying **lock behavior**, not query execution performance, the presence or absence of data doesn't affect what gets locked. This keeps the test focused and reproducible.
+Note: We're starting with empty tables to keep this first demonstration minimal and force sequential scans under plain `EXPLAIN`. Keep in mind that table size **does** affect what gets locked in real workloads: populated partitions change scan costs (`costsize.c:323`), which can switch the plan to an `Index Scan` and cause `plan_cache_mode = auto` to reject the generic plan (we test populated tables in Part 3); moreover, actually running `EXECUTE` on an `Index Scan` (unlike plain `EXPLAIN`, which sets `EXEC_FLAG_EXPLAIN_ONLY`) also opens and locks the scanned index (`nodeIndexscan.c:973-978`). Use representative partition sizes and actual `EXECUTE` when measuring production locks.
 
 Let's prepare a simple query that targets a single month:
 
@@ -203,6 +270,8 @@ Now something interesting happens — the locks drop dramatically:
 
 Why 13 relation-level locks instead of just 2 (parent + the one partition we need)?
 
-The executor acquires locks on all partitions in `InitPlan()` before runtime pruning occurs in `ExecInitAppend()`. This is a known limitation — the lock acquisition happens too early in the execution pipeline.
+`CheckCachedPlan()` calls `AcquireExecutorLocks()` (`plancache.c:969, 1912-1927`) to lock every table in the cached plan's range table -- the parent plus all 12 partitions -- **before** executor startup. `InitPlan()` then runs `ExecDoInitialPruning()` (`execMain.c:871`), and `ExecInitAppend()` consumes that saved pruning result (`execPartition.c:1908`). (Even the PostgreSQL 18.0 manual understates this by saying cached plans lock only surviving partitions.) Lock acquisition happens too early in the pipeline, before initial pruning runs.
 
 Enough for today, we'll continue tomorrow.
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253d2-7a6e-7bc3-a54a-8cee3f78f589/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253d2-7a6e-7bc3-a54a-8cee3f78f589)

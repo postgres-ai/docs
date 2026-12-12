@@ -63,4 +63,6 @@ Here are just a few of the things we can imagine doing when application data can
 
 And these are just the start...
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25433-8194-7d4b-94e8-f608e0246720/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25433-8194-7d4b-94e8-f608e0246720)
+
 <BlogFooter author={dante} />

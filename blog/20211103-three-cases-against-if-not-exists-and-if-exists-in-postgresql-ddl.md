@@ -32,6 +32,92 @@ I recommend using `IF EXISTS` / `IF NOT EXISTS` in DDL only when necessary. Here
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>4 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Example 3 INSERT omitted primary key id</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`insert into mytable(title) select random()::text from generate_series(1, 10000000) i;`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+`insert into mytable(id, title) select i, random()::text from generate_series(1, 10000000) i;` (`id` has no default and is `PRIMARY KEY`, so omitting it fails with a `NOT NULL` violation on row 1).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Failed CREATE INDEX CONCURRENTLY leaves INVALID index only after the first catalog commit</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+if an attempt to deploy it fails, then the index is going to remain to be defined -- in the INVALID state.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that `CREATE INDEX CONCURRENTLY` commits the `INVALID` catalog entry in its first transaction (`indexcmds.c:1427-1453`). Failures after that commit leave an `INVALID` index behind, whereas cancellation before that commit rolls it back and leaves no index -- so check whether the index exists before inspecting `indisvalid`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Remove IF NOT EXISTS on rebuild after DROP INDEX CONCURRENTLY IF EXISTS</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`create index concurrently if not exists mytable_title_idx` immediately after `drop index concurrently if exists mytable_title_idx;`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Removed `if not exists` from the rebuild command so a conflicting relation created between the drop and create fails loudly instead of silently skipping creation.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Concurrent index build lock queue risk with ACCESS EXCLUSIVE DDL</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+it is going to work longer that `CREATE INEDEX` but it won't cause downtime.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that `CREATE INDEX CONCURRENTLY` takes `ShareUpdateExclusiveLock` (permitting ordinary reads and writes), but a subsequent `ACCESS EXCLUSIVE` DDL request can queue behind it and block new reads and writes until that DDL finishes or times out -- avoid overlapping `ACCESS EXCLUSIVE` DDL or set `lock_timeout` on it.
+
+</div>
+</div>
+
+Verified against PostgreSQL 14.0 source and docs ([`indexcmds.c`](https://github.com/postgres/postgres/blob/REL_14_0/src/backend/commands/indexcmds.c#L1427-L1453), [`index.c`](https://github.com/postgres/postgres/blob/REL_14_0/src/backend/catalog/index.c#L855-L868), [`lock.c`](https://github.com/postgres/postgres/blob/REL_14_0/src/backend/storage/lmgr/lock.c#L78-L103), [`insert.sgml`](https://github.com/postgres/postgres/blob/REL_14_0/doc/src/sgml/ref/insert.sgml#L67-L69)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/01a25408-d529-7a7e-94a9-afe6681c0a83).
+
+</details>
+</aside>
+
 ## Example 1: CREATE TABLE IF NOT EXISTS
 
 Let's assume we have the following to be deployed using some DB schema versioning tool (such as Flyway, Sqitch, or something embedded to ORM/framework like Ruby on Rails Active Record migrations):
@@ -115,11 +201,11 @@ But what if `mytable` was created by another DB schema migration long ago? If th
 
 ## Example 3: CREATE INDEX CONCURRENTLY IF NOT EXISTS
 
-For large tables under load, it is recommended to use `CREATE INDEX CONCURRENTLY` – it is going to work longer that `CREATE INEDEX` but it won't cause downtime.
+For large tables under load, it is recommended to use `CREATE INDEX CONCURRENTLY` -- it takes longer than `CREATE INDEX` and holds `ShareUpdateExclusiveLock`, which permits ordinary reads and writes. Keep in mind that a separate DDL command requesting `ACCESS EXCLUSIVE` on the same table will queue behind the concurrent build and block new reads and writes behind it until that DDL finishes or withdraws, so avoid overlapping `ACCESS EXCLUSIVE` DDL or bound it with `lock_timeout`.
 
-It is not uncommon to see how DBAs try various index ideas right on the production database, trying to find a band-aid for some suboptimal query, and then, once found, they suggest developers include the index to migrations – just to "register" it. In such cases, it is tempting to use `CREATE INDEX CONCURRENTLY IF NOT EXISTS`.
+It is not uncommon to see how DBAs try various index ideas right on the production database, trying to find a band-aid for some suboptimal query, and then, once found, they suggest developers include the index to migrations -- just to "register" it. In such cases, it is tempting to use `CREATE INDEX CONCURRENTLY IF NOT EXISTS`.
 
-However, the thing is that `CREATE INDEX CONCURRENTLY` is not atomic: if an attempt to deploy it fails, then the index is going to remain to be defined – in the INVALID state. Here is a simple example:
+However, `CREATE INDEX CONCURRENTLY` is not atomic: PostgreSQL commits the new index's catalog entry (marked `INVALID`) in a first transaction, then runs two table scans in separate transactions (`indexcmds.c:1427-1453`). If the build fails or times out *after* that first commit (for example, during a table scan), the index remains defined in the `INVALID` state (whereas if canceled *before* the first commit, no index is left behind -- so always check whether the index exists before inspecting `pg_index.indisvalid`). Here is a simple example:
 
 ```
 test=# create table mytable(
@@ -129,8 +215,8 @@ test=# create table mytable(
 );
 CREATE TABLE
 
-test=# insert into mytable(title)
-  select random()::text
+test=# insert into mytable(id, title)
+  select i, random()::text
   from generate_series(1, 10000000) i;
 INSERT 0 10000000
 
@@ -165,13 +251,13 @@ NOTICE:  relation "mytable_title_idx" already exists, skipping
 CREATE INDEX
 ```
 
-Interestingly, in this case – actually, we talk about the creation of any index on a large table under significant load in general – the `IF EXISTS` can be helpful. We can use it in the "do" step to support cleanup – `DROP INDEX CONCURRENTLY IF EXISTS`, leaving `CREATE INDEX CONCURRENTLY` "clean":
+Interestingly, in this case -- actually, we talk about the creation of any index on a large table under significant load in general -- `IF EXISTS` can be helpful. We can use it in the "do" step to support cleanup -- `DROP INDEX CONCURRENTLY IF EXISTS`, leaving `CREATE INDEX CONCURRENTLY` clean (without `IF NOT EXISTS`, so if another relation takes that name between the drop and create, it fails loudly instead of silently skipping):
 
 ```
 test=# drop index concurrently if exists mytable_title_idx;
 DROP INDEX
 test=#
-test=# create index concurrently if not exists mytable_title_idx
+test=# create index concurrently mytable_title_idx
   on mytable
   using btree (title);
 CREATE INDEX
@@ -217,5 +303,7 @@ create ...
 In other cases, especially dealing with production, multiple systems, multiple people – it is better to reduce the use of `IF NOT EXISTS` / `IF EXISTS` to a minimum.
 
 And what do you think? Find me on Twitter ([@samokhvalov](https://twitter.com/samokhvalov)) and let me know!
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25408-d529-7a7e-94a9-afe6681c0a83/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25408-d529-7a7e-94a9-afe6681c0a83)
 
 <BlogFooter author={nik} />

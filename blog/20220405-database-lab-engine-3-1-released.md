@@ -73,4 +73,6 @@ To get started with Database Lab Engine 3.1:
 2. Join our [community Slack](https://slack.postgres.ai/)
 3. Follow [@Database_Lab](https://twitter.com/Database_Lab) on Twitter for updates
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2545b-222d-7c5b-8bf6-87fee0c9faf5/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2545b-222d-7c5b-8bf6-87fee0c9faf5)
+
 <BlogFooter author={nik} />

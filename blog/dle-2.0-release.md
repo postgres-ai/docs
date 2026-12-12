@@ -61,4 +61,6 @@ _[Database Lab Engine](https://gitlab.com/postgres-ai/database-lab) allows cloni
 
 _Database Lab Engine is equipped with API and CLI. Additionally, we at Postgres.ai continue developing the Enterprise version that offers GUI, authentication flexibility, and user management for Database Lab Engine API and CLI, more. The Enterprise version is in the "private beta" mode; we encourage you to [sign up and request a demo](https://postgres.ai/console/)._
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25475-8b14-7ddb-b20f-e81bb4f0a48f/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25475-8b14-7ddb-b20f-e81bb4f0a48f)
+
 <BlogFooter author={anatoly} />

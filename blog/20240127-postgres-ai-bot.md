@@ -29,6 +29,33 @@ In this blog post, we discuss some details of how the bot is implemented, what i
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+<details>
+<summary>1 correction made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Supported PostgreSQL major version range (January 2024 vs. current)</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Described PostgreSQL 12 to 16 as "currently supported" without tying that range to the January 2024 publication date.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Dated the 12-16 range to January 2024 and added a version note: PostgreSQL 12 has since reached end of life (12.22) and newer majors including PostgreSQL 17 and 18 have shipped; check the [PostgreSQL versioning policy](https://www.postgresql.org/support/versioning/) and the live environment for currently offered versions.
+
+</div>
+</div>
+
+Verified against PostgreSQL release notes (`release-12.sgml`, `release-18.sgml`) and the [pgTrue audit](https://pgtrue.postgres.ai/shared/brief/01a2544b-1746-747d-886c-f7a2376dbd96).
+
+</details>
+</aside>
+
 ## Concept
 GPT-4, launched in March 2023, opened up new possibilities across various fields. Our mission at Postgres.AI is to enhance the experience of working with Postgres for engineers, making it faster to become proficient.
 
@@ -141,7 +168,7 @@ We started with these great sources:
 To implement the second consulting principle, Verification, we decided to build two types of automation.
 
 ### Shared-environment experiments
-To check SQL or planner behavior, when one or two database connections are enough, it is ideal to conduct the experiment in a shared environment using thin clones provided by [Postgres.AI DBLab Engine](https://postgres.ai/docs/database-lab). We have 5 DBLab Engines set up for each Postgres major version currently supported (from 12 to 16), and the bot can request a new clone at any time, which takes ~1s to provide, benefiting from [copy-on-write](https://en.wikipedia.org/wiki/Copy-on-write) for data.
+To check SQL or planner behavior, when one or two database connections are enough, it is ideal to conduct the experiment in a shared environment using thin clones provided by [Postgres.AI DBLab Engine](https://postgres.ai/docs/database-lab). At publication (January 2024), we had 5 DBLab Engines set up for each Postgres major version supported at that time (from 12 to 16), and the bot could request a new clone at any time, taking ~1s using [copy-on-write](https://en.wikipedia.org/wiki/Copy-on-write) for data. (PostgreSQL 12 has since reached end of life and newer major versions including PostgreSQL 17 and 18 have shipped -- check the [PostgreSQL versioning policy](https://www.postgresql.org/support/versioning/) and the live environment for currently offered versions.)
 
 ### Dedicated-environment experiments
 To study Postgres as a whole, to analyze the behavior of all its components such as the buffer pool, lock manager, we need experiments on separate VMs in GCP. Machine provisioning and software installation are managed by [Autobase](https://github.com/vitabaks/autobase) (formerly postgresql_cluster); it installs the needed version of Postgres, [Patroni](https://github.com/zalando/patroni), various extensions, including those used for observability. Experiments are conducted using `pgbench` or `psql`, depending on the needs. Optionally, the bot can request installation of arbitrary software, compile a patched version from source code, tune Postgres, and much more. Although postgresql_cluster can provision a Patroni cluster consisting of multiple nodes, experiments are currently limited to only one node, the primary. An experiment can consist of multiple iterations. Before each iteration, caches (both page cache and Postgres buffer pool) are automatically flushed and cumulative statistic system is reset. After each iteration, artifacts are automatically collected and stored in the PostgresAI database, for further analysis.
@@ -234,6 +261,7 @@ The best way to learn anything, including databases and SQL, is through practice
 - Join the alpha testing program: https://postgres.ai/bot
 - Reach out to me if you have ideas for collaboration: nik@postgres.ai
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2544b-1746-747d-886c-f7a2376dbd96/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2544b-1746-747d-886c-f7a2376dbd96)
 
 ---
 

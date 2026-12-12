@@ -116,4 +116,6 @@ Interested in giving back to the project? Here's how you can make an impact:
 - Multilingual? Consider [translating our README.md](https://gitlab.com/postgres-ai/database-lab/-/blob/master/CONTRIBUTING.md#translation) to share the knowledge in your language
 - Are you a developer? Dive in and enhance the Database Lab Engine (DLE) experience; check out our [CONTRIBUTING guidelines](https://gitlab.com/postgres-ai/database-lab/-/blob/master/CONTRIBUTING.md) and explore [the "good first issues" list](https://github.com/postgres-ai/database-lab-engine/issues?q=is%3Aopen+label%3A%22good+first+issue%22) on GitHub
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25453-ed63-7798-b1f4-056b5eb8e4f8/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25453-ed63-7798-b1f4-056b5eb8e4f8)
+
 <BlogFooter author={nik} />

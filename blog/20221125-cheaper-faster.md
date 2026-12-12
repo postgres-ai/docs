@@ -24,6 +24,33 @@ Today, developers who need to work with full scale data have three options:
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+<details>
+<summary>1 correction made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Cost comparison against EC2 + EBS vs. RDS clones</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+The conclusion claimed Database Lab Engine is "more than 10x cheaper and 10x faster than the best available alternative."
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Scoped the cost ratios to match the table above: for 10 clones, Database Lab Engine ($445/month) is over 10x cheaper than RDS clones ($4,650/month) and about 2.7x cheaper than the listed EC2 + EBS setups ($1,185/month, saving $740/month or 62.4%), while Aurora thin clones total $4,270/month before unspecified I/O charges.
+
+</div>
+</div>
+
+Verified against the pricing table in this post and the [pgTrue audit](https://pgtrue.postgres.ai/shared/brief/01a25448-3cd0-7c8e-95b4-d13f23039a27).
+
+</details>
+</aside>
+
 1. Develop scripts to backup & restore their production database
 2. Use expensive cloud provided database cloning features
 3. Deploy and test on production 😱
@@ -84,8 +111,10 @@ The price comparison here makes the following assumptions:
   1. The clones all run on an r5.xlarge instance
   1. The database size is 100 GiB
 
-As a result, running your development or staging environments with the Database Lab Engine ([how it works](https://postgres.ai/docs/database-lab)) is more than 10x cheaper and 10x faster than the best available alternative.
+As a result, based on the November 2022 AWS pricing estimates above, running 10 development or staging clones with Database Lab Engine ([how it works](https://postgres.ai/docs/database-lab)) is over 10x cheaper than RDS clones ($445 vs. $4,650 per month) and about 2.7x cheaper than the listed EC2 + EBS setups ($445 vs. $1,185 per month, saving $740 per month or 62.4%), while cutting provisioning time from minutes or hours to about 5 seconds. (Aurora thin clones total $4,270 per month before unspecified I/O charges.)
 
 Try it now in the [AWS Marketplace](https://go.aws/3U9f6m5). Setup docs are [here](https://postgres.ai/docs/dblab-howtos/administration/install-dle-from-aws-marketplace) and [contact us](https://postgres.ai/contact) if you have questions!
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25448-3cd0-7c8e-95b4-d13f23039a27/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25448-3cd0-7c8e-95b4-d13f23039a27)
 
 <BlogFooter author={dante} />

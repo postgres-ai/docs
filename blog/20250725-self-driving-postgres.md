@@ -138,3 +138,5 @@ With each release of SDP we plan to conduct a complete assessment of automation 
 If you're excited about the future of self-driving Postgres and want to explore how it might help your team — let's talk.
 
 <BlogContactForm />
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25439-4cc9-75af-b027-d8979aa7e808/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25439-4cc9-75af-b027-d8979aa7e808)

@@ -91,4 +91,6 @@ Feedback and contributions would be greatly appreciated:
 
 Like Database Lab? Give us a GitHub star: https://github.com/postgres-ai/database-lab.
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2545f-c8cb-7fdf-ab56-fd1f5913018b/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2545f-c8cb-7fdf-ab56-fd1f5913018b)
+
 <BlogFooter author={nik} />

@@ -77,3 +77,5 @@ Visit the [Postgres how-to guides](/docs/postgres-howtos) to start exploring. Wh
 We hope these guides help you solve real problems and make your PostgreSQL journey smoother. After all, that's what the #PostgresMarathon was all about – sharing knowledge to help the community tackle database challenges more effectively.
 
 Happy PostgreSQL-ing! 🐘
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2543a-618d-7803-8890-8572023222eb/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2543a-618d-7803-8890-8572023222eb)

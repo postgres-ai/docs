@@ -135,3 +135,5 @@ That's it. Your first health checkup will be performed within the first week, th
 **🚀 Get your first health checkup: [Console.Postgres.ai](https://console.postgres.ai)**
 
 Questions? Contact us at [support@postgres.ai](mailto:support@postgres.ai)
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25440-a00b-7631-b103-757e2616b821/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25440-a00b-7631-b103-757e2616b821)

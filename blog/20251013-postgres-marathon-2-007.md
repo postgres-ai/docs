@@ -14,6 +14,54 @@ This led me to `pg_blocking_pids()` and analysis described in ["Useful queries t
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>2 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Missing PERFORM before pg_sleep() in PL/pgSQL DO block</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`pg_sleep(0.01);` (and missing semicolon after `end loop`)
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+`perform pg_sleep(0.01);` and `end loop;` (PL/pgSQL rejects a bare function call without `PERFORM`).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Polling rate description vs. 10 ms sleep interval</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+calling `pg_blocking_pids()` ~10 times per second for *each* backend analyzed ... `10ms = 100 calls/second`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that `perform pg_sleep(0.01)` sleeps at least 10 ms between sweeps of `pg_stat_activity` (at most 100 sweeps/sec before query execution time and sleep overhead), and that exact achieved lookup rate requires counting completed sweeps and PID lookups.
+
+</div>
+</div>
+
+Verified against PostgreSQL 18.0 docs ([`plpgsql.sgml`](https://github.com/postgres/postgres/blob/REL_18_0/doc/src/sgml/plpgsql.sgml#L1107-L1119), [`func.sgml`](https://github.com/postgres/postgres/blob/REL_18_0/doc/src/sgml/func.sgml#L11338-L11339)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/01a253e7-248d-7d8f-85b3-d347c307d30c).
+
+</details>
+</aside>
+
 Unfortunately, there is a catch – as the [docs for `pg_blocking_pids()`](https://www.postgresql.org/docs/current/functions-info.html) describe:
 
 > Frequent calls to this function could have some impact on database performance, because it needs exclusive access to the lock manager's shared state for a short time.
@@ -72,7 +120,7 @@ where wait_event_type = 'Lock';
 
 They also allow disabling lock analysis completely, recognizing the risks of `pg_blocking_pids()`'s observer effect.
 
-Let's do a simple benchmark. Adding a hundred of extra indexes to `pgbench_accounts` (as we did before) and running `--select-only` workload, we'll make backends work with the main lock table a lot, causing `LWLock:LockManager` contention already. Then we'll be running the "monitoring" function in a loop, calling `pg_blocking_pids()` ~10 times per second for *each* backend analyzed.
+Let's do a simple benchmark. Adding a hundred extra indexes to `pgbench_accounts` (as we did before) and running `--select-only` workload, we'll make backends work with the main lock table a lot, causing `LWLock:LockManager` contention already. Then we'll run the "monitoring" block in a loop, scanning `pg_stat_activity` and calling `pg_blocking_pids(pid)` for every row with a 10 ms sleep (`perform pg_sleep(0.01)`) between iterations -- an upper bound of 100 sweeps per second before query execution time and timer overhead (to measure the exact achieved polling rate, count completed sweeps and PID lookups over the 600-second run).
 
 I'm going to run it on my macbook m1 this time – partially because I'm curious to see `LWLock:LockManager` contention on a smaller machine. Last time we checked 16 vCPUs (Intel), this time it will be 8 (ARM).
 
@@ -91,8 +139,8 @@ declare
 begin
   while clock_timestamp() - start_time < interval '600 seconds' loop
     perform pg_blocking_pids(pid) from pg_stat_activity;
-    pg_sleep(0.01);  -- 10ms = 100 calls/second
-  end loop
+    perform pg_sleep(0.01);  -- 10ms sleep between sweeps (up to 100 sweeps/sec minus query & timer overhead)
+  end loop;
 end $$;
 ```
 
@@ -121,3 +169,5 @@ Comparing main SELECT's latencies from the pgbench output:
 Noticeable change, yet not significant. Of course, it can be more significant on a larger server, with hundreds of active sessions observed during performance issues.
 
 Still, I would pay this "price" for having good lock analysis with history. What about you?
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253e7-248d-7d8f-85b3-d347c307d30c/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253e7-248d-7d8f-85b3-d347c307d30c)

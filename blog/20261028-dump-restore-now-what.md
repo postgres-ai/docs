@@ -1891,3 +1891,5 @@ Counts: 28 pages, 21 publishers, 8 recommend ANALYZE, 3 recommend VACUUM, 1 expl
 </details>
 
 [Connect your database to PostgresAI](https://console.postgres.ai) to get it in better shape quickly.
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/ce0e6b53-02f9-4244-aa4a-87fe06e64fbb/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/ce0e6b53-02f9-4244-aa4a-87fe06e64fbb)

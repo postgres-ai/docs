@@ -85,4 +85,6 @@ The only ways to find the average SQL execution time (some name it "average late
 
 I hope this post was helpful for the understanding of the reasons behind our target timing for the SQL query duration for web and mobile applications. The obvious advice is to learn the latencies, hunt for slow queries, and keep the SQL duration below 10ms for the most critical requests.
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2542f-80b0-7f0a-827d-35782bb60671/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2542f-80b0-7f0a-827d-35782bb60671)
+
 <BlogFooter author={nik} />

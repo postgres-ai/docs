@@ -18,6 +18,73 @@ Let's take even more time and understand every single detail, and also cover wha
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>3 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">MaxBackends includes worker slots, not just max_connections</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+The documented formula `max_locks_per_transaction × (max_connections + max_prepared_transactions)` ... gives us `64 × (100 + 0) = 6400` locks ... `10 × (4 + 0) = 40` locks.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+The PostgreSQL manual counts server processes (`MaxBackends = MaxConnections + autovacuum_worker_slots + max_worker_processes + max_wal_senders + NUM_SPECIAL_WORKER_PROCS` in `postinit.c:560-561`), not client `max_connections` alone. With PG 18 defaults, `NLOCKENTS()` gives `8,704` estimated `LOCK` entries at `max_connections = 100` and `400` at `max_connections = 4`, and `shmem.c:313-314` notes `max_size` is not a hard limit.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">6,400 pg_locks rows for one PID does not imply lock-table exhaustion</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Total 6400 non-fast-path locks, acquired by a single session (we got lucky: if a concurrent session acquired at least one lock, we wouldn't succeed).
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+A single backend's 6,400 `pg_locks` rows does not mean the lock table is exhausted: `MaxBackends` yields 8,704 estimated `LOCK` entries at PG 18 defaults, `pg_locks` emits rows per `(object, mode, process)` while `LOCK` entries are shared across holders, and weak locks can also use fast-path slots.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">10% safety margin applies to combined hash bytes, not LOCK entry count</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+With 10% extra, 44.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+`LockManagerShmemSize()` (`lock.c:3732-3742`) adds 10% to the combined byte estimate for the `LOCK` and `PROCLOCK` hash tables, not 10% to the `LOCK` entry count.
+
+</div>
+</div>
+
+Verified against PostgreSQL 18.0 source and docs ([`postinit.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/utils/init/postinit.c#L560-L561), [`lock.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/storage/lmgr/lock.c#L56-L57), [`lock.c:3732-3742`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/storage/lmgr/lock.c#L3732-L3742), [`shmem.c`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/storage/ipc/shmem.c#L313-L316)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/01a253e9-939a-7dc1-93c9-c19067851869).
+
+</details>
+</aside>
+
 By the end of this writeup, I want us to fully understand the mechanics of lock limitation – because this is one of a very unpleasant situations, when you bump into the main lock table limit and see:
 
 ```
@@ -38,20 +105,28 @@ See the [source code](https://github.com/postgres/postgres/blob/3a36543d7d08eef6
 	mul_size(max_locks_per_xact, add_size(MaxBackends, max_prepared_xacts))
 ```
 
-So, the size of the main lock table (which doesn't include fast-path locks – they are stored individually for each backend, they are extras) is defined by this formula:
+So, the estimated size of the main `LOCK` hash table (which doesn't include fast-path locks -- they are stored individually for each backend as extras) uses `MaxBackends`, not just `max_connections`. In PostgreSQL 18 (`src/backend/utils/init/postinit.c:560-561`):
+
+```c
+MaxBackends = MaxConnections + autovacuum_worker_slots +
+              max_worker_processes + max_wal_senders + NUM_SPECIAL_WORKER_PROCS;
+```
+
+So `NLOCKENTS()` is:
 
 ```
-Max number of locks = max_locks_per_transaction × (max_connections + max_prepared_transactions)
+Estimated LOCK entries = max_locks_per_transaction × (MaxBackends + max_prepared_transactions)
 ```
 
-// **WARNING**: don't take this formula as granted, keep reading, I promise surprises.
+Notice that the PostgreSQL docs say "per **server process** or prepared transaction" -- which refers to `MaxBackends`, not `max_connections` alone. (If you mistakenly plug in `max_connections` alone, you undercount the worker slots!)
 
-Let's consider defaults in PG18:
+Let's check the PG18 defaults:
 - `max_locks_per_transaction = 64`
 - `max_connections = 100`
+- `autovacuum_worker_slots = 16`, `max_worker_processes = 8`, `max_wal_senders = 10`, `NUM_SPECIAL_WORKER_PROCS = 2` -> `MaxBackends = 100 + 16 + 8 + 10 + 2 = 136`
 - `max_prepared_transactions = 0`
 
-This gives us `64 × (100 + 0) = 6400` locks.
+This gives `64 × (136 + 0) = 8,704` estimated `LOCK` entries (whereas plugging in `max_connections` alone would give `64 × 100 = 6,400`). And as `src/backend/storage/ipc/shmem.c:313-314` notes, `max_size` (`NLOCKENTS()`) is an estimated maximum, not a hard limit.
 
 Now let's look at [this part of the code](https://github.com/postgres/postgres/blob/ed047ce0a881e628a17e0a3fe6a19c0faa155563/src/backend/storage/lmgr/lock.c#L3722-L3745):
 
@@ -82,7 +157,7 @@ LockManagerShmemSize(void)
 }
 ```
 
-Notice +10%, the "safety margin".
+Notice +10%, the "safety margin" -- applied to the combined **byte** estimate for both the `LOCK` hash table (`NLOCKENTS()` entries) and the `PROCLOCK` hash table (`2 × NLOCKENTS()` entries), not added directly to `NLOCKENTS()` itself.
 
 ## Testing the limits
 
@@ -132,7 +207,7 @@ from pg_locks where pid = 127;
 
 Total number of non-fastpath locks is 5, 2 of which are relation-level locks, on the table and its index.
 
-Now, if we're right and maximum 6400 locks are possible, then we should have `6400 - 3 - 2 = 6395` more indexes on table "t", so we could see that we don't have an error when having 6400 locks (I hope autovacuum won't come and won't eat some of the lock capacity, ha) and do have the error when it becomes 6401 locks. Let's see.
+Now, if someone naively assumed the limit is `64 × max_connections = 6400` locks, they would expect `6400 - 3 - 2 = 6395` more indexes on table `t` to sit right at the ceiling and fail at 6401 locks. Let's test what actually happens.
 
 In the 1st psql (before that, temporarily raise `max_locks_per_transaction` to a higher value, to avoid crashes during index creation; and then return it back to 64):
 
@@ -188,7 +263,7 @@ order by 1, 2;
 (3 rows)
 ```
 
-Total 6400 non-fast-path locks, acquired by a single session (we got lucky: if a concurrent session acquired at least one lock, we wouldn't succeed).
+Total 6400 non-fast-path lock rows acquired by a single session. Note that this single-PID row count does not mean the lock table is exhausted: `MaxBackends` already yields 8,704 estimated `LOCK` entries at PG18 defaults (and `max_size` is not a hard cap), `pg_locks` emits rows per `(object, mode, process)` whereas `LOCK` entries are shared across holders of the same object, and weak locks can also use fast-path slots.
 
 So, we now know that a single session can acquire a lot of locks, despite the "per_transaction" suffix. And the docs were pretty clear about it:
 
@@ -259,7 +334,7 @@ test=# show max_locks_per_transaction;
 (1 row)
 ```
 
-Our expectations, per formula (which we came up with after reading the docs and source code), would give us `10 × (4 + 0) = 40` locks. With 10% extra, 44. This should be maximum for the lock table – maximum number of non-fast-path locks that can be acquired by all backends.
+With these settings, a naive `max_locks_per_transaction × (max_connections + max_prepared_transactions)` formula would predict only `10 × (4 + 0) = 40` locks. Including all server process slots in `MaxBackends` with typical PG18 defaults (`4 + 16 + 8 + 10 + 2 = 40`) gives `10 × 40 = 400` estimated `LOCK` entries (and `LockManagerShmemSize()` adds a 10% safety margin to the combined byte estimate for the `LOCK` and `PROCLOCK` hash tables, not 10% to the entry count). Even 400 is still only an estimate, not a hard cap -- let's see how far a single backend can go.
 
 Let's test this in the 1st psql. Let's just create a table and keep adding indexes to it – doing this, we'll be acquiring locks to new objects immediately, and they will be non-fast-path ones:
 
@@ -404,18 +479,19 @@ Re-reading the docs for PG18:
 
 > The shared lock table has space for max_locks_per_transaction objects (e.g., tables) per server process or prepared transaction; hence, no more than this many distinct objects can be locked at any one time.
 
-Well, this investigation took an unexpected turn. I set out to understand the mysterious `max_locks_per_transaction` and ended up with an even bigger mystery. What we learned:
+Well, this investigation took an unexpected turn. I set out to understand the mysterious `max_locks_per_transaction` and found two separate reasons why the naive formula fails:
 
-- The documented formula `max_locks_per_transaction × (max_connections + max_prepared_transactions)` doesn't give us the actual lock limit
-- A single backend can acquire far more locks than the formula suggests (>800 vs expected ~40!)
-- The lock table appears to grow dynamically, consuming anonymous shared memory until exhaustion
-- Different Postgres versions hit different limits with identical settings
+- The simplified expression `max_locks_per_transaction × (max_connections + max_prepared_transactions)` undercounts server processes: PostgreSQL uses `MaxBackends` (`max_connections + autovacuum_worker_slots + max_worker_processes + max_wal_senders + NUM_SPECIAL_WORKER_PROCS`), which yields `400` estimated `LOCK` entries (not `40`) in the low-settings test and `8,704` (not `6,400`) at PG18 defaults
+- Even `NLOCKENTS()` is only an initial hash sizing estimate, not a hard limit (`shmem.c:313-314`): a single backend acquired >800 locks against a 400-entry estimate because `dynahash` keeps allocating entries from remaining shared memory (including the 10% byte safety margin and shared-memory slop space) until exhaustion
+- Different Postgres versions hit different limits with identical settings (for example, PG18 vs. PG17 have different `MaxBackends` defaults and shared-memory allocations)
 
-What remains unclear:
+What remains interesting to keep digging into:
 
-- The exact mechanism allowing lock table expansion beyond the calculated size
-- Why the documentation states "no more than this many distinct objects can be locked" when clearly more can be
+- How much extra anonymous shared-memory headroom exists across different configurations before `out of shared memory` triggers
+- Why the documentation phrases this as "no more than this many distinct objects can be locked" when `NLOCKENTS()` is a soft sizing estimate rather than a hard cap
 
 Socrates would be happy studying `max_locks_per_transaction`.
 
-If you know what's really going on here, please reach out – I'd love to understand this fully!
+If you know what's really going on here, please reach out -- I'd love to understand this fully!
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253e9-939a-7dc1-93c9-c19067851869/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253e9-939a-7dc1-93c9-c19067851869)

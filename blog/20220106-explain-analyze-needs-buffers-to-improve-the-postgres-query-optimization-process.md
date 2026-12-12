@@ -30,8 +30,143 @@ SQL query optimization is challenging for those who have just started working wi
 
 All these barriers are reasonable. They limit the number of engineers possessing well-developed Postgres query optimization skills. However, there is a specific *artificial* barrier that is rather influential and which is relatively easy to eliminate.
 
-Here it is: the `EXPLAIN` command has the `BUFFERS` option disabled by default. I am sure it has to be enabled and used by everyone who needs to do some SQL optimization work.
+Here it is: in PostgreSQL 17 and earlier, `EXPLAIN ANALYZE` has the `BUFFERS` option disabled by default (PostgreSQL 18 changed `EXPLAIN ANALYZE` to include `BUFFERS` automatically, though plain planning-only `EXPLAIN` still omits it unless requested). I am sure `BUFFERS` should be used by everyone who does SQL optimization work.
 <!--truncate-->
+
+<aside className="article-corrections" aria-label="Article corrections">
+<details>
+<summary>7 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Tuple size arithmetic before page overhead</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Calculated two 8-byte columns plus a 24-byte padded tuple header as "36 bytes for each tuple" and "~343 MiB" for 10 million rows.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Corrected the sum to 40 bytes per tuple (`24 + 8 + 8`), or ~381 MiB for 10 million rows before 4-byte line pointers, page headers, and free space.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">BUFFERS measures logical block accesses, not physical disk I/O</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Stated that `BUFFERS` "shows exactly how much IO was done."
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that `BUFFERS` counts logical block accesses (`shared hit` in `shared_buffers`, `shared read` from the OS page cache or storage). Check OS I/O counters or `pg_stat_kcache` to measure physical storage reads.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Similar database sizes and warm clones do not guarantee identical buffer counts</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Claimed similar-size databases always give similar buffer numbers and warmed-up physical clones give "exactly the same buffer hits if there are no reads."
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that buffer counts also depend on index definitions, bloat, heap ordering (as the `CLUSTER` example shows: 1,003 hits vs. 11 hits for 1,000 rows), synchronized sequential scan start positions, unordered filtered `LIMIT`, and parallel worker count.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Keep checking timing during intermediate trials for CPU-bound work</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Advised returning to timing numbers "only when starting and finishing the optimization process."
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Qualified that advice for I/O- and data-volume-bound work: keep checking elapsed time during intermediate trials when optimizing CPU-bound work (such as in-memory sorts or expressions) where buffer counts stay flat.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Fewer shared hits do not prove fewer shared_buffers slots occupied</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Stated that lower `BUFFERS` numbers always mean Postgres needs fewer buffers in the buffer pool and leaves more cache space for other queries.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that `shared_blks_hit` increments on every lookup of a resident page; removing repeated probes of the same page saves CPU and pin work without freeing cache slots. Measure distinct pages or `pg_buffercache` separately before assuming freed cache capacity.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Handle zero buffer counts in buf2bytes</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Evaluated `log(1024, buffers::numeric * bs / 1024)` unconditionally in `buf2bytes`, which raised `ERROR: cannot take logarithm of zero` for `buf2bytes(0)`.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Guarded the logarithm with `when buffers > 0`, returned `0 B` for zero buffers, and marked the function `strict`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">PostgreSQL 18 default for EXPLAIN ANALYZE BUFFERS</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Described `BUFFERS` as still disabled by default in `EXPLAIN ANALYZE` across all versions.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Added a version note: PostgreSQL 18 enables `BUFFERS` by default when `ANALYZE` is specified (`EXPLAIN ANALYZE`). Explicit `BUFFERS` is still needed on PostgreSQL 17 and earlier and for planning-only `EXPLAIN`.
+
+</div>
+</div>
+
+Verified against PostgreSQL 13.5 and 18.0 source (`bufmgr.c`, `heapam.c`, `nodeLimit.c`, `numeric.c`, `explain_state.c`), official documentation (`explain.sgml`, `storage.sgml`, `monitoring.sgml`, `release-18.sgml`), and the [pgTrue audit](https://pgtrue.postgres.ai/shared/brief/01a25438-a39f-77f5-9dd4-6759886b8b2a).
+
+</details>
+</aside>
 
 ## EXPLAIN ANALYZE or EXPLAIN (ANALYZE, BUFFERS)?
 The `BUFFERS` option helps us see how much IO work Postgres did when executing each node in the query execution plan. For database systems, which mostly perform IO-intensive operations, dealing with too many data pages (or "buffers", "blocks" – depending on the context) is the most popular reason for poor performance.
@@ -160,7 +295,7 @@ For `t2`, we have 1003 hits, or ~7.8 MiB.
 One might say that the structure of the plans and access methods used (`Parallel Seq Scan` vs. `Index Scan`), as well as `Rows Removed by Filter: 333161` in the first plan (strong signal of inefficiency!) are good enough to understand the difference and make proper decisions. Well, for such trivial cases, yes, I agree. Further, we'll explore more sophisticated examples where the `BUFFERS` option shows its strength. Here let me just notice that knowing the buffer numbers is also helpful because we can start understanding the difference between, say, sequential and index scans.
 
 ### 2) "Feeling" the physical data volumes and – to some extent – layout
-Let's do some math. Our tables have two 8-byte columns, plus a 23-byte header for each tuple (padded to 24 bytes) – it gives us 36 bytes for each tuple (in other words, for each row version). Ten million rows should take 36 * 10000000 / 1024/1024 = ~343 if we ignore extra data such as page headers and visibility maps. Indeed, the table is ~422 MiB:
+Let's do some math. Our tables have two 8-byte columns, plus a 23-byte header for each tuple (padded to 24 bytes) -- that gives us 40 bytes for each tuple (in other words, for each row version). Ten million rows take 40 * 10000000 / 1024 / 1024 = ~381 MiB before 4-byte line pointers, page headers, and free space (and separate files such as visibility maps). Including page-level overhead, the table is ~422 MiB:
 ```
 test=# \dt+ t2
                                  List of relations
@@ -323,18 +458,18 @@ In the past, when performing SQL optimization, I also paid the most attention to
 
 **Timing is volatile. Data volumes are stable.**
 
-Execution plans show data volumes in the form of `planned rows` and `actual rows` – however, these numbers are "too high level", they hide the information about how much real IO work Postgres needed to do to read or write those rows. While the `BUFFERS` option shows exactly how much IO was done!
+Execution plans show data volumes in the form of `planned rows` and `actual rows` -- however, these numbers are "too high level", hiding how many 8 KiB blocks Postgres accessed to read or write those rows. The `BUFFERS` option reports logical block accesses (`shared hit` in PostgreSQL's `shared_buffers`, `shared read` fetched from the OS page cache or storage, plus dirtied, written, and temporary blocks). Multiplying block counts by `block_size` gives logical data volume processed; to measure actual physical device traffic (since `shared read` can still hit the OS kernel page cache), check OS I/O counters or `pg_stat_kcache`.
 
 Execution may take 1 millisecond on production to select 1000 rows, and 1 second on an experimental environment (or vice versa), and we can spend hours trying to understand why we have the difference.
 
-With `BUFFERS`, however, if we deal with same- or similar-size databases in both environments, we always work with the same or similar data volumes giving us the same (similar) buffer numbers. If we are lucky enough so we can work with production *clones* (keeping the same physical layout of data, same bloat, and so on) when troubleshooting/optimizing SQL queries, we will have:
-- exactly the same `buffer hits` if there are no reads if Postgres buffer pool is warmed up,
-- if the buffer pool is cold or not big enough on an experimental environment, then we'll see `buffer reads` that will translate to `buffer hits` on production / on a system with a warmed-up buffer pool state.
+With `BUFFERS`, however, similar database sizes alone are not enough (as the `t2` `CLUSTER` example above showed, physical heap order, bloat, and index definitions can change 1,003 shared hits to 11 shared hits for the same 1,000-row query). When we work with physical production *clones* that preserve the same index definitions, bloat, and heap layout:
+- for deterministic, single-worker plans on a warmed-up buffer pool with zero reads, we get closely matching `buffer hits` (note that synchronized sequential scans starting at different blocks with an unordered filtered `LIMIT`, or parallel queries launching different worker counts, can still vary hit counts even with zero reads),
+- if the buffer pool is cold or smaller on an experimental environment, blocks reported as `buffer reads` there correspond to `buffer hits` on a warmed-up production buffer pool.
 
 These observations allow us to develop the following approach:
 
 :::tip BUFFERS-centric SQL query optimization
-When optimizing a query, temporarily forget about `TIMING`. Use `BUFFERS`. Return to the timing numbers only when starting and finishing the optimization process. Inside the process, focus on the plan structure and buffer numbers. Yes, the final goal of SQL optimization is to have as low `TIMING` numbers as possible. But in most cases, it is achieved via reducing of data volumes involved – reducing the `BUFFERS` numbers.
+When optimizing an I/O- or data-volume-bound query, lead with plan structure and `BUFFERS` instead of raw wall-clock `TIMING`, especially when comparing different hardware. Keep checking elapsed timing during intermediate trials whenever a change targets CPU-bound work (such as in-memory sorting, comparison costs, or expressions) where buffer counts stay flat. The final goal of SQL optimization is low execution time, and for most OLTP queries that comes primarily from reducing the data volume involved -- reducing the `BUFFERS` numbers.
 :::
 
 Following this rule, we can benefit essentially:
@@ -344,13 +479,13 @@ Following this rule, we can benefit essentially:
 Precisely the idea of using thin clones for SQL optimization with a focus on `BUFFERS` led us, Postgres.ai, to start working on [Database Lab Engine (DLE)](https://github.com/postgres-ai/database-lab-engine) a couple of years ago. DLE is an open-source tool to work with thin clones of Postgres databases of any size. Using DLE, fast-growing projects scale their SQL optimization and testing workflows (read more here: [SQL Optimization](https://v2.postgres.ai/products/joe), [Case Studies](https://v2.postgres.ai/resources), [Joe Bot](https://v2.postgres.ai/docs/joe-bot)).
 
 ### Three points summarized
-Use `EXPLAIN (ANALYZE, BUFFERS)` always, not just `EXPLAIN ANALYZE` – so you can see the actual IO work done by Postgres when executing queries.
+Use `EXPLAIN (ANALYZE, BUFFERS)` (or plain `EXPLAIN ANALYZE` on PostgreSQL 18+, where `BUFFERS` is included by default with `ANALYZE`), so you can see the logical block accesses Postgres performs at each plan node.
 
-This gives a better understanding of the data volumes involved. Even better if you start translating buffer numbers to bytes – just multiplying them by the block size (8 KiB in most cases).
+This gives a better understanding of the logical data volumes involved. Even better if you translate buffer numbers to bytes by multiplying them by `block_size` (8 KiB in most cases), while remembering that `shared read` can still be served from the OS page cache rather than physical disk.
 
-Don't think about the timing numbers when you're inside the optimization process – it may feel counter-intuitive, but this is what allows you to forget about differences in environments. And this is what allows working with thin clones – look at Database Lab Engine and what other companies do with it.
+Avoid relying on wall-clock timing alone when comparing non-production and production environments -- leading with `BUFFERS` lets you work effectively on thin clones (like Database Lab Engine), while still checking elapsed timing during intermediate trials for CPU-bound changes (such as in-memory sorts or expressions) whose buffer counts do not change.
 
-Finally, when optimizing a query, if you managed to reduce the `BUFFERS` numbers, this means that to execute this query, Postgres will need fewer buffers in the buffer pool involved, reducing IO, minimizing risks of contention, and leaving more space in the buffer pool for something else. Following this approach may eventually provide a global positive effect for the general performance of your database.
+Finally, reducing `BUFFERS` counts lowers buffer-lookup CPU work and contention. Note that `shared_blks_hit` increments on every lookup, even repeated probes of the same resident page -- so fewer shared hits do not automatically prove fewer `shared_buffers` slots are occupied. When an optimization also touches fewer distinct pages (which you can verify separately with `pg_buffercache`), it frees cache capacity for other queries and improves overall database performance.
 
 ### Bonus: planner's IO work (Postgres 13+)
 PostgreSQL 13 introduced the `BUFFERS` option for the "planning" part in the query plans:
@@ -369,7 +504,7 @@ This may be useful in certain circumstances. For example, recently, I was involv
 ## Recommendations and possible future
 
 ### How to use the EXPLAIN command
-Just start adding `BUFFERS` each time when you run `EXPLAIN ANALYZE`. Note that you need to use parentheses to combine keywords `ANALYZE` and `BUFFERS`, so it becomes `EXPLAIN (ANALYZE, BUFFERS)` - yes, not very convenient. But it will pay off.
+On PostgreSQL 17 and earlier, add `BUFFERS` each time you run `EXPLAIN ANALYZE`, using parentheses to combine the options: `EXPLAIN (ANALYZE, BUFFERS)`. On PostgreSQL 18 and later, `EXPLAIN ANALYZE` enables `BUFFERS` by default, though spelling out `EXPLAIN (ANALYZE, BUFFERS)` stays valid across all versions (and planning-only `EXPLAIN` still needs `BUFFERS` explicitly).
 
 If you are a psql user (like I am), then you can define a shortcut:
 ```
@@ -400,13 +535,17 @@ create function buf2bytes (
   ), data as (
     select
       buffers::numeric * bs / 1024 as kib,
-      floor(log(1024, buffers::numeric * bs / 1024)) + 1 as log,
+      case
+        when buffers > 0 then floor(log(1024, buffers::numeric * bs / 1024)) + 1
+        else 0
+      end as log,
       bs
     from settings
   ), prep as (
     select
       case
-        when log <= 8 then round((kib / 2 ^ (10 * (log - 1)))::numeric, s)
+        when buffers = 0 then 0
+        when log between 1 and 8 then round((kib / 2 ^ (10 * (log - 1)))::numeric, s)
         else buffers * bs
       end as value,
       case log -- see https://en.wikipedia.org/wiki/Byte#Multiple-byte_units
@@ -424,7 +563,7 @@ create function buf2bytes (
   )
   select format('%s %s', value, unit)
   from prep;
-$func$ immutable language sql;
+$func$ immutable strict language sql;
 ```
 
 ```
@@ -476,6 +615,8 @@ Some time ago, I had a conversation with a developer of one of the most popular 
 I recommend all tool developers extend their tools and include `BUFFERS` by default when working with query plans. In some cases, it makes sense to focus on the `BUFFERS` metrics.
 
 ### Ideas for PostgreSQL development
-It is a shame that `BUFFERS` is still not enabled by default in `EXPLAIN ANALYZE`. I know many people – including experienced DBAs and Postgres maintainers – who support this idea. There are [patches proposed to change it](https://commitfest.postgresql.org/36/3409/). If you are participating in the pgsql-hackers mailing list, consider supporting the idea in [this thread](https://www.postgresql.org/message-id/flat/CANNMO%2B%2B%3DLrJ4upoeydZhbmpd_ZgZjrTLueKSrivn6xmb%3DyFwQw%40mail.gmail.com) and – if you can – reviewing the patch.
+When this post was written in January 2022, `BUFFERS` was still disabled by default in `EXPLAIN ANALYZE` (the early [CommitFest patch](https://commitfest.postgresql.org/36/3409/) from [that pgsql-hackers thread](https://www.postgresql.org/message-id/flat/CANNMO%2B%2B%3DLrJ4upoeydZhbmpd_ZgZjrTLueKSrivn6xmb%3DyFwQw%40mail.gmail.com) was later withdrawn). **Update:** PostgreSQL 18 finally shipped this change (commit `c2a4078eb`), enabling `BUFFERS` by default whenever `ANALYZE` is specified. Plain planning-only `EXPLAIN` still defaults `BUFFERS` to `FALSE`, and PostgreSQL 17 and earlier still require writing `EXPLAIN (ANALYZE, BUFFERS)`.
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25438-a39f-77f5-9dd4-6759886b8b2a/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25438-a39f-77f5-9dd4-6759886b8b2a)
 
 <BlogFooter author={nik} />

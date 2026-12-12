@@ -174,4 +174,6 @@ See the full list of Joe's commands in the docs: https://postgres.ai/docs/refere
 - Proposals to add more extensions are welcome in the Custom Images repo: https://gitlab.com/postgres-ai/custom-images
 - Community Slack (English): https://slack.postgres.ai/. After joining, the live demo is available in the #joe-bot-demo channel: https://database-lab-team.slack.com/archives/CTL5BB30R
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2547f-9c06-758a-aca3-cfa1dfa7b622/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2547f-9c06-758a-aca3-cfa1dfa7b622)
+
 <BlogFooter author={artyom} />
