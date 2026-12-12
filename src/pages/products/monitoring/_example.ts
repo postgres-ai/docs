@@ -69,40 +69,36 @@ export const LOCK_QUERIES: [string, number][] = [
   ['-370359998942231564', 4],
 ]
 
-// The table `pgai promql` prints for an instant query (cli/lib/promql.ts,
-// renderPromQL): the label set as Prometheus prints it, padded, two spaces,
-// the value; then a blank line and the series and point counts.
-// The compact example window passes footer = false: the CLI prints "1 series,
-// 1 points" for a single series, so the example leaves the count line out
-// rather than show the plural bug.
-export function promqlTable(rows: [string, number][], footer = true): string {
-  const w = Math.max(6, ...rows.map(([m]) => m.length))
-  const lines = [`${'SERIES'.padEnd(w)}  VALUE`]
-  for (const [m, v] of rows) lines.push(`${m.padEnd(w)}  ${v}`)
-  if (footer) lines.push('', `${rows.length} series, ${rows.length} points`)
-  return lines.join('\n')
+// Plain tabular output in the form of `npx pgai mon sql` (renderSql in the
+// postgresai CLI): header, rows, 2-space gaps, then a blank line and the row count.
+export function sqlTable(columns: string[], rows: (string | number)[][]): string {
+  const cells = rows.map((r) => r.map(String))
+  const widths = columns.map((c, i) => Math.max(c.length, ...cells.map((r) => r[i].length)))
+  const line = (r: string[]) => r.map((v, i) => v.padEnd(widths[i])).join('  ').trimEnd()
+  return [line(columns), ...cells.map(line), '', `${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`].join('\n')
 }
 
-export const BY_EVENT = promqlTable(
+export const BY_EVENT = sqlTable(
+  ['wait_event', 'sessions'],
   [...WAITS]
     .sort((a, b) => PEAK[b.key] - PEAK[a.key])
-    .map((w) => [`{wait_event="${w.event}"}`, PEAK[w.key]]),
+    .map((w) => [w.type === w.event ? w.event : `${w.type}:${w.event}`, PEAK[w.key]]),
 )
 
-export const BY_QUERY = promqlTable(LOCK_QUERIES.map(([q, n]) => [`{query_id="${q}"}`, n]), false)
+export const BY_QUERY = sqlTable(['query_id', 'sessions'], LOCK_QUERIES)
 
-// Who blocks them: the lock-wait metric (metrics.yml lock_waits, as
-// pgwatch_lock_waits_blocker_tx_ms) labels each blocked session with the
-// blocker's query ID; the value is the age of the blocker's transaction, in
-// milliseconds. Example numbers: one blocker, 94 seconds into its transaction.
-export const BLOCKER: [string, number] = ['3018945720344115117', 94120]
+// Who blocks them: pgwatch_lock_waits_blocker_tx_ms labels each blocked session
+// with the blocker's query ID; the value is the blocker's transaction age in ms.
+// At 14:36, lock waits have been building since 14:32 (bucket 46), so the
+// blocker transaction opened at 14:31:46 (~4m 14s = 254120 ms before 14:36).
+export const BLOCKER: [string, number] = ['3018945720344115117', 254120]
 
-export const BY_BLOCKER = promqlTable([[`{blocker_query_id="${BLOCKER[0]}"}`, BLOCKER[1]]], false)
+export const BLOCKER_SECONDS = Math.round(BLOCKER[1] / 1000)
+export const BLOCKER_DURATION = `${Math.floor(BLOCKER_SECONDS / 60)}m ${BLOCKER_SECONDS % 60}s`
 
-// The blocker's query text: pgwatch_query_info carries each active query ID's
-// normalized text as labels (monitoring_flask_backend /query_info_metrics,
-// scraped into the same store); displayname_raw_long is "<queryid> | <text>",
-// cut at 100 characters. Example text.
+export const BY_BLOCKER = sqlTable(['blocker_query_id', 'tx_ms'], [BLOCKER])
+
+// Normalized blocker query text from the `query_text_names` DuckDB view.
 export const BLOCKER_TEXT = 'update orders set status = $1 where id = $2'
 
-export const BY_TEXT = promqlTable([[`{displayname_raw_long="${BLOCKER[0]} | ${BLOCKER_TEXT}"}`, 1]], false)
+export const BY_TEXT = sqlTable(['query'], [[BLOCKER_TEXT]])
