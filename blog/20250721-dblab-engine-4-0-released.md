@@ -26,6 +26,17 @@ New version delivers comprehensive database branching for Postgres with unique s
 <!--truncate-->
 
 <aside className="article-corrections" aria-label="Article corrections">
+
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: ZFS prerequisite and clone-latency scope</summary>
+
+Historical snapshots/branches require ZFS; LVM clones latest data only. The cited sub-two-second result is one 10 TiB example, not a measured bound across sizes.
+
+**Measurement scope:** The clone latencies and cost table are historical reported observations and an illustrative pricing scenario, not a reproducible cross-size benchmark or current price quote. The article does not publish a complete matching hardware, PostgreSQL build, dataset, and timing harness for the latency figures. Measure clone readiness on your intended storage backend, sizes, and concurrency before setting CI timeouts.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
 <details>
 <summary>7 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -96,7 +107,7 @@ Stated "2 seconds per clone, always" and labeled the scaling table column "Time 
 
 **+ Added**
 
-Clarified that `<2 seconds` is single-user provisioning latency (independent of database size), while heavy concurrency increases queueing latency (up to ~30 seconds with 15 simultaneous users on a 10 TiB database, as reported later in this post). Relabeled the table column to "Provisioning time vs. database size" and advised sizing CI timeouts for expected concurrency.
+Clarified that `<2 seconds` is single-user provisioning latency (reported for the cited 10 TiB example, not a bound across database sizes), while heavy concurrency increases queueing latency (up to ~30 seconds with 15 simultaneous users on a 10 TiB database, as reported later in this post). Relabeled the table column to "Provisioning time vs. database size" and advised sizing CI timeouts for expected concurrency.
 
 </div>
 </div>
@@ -179,6 +190,8 @@ Before diving into the new features, here's how DBLab's terminology maps to prac
 
 ### 1. Snapshots on demand
 
+**Storage prerequisite:** the historical-snapshot and branch workflows below require ZFS. LVM can clone only the latest data; it cannot return to an arbitrary retained historical snapshot. Choose the backend before relying on these workflows.
+
 While DBLab has always created snapshots automatically, v4.0 gives control to users:
 
 ```bash
@@ -199,7 +212,7 @@ dblab clone destroy --clone-id my-clone-id
 dblab clone create --snapshot-id <snapshot-id> --id my-clone-id --username postgres --password <your-password>
 ```
 
-**Why it matters**: This enables true experiment-centric development. Test risky changes in an isolated clone, save successful state in snapshots, and share work with your team. You're allowed to fail → allowed to learn, with instant ability to spawn new clones from any snapshot.
+**Why it matters**: This enables true experiment-centric development. Test risky changes in an isolated clone, save successful state in snapshots, and share work with your team. You're allowed to fail → allowed to learn, with ability to spawn new clones from retained snapshots on ZFS (LVM cloning is limited to the latest data).
 
 And what's most important, multiple humans, CI pipelines, and AI agents can now test the result of your work *independently*.
 
@@ -292,7 +305,7 @@ Traditional database cloning scales linearly - double the developers, double the
 - 10 developers share one DBLab instance
 - 1 TiB of base data remains ~1 TiB (plus changed-block deltas retained by active clones)
 - ~$800/month baseline for the shared host and base storage (excluding per-clone delta storage and any host scale-up if peak concurrent workloads exceed one instance)
-- Under 2 seconds per clone for a single user (independent of database size; up to ~30 seconds under heavy concurrency such as 15 simultaneous users on a 10 TiB database)
+- Under 2 seconds per clone for a single user (reported on 10 TiB, not established for every database size; up to ~30 seconds under heavy concurrency such as 15 simultaneous users on a 10 TiB database)
 
 This changes how teams work with databases - every developer gets their own full-scale environment without paying per-copy base storage and compute.
 
@@ -317,9 +330,9 @@ This comparison assumes developers do not limit themselves in experimentation wi
 |--------------|----------|-------------------|--------------|--------------|--------|
 | **RDS thick clones** | Full copies (traditional) | hours (with warming up because of lazy load) | 1 TiB × 10 developers × $117.76 = $1,177.60 | 10 × db.r7i.2xlarge × $730 = $7,300 | **$8,477.60** |
 | **RDS Aurora thin clones** | Aurora CoW storage, separate compute | minutes | ~1 TiB × $102.40 = $102.40 (plus IO costs) | 10 × db.r7i.2xlarge × $846.80 = $8,468 | **$8,570.40** (plus IO costs) |
-| **DBLab branching** | CoW storage + shared compute | ~1-2 seconds (single user; higher under concurrent load) | ~1 TiB × $81.92 = $81.92 | 1 × r7i.2xlarge × $386 + DBLab SE $331 = $717 | **$798.92** |
+| **DBLab branching** | CoW storage + shared compute | Illustrative: a few seconds; measure for this size/concurrency | ~1 TiB × $81.92 = $81.92 | 1 × r7i.2xlarge × $386 + DBLab SE $331 = $717 | **$798.92** |
 
-The difference in base infrastructure cost is stark: DBLab's shared baseline is ~90% lower than 10 dedicated RDS instances, and sub-2-second single-user provisioning vs. minutes or hours changes how developers work entirely.
+The difference in base infrastructure cost is stark: DBLab's shared baseline is ~90% lower than 10 dedicated RDS instances, while the separately reported sub-two-second result came from a 10 TiB single-user trial, not this pricing scenario. Measure provisioning latency for the scenario you deploy.
 
 *Pricing estimates assume On-Demand rates (730 hours/month) as of July 2025: RDS Postgres `db.r7i.2xlarge` (8 vCPU, 64 GiB RAM) at $730/month, RDS Aurora for Postgres `db.r7i.2xlarge` (8 vCPU, 64 GiB RAM) at $846.80/month (note: Reserved Instance pricing or other AWS regions will produce lower or different totals -- verify current rates for your region and purchase term), DBLab SE on `r7i.2xlarge` at $717/month ($386 EC2 + $331 DBLab SE), EBS gp3 storage at $0.08/GiB/month (1 TiB = $81.92/month), EBS gp2 at $0.115/GiB/month (1 TiB = $117.76/month), and Aurora storage at $0.10/GiB/month (1 TiB = $102.40/month). Table totals reflect base infrastructure and exclude storage for per-clone data changes and extra host capacity if peak concurrency exceeds one `r7i.2xlarge` instance.*
 
@@ -362,7 +375,7 @@ When creating a branch or a clone takes seconds on shared infrastructure without
 ## Performance at scale
 
 Testing with production workloads demonstrates:
-- **Clone creation (single user)**: &lt;2 seconds independent of database size (even on multi-terabyte databases; concurrent requests queue and take longer, as shown below)
+- **Clone creation (single user)**: the cited 10 TiB single-user example reported &lt;2 seconds; this is not a measured bound across database sizes (concurrent requests queue and can take longer)
 - **Snapshot creation**: O(1) operation regardless of database size
 - **Branch switching**: Instant (pointer update only)
 - **Concurrent users**: 15 users on 10 TiB database with up to 30-second clone creation under load (size readiness timeouts accordingly)

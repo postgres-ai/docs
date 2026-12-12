@@ -42,6 +42,17 @@ Database Lab Engine (DLE) 2.2.0 further improves support for both types of Postg
 <!--truncate-->
 
 <aside className="article-corrections" aria-label="Article corrections">
+
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Apache license release boundary</summary>
+
+DBLab Engine 3.5.0 already used Apache 2.0; 4.0.0 was not the first Apache-licensed release.
+
+**Measurement scope:** Clone-speed descriptions are historical product observations, not a benchmark with a universal latency guarantee. This release announcement does not publish a complete version-pinned hardware, dataset, concurrency, and timing harness for those observations.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
 <details>
 <summary>7 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -153,7 +164,7 @@ Added an update note: this experimental feature was removed in DLE 3.4.0.
 </div>
 </div>
 
-<p className="article-corrections-topic">DBLab Engine switched from AGPLv3 to Apache License 2.0 in 4.0.0</p>
+<p className="article-corrections-topic">Apache 2.0 was already present in DBLab Engine 3.5.0</p>
 <div className="article-corrections-pair">
 <div className="article-corrections-removed">
 
@@ -166,7 +177,7 @@ Stated in present tense that both Joe Bot and Database Lab Engine are distribute
 
 **+ Added**
 
-Dated AGPLv3 to this release and added an update note: starting with DBLab Engine 4.0.0, DBLab Engine ships under Apache License 2.0, while Joe Bot's repository still lists AGPLv3.
+Dated AGPLv3 to this release and added an update note: DBLab Engine 3.5.0 already ships under Apache License 2.0, as does 4.0.0, while Joe Bot's repository still lists AGPLv3.
 
 </div>
 </div>
@@ -225,7 +236,7 @@ SQL Optimization Chatbot “Joe Bot” links:
 
 ---
 
-At the time of this release, both Joe Bot and Database Lab Engine were distributed under the OSI-approved AGPLv3 license. *(Update: starting with DBLab Engine 4.0.0, DBLab Engine ships under Apache License 2.0, while Joe Bot's project page still lists AGPLv3.)*
+At the time of this release, both Joe Bot and Database Lab Engine were distributed under the OSI-approved AGPLv3 license. *(Update: DBLab Engine 3.5.0 already ships under Apache License 2.0, as does 4.0.0, while Joe Bot's project page still lists AGPLv3. See the [v3.5.0 license](https://github.com/postgres-ai/database-lab-engine/blob/v3.5.0/LICENSE); the [v3.4.1 license](https://github.com/postgres-ai/database-lab-engine/blob/v3.4.1/LICENSE) still specifies AGPLv3 for the engine outside its component exceptions.)*
 
 ---
 

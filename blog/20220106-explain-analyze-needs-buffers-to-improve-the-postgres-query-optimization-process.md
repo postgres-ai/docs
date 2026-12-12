@@ -34,6 +34,17 @@ Here it is: in PostgreSQL 17 and earlier, `EXPLAIN ANALYZE` has the `BUFFERS` op
 <!--truncate-->
 
 <aside className="article-corrections" aria-label="Article corrections">
+
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Buffer counts are not residency or wait attribution</summary>
+
+Qualified cache/throughput claims, distinct-page measurement, concurrent waits, and PostgreSQL 18 cold-scan read-ahead.
+
+**Measurement scope:** The retained plans and timing ratios are historical teaching examples, not a reproducible performance baseline across machines or releases. The article does not provide all original hardware, exact configuration, cache-state, and repeated-run artifacts. Use them to interpret plan counters; rerun the SQL in a recorded environment and measure waits and concurrency before attributing latency or predicting workload-wide gains.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
 <details>
 <summary>7 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -122,7 +133,7 @@ Stated that lower `BUFFERS` numbers always mean Postgres needs fewer buffers in 
 
 **+ Added**
 
-Clarified that `shared_blks_hit` increments on every lookup of a resident page; removing repeated probes of the same page saves CPU and pin work without freeing cache slots. Measure distinct pages or `pg_buffercache` separately before assuming freed cache capacity.
+Clarified that `shared_blks_hit` increments on every lookup of a resident page; removing repeated probes of the same page saves CPU and pin work without freeing cache slots. `pg_buffercache` shows residency, not query-owned distinct accesses. Query-specific block identifiers are needed to count distinct accessed pages; measure cache pressure and workload throughput separately.
 
 </div>
 </div>
@@ -437,7 +448,7 @@ VACUUM
 
 Here `7998779 dead row versions cannot be removed yet` means that `VACUUM` cannot clean up dead tuples. This is because we have a long-running transaction (remember we left it open in another psql session). And this explains why `SELECT` needs to read ~392 MiB from the buffer pool, so the query execution time exceeds 300 ms.
 
-Again, the `BUFFERS` option helps us see the problem – without it, we would only know that execution time is very poor for reading 1000 rows using Index Scan, but only high buffer hits number tells us that we deal with high data volumes, not with some hardware problem, Postgres bug, or locking issues.
+Again, the `BUFFERS` option helps us see the problem – without it, we would only know that execution time is very poor for reading 1000 rows using Index Scan, but only high buffer hits number tells us that the retained tuples explain extra logical work, but the hit count alone cannot rule out lock waits, I/O waits, or other concurrent delays; sample `pg_stat_activity.wait_event_type` and `wait_event` during the slowdown.
 
 ### 3) Thin clones – the best way to scale the SQL optimization process
 As already mentioned, Postgres query optimization is not a trivial area of engineering. One of the most important components of a good optimization workflow is the environment used for experimenting, execution plan analysis, and verification of optimization ideas.
@@ -464,7 +475,7 @@ Execution may take 1 millisecond on production to select 1000 rows, and 1 second
 
 With `BUFFERS`, however, similar database sizes alone are not enough (as the `t2` `CLUSTER` example above showed, physical heap order, bloat, and index definitions can change 1,003 shared hits to 11 shared hits for the same 1,000-row query). When we work with physical production *clones* that preserve the same index definitions, bloat, and heap layout:
 - for deterministic, single-worker plans on a warmed-up buffer pool with zero reads, we get closely matching `buffer hits` (note that synchronized sequential scans starting at different blocks with an unordered filtered `LIMIT`, or parallel queries launching different worker counts, can still vary hit counts even with zero reads),
-- if the buffer pool is cold or smaller on an experimental environment, blocks reported as `buffer reads` there correspond to `buffer hits` on a warmed-up production buffer pool.
+- if the buffer pool is cold or smaller on an experimental environment, reads can replace warm-cache hits **if both executions request the same blocks**. In PostgreSQL 18, streaming sequential scans can read ahead farther after misses; a `LIMIT` can stop before consuming all prefetched blocks. Cold and warm runs can therefore differ even with identical layout, scan start, and worker count. Compare early-stopping scans separately before diagnosing a plan regression.
 
 These observations allow us to develop the following approach:
 
@@ -485,7 +496,7 @@ This gives a better understanding of the logical data volumes involved. Even bet
 
 Avoid relying on wall-clock timing alone when comparing non-production and production environments -- leading with `BUFFERS` lets you work effectively on thin clones (like Database Lab Engine), while still checking elapsed timing during intermediate trials for CPU-bound changes (such as in-memory sorts or expressions) whose buffer counts do not change.
 
-Finally, reducing `BUFFERS` counts lowers buffer-lookup CPU work and contention. Note that `shared_blks_hit` increments on every lookup, even repeated probes of the same resident page -- so fewer shared hits do not automatically prove fewer `shared_buffers` slots are occupied. When an optimization also touches fewer distinct pages (which you can verify separately with `pg_buffercache`), it frees cache capacity for other queries and improves overall database performance.
+Finally, fewer `BUFFERS` accesses can reduce lookup and pin work, but do not guarantee lower contention: fewer requests can still target a busy buffer. `shared_blks_hit` includes repeated probes of the same resident page, not a distinct-page count. `pg_buffercache` shows residency; even isolated before/after snapshots miss accesses to already-resident pages. Counting all distinct pages requires query-specific block identifiers. A smaller working set can reduce eviction pressure, but other queries may still use those pages and `shared_buffers` retains its configured size. Compare misses, evictions, lightweight-lock waits, latency, and throughput under representative concurrency before claiming freed cache capacity or a database-wide speedup.
 
 ### Bonus: planner's IO work (Postgres 13+)
 PostgreSQL 13 introduced the `BUFFERS` option for the "planning" part in the query plans:

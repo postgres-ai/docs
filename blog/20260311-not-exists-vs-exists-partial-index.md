@@ -53,6 +53,17 @@ Read on to find out. This pattern was first spotted by Maxim Boguk on a 400 GiB 
 
 <aside className="article-corrections" aria-label="Article corrections">
 
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Dirty-buffer attribution and measurement limits</summary>
+
+Hint updates are conditional; pruning can also dirty buffers. The plan does not identify the cause of each dirtying event.
+
+**Measurement scope:** The retained 14x/31x/32x figures are historical reported observations, not independently reproducible benchmark results. Matching original plans and run artifacts are incomplete, and the linked issue contains a different measurement set. The examples explain plan behavior; they do not establish a portable speedup or a new benchmark. Preserve full version/build, hardware, settings, dataset seed, commands, and raw plans from the same trial when rerunning.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
+
 <details>
 <summary>11 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -672,7 +683,7 @@ Q1 performs heap visibility checks for nearly every active post in the result --
 
 Q2 heap-fetches only the deleted posts. For 98% of lookups, it finds nothing in the small index and stops there. The small number of heap fetches Q2 does make (for the 2% that are actually deleted) is incidental -- even if every deleted-row heap page were not all-visible, Q2 would still perform roughly 50x fewer heap fetches. The cardinality difference is the driver, not the visibility map state of the deleted pages.
 
-One more cost visible in the EXPLAIN output: Q1 shows `dirtied=112,214`. Heap fetches that encounter tuples whose hint bits have not been set yet write those bits back, marking the page dirty. Those 112k dirtied pages must eventually be written out by `bgwriter`, `checkpointer`, or foreground backends evicting dirty victim buffers to make room in `shared_buffers` (`EXPLAIN (BUFFERS)` reports `dirtied` separately from `written`, and `pg_stat_io` shows which backend types do the writes). Q2 dirties 2,109. Under concurrent load, Q1 is not just slow for the session running it -- it generates write pressure that affects everyone.
+One more cost visible in the EXPLAIN output: Q1 shows `dirtied=112,214`. Hint-bit updates can dirty buffers, but they are not unconditional (for example, transaction status and WAL flush state can defer them), and heap pruning during index fetches can dirty buffers too. This plan does not attribute the 112,214 dirtying events to one cause or establish that they are distinct pages. Compare fresh and repeated runs on equivalent database copies and inspect pruning before attributing the writes to hint bits. Dirty buffers must eventually be written out by `bgwriter`, `checkpointer`, or foreground backends evicting dirty victim buffers to make room in `shared_buffers` (`EXPLAIN (BUFFERS)` reports `dirtied` separately from `written`, and `pg_stat_io` shows which backend types do the writes). Q2 dirties 2,109. Under concurrent load, Q1 can add write pressure for other sessions; the effect on concurrent workloads requires a separate measurement.
 
 Why can't the planner avoid this? Both queries use Nested Loop with [Index Only Scan](https://www.postgresql.org/docs/current/indexes-index-only-scans.html) -- a plausible plan shape for unique index lookups, not proven optimal by this comparison. The key asymmetry: an IOS that **finds nothing** has nothing to verify and stops at the index. An IOS that **finds a tuple** must still confirm visibility -- if the matched tuple's heap page is not marked all-visible in the [visibility map](https://www.postgresql.org/docs/current/storage-vm.html), that means a heap fetch. Q1 finds a match on 98% of probes, and our scattered 10% row update (`post_id % 10 = 0`) touched multiple rows per 8 KiB page, clearing the all-visible bit across nearly all heap pages (check the actual all-visible fraction on a table with `pg_visibility_map_summary`), so heap fetches cascade. The 250-tag bitmap index scan estimates 4,978 rows but finds 125,000 (about 25x more). That also underestimates the number of inner probes; compare alternative join strategies before calling this plan optimal.
 
