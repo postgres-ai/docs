@@ -107,11 +107,24 @@ function buildFeedItemPreview({ item, blogPost, siteUrl }) {
     ? `\n<p><a href="${link}">Read the full post on PostgresAI &rarr;</a></p>`
     : '';
 
+  const firstAuthor = Array.isArray(blogPost?.metadata?.authors)
+    ? blogPost.metadata.authors.find((a) => a && a.name)
+    : null;
+  const feedAuthor = firstAuthor
+    ? {
+        name: firstAuthor.name,
+        email: firstAuthor.email || PLANET_SINGLE_AUTHOR.email,
+        link:
+          toAbsoluteUrl(firstAuthor.url || firstAuthor.page?.permalink, siteUrl) ||
+          PLANET_SINGLE_AUTHOR.link,
+      }
+    : PLANET_SINGLE_AUTHOR;
+
   return {
     ...item,
-    // RSS 2.0 allows at most one <author> per <item>; Planet PostgreSQL requires
-    // a single registered author (Nikolay Samokhvalov) to publish items.
-    author: [PLANET_SINGLE_AUTHOR],
+    // RSS 2.0 allows at most one <author> per <item>; attribute each item to its
+    // primary post author and fall back to PLANET_SINGLE_AUTHOR when unset.
+    author: [feedAuthor],
     image: absCoverImage || item.image,
     content: `${previewHtml}${readMore}`.trim(),
   };
