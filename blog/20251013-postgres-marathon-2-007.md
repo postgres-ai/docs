@@ -16,6 +16,17 @@ This led me to `pg_blocking_pids()` and analysis described in ["Useful queries t
 
 <aside className="article-corrections" aria-label="Article corrections">
 
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Wait reporting and causal limits</summary>
+
+A lock acquisition can succeed on retry before reporting a wait. The combined monitoring trial does not isolate blocker-lookup cost.
+
+**Measurement scope:** The MacBook M1 / 8-core measurements below are historical observations. The article does not preserve a complete exact PostgreSQL patch/build, settings, initial dataset state, and repeated alternating-run record. Treat the latency/TPS figures as illustrative, not a reproducible baseline or a general 10% overhead estimate. The suggested scan-only control is a follow-up protocol, not a test already performed.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
+
 <details>
 <summary>2 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -104,7 +115,7 @@ As promised, these locks are quickly released – [a few lines below](https://gi
 		LWLockRelease(LockHashPartitionLockByIndex(i));
 ```
 
-During this brief period of time if some backend attempts to acquire an exclusive LWLock (`LW_EXCLUSIVE`) to one or a few of 16 partitions of the main lock table, it will be briefly waiting for us, and it will be sitting with wait event `LWLock:LockManager`.
+During this brief period of time if some backend attempts to acquire an exclusive LWLock (`LW_EXCLUSIVE`) to one or a few of 16 partitions of the main lock table, it can encounter contention. `LWLockAcquire` retries after queueing and can succeed before wait reporting begins; `LWLock:LockManager` is reported only if it reaches the wait path. Missing wait samples do not rule out conflicting acquisition attempts.
 
 What kinds of workload can suffer from this the most? Well, those that acquire exclusive `LW_EXCLUSIVE` frequently – for example, those that already experience `LWLock:LockManager` contention, and our actions can "make things worse".
 
@@ -164,7 +175,7 @@ Comparing main SELECT's latencies from the pgbench output:
     ```
 
 - First of all, we do have `LWLock:LockManager` contention on this smaller machine (notice the red area on the second graph). It confirms the idea that we all should be aware of this problem. Though in this particular experiment it wasn't huge – 8 competing backends is quite low.
-- When we started calling `pg_blocking_pids()`, it only moderately affected the latency of the main workload's SELECT, increasing it from 0.459 ms to 0.505 ms – ~10% (accordingly, TPS dropped from 17,394 to 15,812).
+- In the reported trial, adding the combined activity scan and blocker-lookup loop coincided with SELECT latency increasing from 0.459 ms to 0.505 ms (about 10%) and TPS falling from 17,394 to 15,812. This comparison does not isolate the incremental cost of `pg_blocking_pids()`: it also adds `pg_stat_activity` scans, and run-to-run variance is not quantified. For a causal estimate, alternate and repeat the 600-second baseline and monitoring conditions, including an activity-scan-only control; record latency, throughput, completed sweeps, and blocker calls.
 
 Noticeable change, yet not significant. Of course, it can be more significant on a larger server, with hundreds of active sessions observed during performance issues.
 

@@ -37,6 +37,17 @@ This is the very first blog post of its kind: it has an integrated AI that you 
 
 <aside className="article-corrections" aria-label="Article corrections">
 
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Historical chart labels and cache scope</summary>
+
+Retained the earlier fixes for loader bounds, execution-versus-planning hits, workload-dependent partition sizes, parameterized generic pruning, and PostgreSQL 18 patch status. Renamed the update heading to avoid claiming only the first session query pays cold metadata cost.
+
+**Measurement scope:** The PostgreSQL 16 experiment and charts are historical observations. The second-EXPLAIN chart's three hits are execution hits, not planning hits; its old image label is not a current claim. A full matching hardware/build/settings and repeated-run record is not retained here, so timings are illustrative rather than a reproducible baseline. For new comparisons record the exact server version and environment, loader bounds, parent relation, cache invalidations, and separate planning/execution counters.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
+
 <details>
 <summary>6 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -250,7 +261,7 @@ Is 10-12 ms a significant overhead? For OLTP – web, mobile, AI apps interactin
 ## Explore it further
 You can explore these results further and even modify the experiment using the Postgres.AI assistant below. Feel free to ask questions, suggest modifications, or dive deeper into specific aspects of the study.
 
-<p align="center">
+<div style={{textAlign: 'center'}}>
     <AssistantWidget
         aiContext={"Fetch https://postgres.ai/chats/01924928-4727-78a4-a01a-c42e764f5466 and https://postgres.ai/blog/20241003-how-does-planning-time-depend-on-number-of-partitions\n" +
 "Be prepared to replicate experiment in DBLab:\n" +
@@ -281,7 +292,7 @@ You can explore these results further and even modify the experiment using the P
               },
         ]}
     />
-</p>
+</div>
 
 For example, when we initially conducted this experiment, PostgreSQL 17 wasn't available. Now that it's released and supported by both DBLab Engine and the Postgres.AI assistant, you can use the tool above to compare results across different versions or explore how recent optimizations might affect planning time with partitioned tables.
 
@@ -305,12 +316,12 @@ Based on all of the above, let's derive two principles to follow when partitioni
 1. <s>Prefer low number of partitions, stay below 1,000 or at least below 5-10k. If you need that many, monitor planning time e.g., holistically using `pg_stat_statements` (note that by default, it has `pg_stat_statements.track_planning` disabled – to track planning time, this needs to be enabled; it is worth studying potential overhead of it separately).</s> **UPDATE:** see the post extension below. While planning time still might be at risk with partition number growth, it's definitely not the case for trivial cases like one tested here. We recommend repeating the test with your own schema and workload.
 2. At the same time, keep individual partition sizes, say, below 100 GiB.
 
-## Update (2024-10-04): it's bad only for the first query in session
+## Update (2024-10-04): cold partition metadata versus reuse
 As mentioned above, in our original test a new connection was established for each query. After this article was published, David Rowley pointed out that the conclusions in it look misleading:
 
-<p align="center">
-  <blockquote class="twitter-tweet"><p lang="en" dir="ltr">I just want to highlight that these results are misleading. Almost all of the additional overhead you&#39;re getting with more partitions is the repopulation of the partition descriptor in the relcache. This is because you&#39;re running 1 query before disposing of the backend.</p>&mdash; David Rowley (@davidrowley_pg) <a href="https://twitter.com/davidrowley_pg/status/1842092927390285928?ref_src=twsrc%5Etfw">October 4, 2024</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
-</p>
+<div style={{textAlign: 'center'}}>
+  <blockquote class="twitter-tweet"><p lang="en" dir="ltr">I just want to highlight that these results are misleading. Almost all of the additional overhead you&#39;re getting with more partitions is the repopulation of the partition descriptor in the relcache. This is because you&#39;re running 1 query before disposing of the backend.</p>&mdash; David Rowley (@davidrowley_pg) <a href="https://twitter.com/davidrowley_pg/status/1842092927390285928?ref_src=twsrc%5Etfw">October 4, 2024</a></blockquote>
+</div>
 
 Indeed, most heavily-loaded systems use connection pooling, so once a backend has built the partition descriptor for a parent table, subsequent queries on that same parent reuse it from relcache. Keep in mind that PostgreSQL caches partition descriptors per parent relation in each backend (`partdesc.c`) and invalidates them on partition DDL (`CacheInvalidateRelcache(parent)` in `heap.c:3558`), so a pooled backend still pays the rebuild cost on the first query touching a given parent table and again after adding, attaching, or detaching partitions.
 
@@ -333,11 +344,11 @@ And as David pointed out, the overhead goes away, so **the planning time stays b
 And looking at the `BUFFERS` output on the second `EXPLAIN (ANALYZE, BUFFERS)`: planning itself used **0 buffer hits** (PostgreSQL omits the separate `Planning:` buffer section in `explain.c:621-623` when planning incurs zero buffer operations), while the constant 3 shared hits (`3 * 8 KiB = 24 KiB`) shown in the chart below belong to the `Index Scan` execution node itself, regardless of the number of partitions for this simple case:
 <p align="center">
   <a class="blog-responsive-image-wrapper" href="/assets/blog/20241003_planning_time_vs_number_of_partitions__buffer_hits_and_reads_2nd_explain.png" target="blank">
-    <img src="/assets/blog/20241003_planning_time_vs_number_of_partitions__buffer_hits_and_reads_2nd_explain.png" alt="Planning buffer hits and reads vs. number of partitions in Postgres 16" />
+    <img src="/assets/blog/20241003_planning_time_vs_number_of_partitions__buffer_hits_and_reads_2nd_explain.png" alt="Historical chart: the second EXPLAIN has 3 execution buffer hits, not planning hits" />
   </a>
 </p>
 
-This observation emphasizes the importance of persisting connections, of the use of connection poolers. 
+This observation supports reusing connections when the same parent metadata remains valid; it does not promise that only a session's first query pays this cost. The historical chart above mislabels execution hits as planning hits: its three hits belong to the Index Scan, while planning reports zero buffer operations.
 
 
 

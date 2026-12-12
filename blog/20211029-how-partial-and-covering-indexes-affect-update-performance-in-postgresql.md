@@ -36,6 +36,17 @@ This is a great principle and it is used not only in healthcare, of course. I st
 
 <aside className="article-corrections" aria-label="Article corrections">
 
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Portable pgbench recipe and HOT limits</summary>
+
+Moved the database argument after all pgbench options, added explicit vacuum after a fresh PostgreSQL 11 load, and qualified the effect of losing HOT eligibility.
+
+**Measurement scope:** The PostgreSQL 11.13 results and the cited PostgreSQL 13 INCLUDE example are historical single-environment observations. The random data, exact initial storage state, and complete run artifacts are not pinned sufficiently to reproduce the exact timings. They illustrate mechanisms, not universal speedups or slowdowns. The corrected commands are a starting point for fresh trials; capture hardware, settings, seeds, raw plans, HOT deltas, and repeated runs for a reproducible comparison.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
+
 <details>
 <summary>9 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -264,7 +275,7 @@ using btree(col1)
 include(col2);
 ```
 
-If our `SELECT` involves only those columns whose values are present in the index, we can rely on Index-only Scans -- they can be a much faster alternative to Index scans when the visibility map avoids heap fetches. In this scenario, all we need is to tune autovacuum to keep our tables in good shape, to have as few interactions with the heap (table data) as possible. Franck Pachot explores it very well in his article ["Boosts Secondary Index Queries with Index Only Scan"](https://dev.to/yugabyte/boosts-secondary-index-queries-with-index-only-scan-5e7j).
+If our `SELECT` involves only those columns whose values are present in the index, we can rely on Index-only Scans -- they can be a much faster alternative to Index scans when the visibility map avoids heap fetches. Keep visibility maps maintained and check `Heap Fetches`. On PostgreSQL 11, a fresh insert-only load does not trigger ordinary autovacuum vacuuming (insert-triggered vacuum arrived in PostgreSQL 13), so explicitly `VACUUM (ANALYZE) asset` after loading and before comparing index-only scans. Tuning dead-tuple thresholds alone cannot vacuum that fresh load; old snapshots can still prevent pages from becoming all-visible. Franck Pachot explores it very well in his article ["Boosts Secondary Index Queries with Index Only Scan"](https://dev.to/yugabyte/boosts-secondary-index-queries-with-index-only-scan-5e7j).
 
 I had always an impression that covering indexes are mostly useful in the case of `UNIQUE` index and unique constraint enforcement -- if we have a unique index and want to add a column to it, we cannot just extend the list of columns because it would change the uniqueness constraint. Instead, we add it to `INCLUDE`. Franck also shared a single-run PG 13 demo ([archived fiddle](https://web.archive.org/web/20211201000000/https://dbfiddle.uk/?rdbms=postgres_13&fiddle=4fc59c7e6a05b14f1dd03b3d2f8859e1)) where updating the payload column on 1M rows with a constant leading key took 6.48s with `INCLUDE` vs. 7.49s with a 2-key index -- suggesting `INCLUDE` can be faster for some payload-update patterns, though you should benchmark with your production key distribution and update pattern before choosing `INCLUDE` for write speed.
 
@@ -381,11 +392,11 @@ echo "\\set id random(1, 600000)" > updates.bench
 echo "update asset set price = price + 10 where id = :id;" >> updates.bench
 
 for test in selects selects_not_null updates; do
-  pgbench test --no-vacuum \
+  pgbench --no-vacuum \
     -r --time=30 --progress=10 \
     --jobs=4 --client=12 \
     --protocol=prepared \
-    --file="${test}.bench"
+    --file="${test}.bench" test
 done
 ```
 
@@ -491,7 +502,7 @@ Of course, for different kinds of queries and data, the picture could be differe
 ## Lessons learned
 
 - The key lesson: for B-tree and other non-summarizing indexes, if we include a column in an index definition, `UPDATE`s changing values in that column cannot be HOT anymore, and this may make `UPDATE`s significantly slower. (Note: starting in PostgreSQL 16, summarizing indexes such as BRIN no longer block HOT updates when only BRIN-indexed columns change.) Most (~97%) of the `UPDATE`s changing `price` were HOT for the case with 1-column index on `owner_id` and, of course, for the case without an additional index defined. But once `price` becomes a part of the B-tree index definition, all updates lose their "HOTness". And this is very noticeable: the TPS value drops from ~48k to ~28-30k -- so we have ~40% degradation. The level of degradation depends on how big is the difference between HOT and regular `UPDATE`s: the more indexes we have on the table, the bigger this difference can be.
-- One might easily expect this effect to happen (though it's still easy to forget about it) when using a column in multicolumn or covering indexes. But partial indexes demonstrate this behavior too and this may be very surprising. If we put a column definition in the `WHERE` clause of `CREATE INDEX`, `UPDATE`s changing values in that column cannot be HOT anymore, therefore they become slower. Optimizing `SELECT`s using a partial index and not checking the behavior of the `UPDATE` queries would break the "Primum non nocere" rule.
+- One might easily expect this effect to happen (though it's still easy to forget about it) when using a column in multicolumn or covering indexes. But partial indexes demonstrate this behavior too and this may be very surprising. If we put a column definition in the `WHERE` clause of `CREATE INDEX`, `UPDATE`s changing values in that column lose HOT eligibility for that B-tree index. This can increase write work, but does not guarantee slower updates: updates that already lacked space on the original heap page had no HOT benefit to lose. Measure the initial HOT fraction and update throughput before and after adding the index. Optimizing `SELECT`s using a partial index and not checking the behavior of the `UPDATE` queries would break the "Primum non nocere" rule.
 - It is well-known that any new index adds maintenance work to `INSERT`s and non-HOT `UPDATE`s (ordinary `DELETE`s leave index entries in place for `VACUUM` to clean up later, so measure `DELETE` latency and `VACUUM` work separately) -- and that normal overhead is usually much smaller than losing HOT updates (in fact, without any additional index, we had even slightly lower TPS for the `UPDATE` queries than for the case with 1-column index: 46k vs. 48k).
 - The covering index turned out to be significantly bigger than the 2-column one: 30 MiB vs. 21 MiB. This is because btree deduplication [added in Postgres 13](https://www.postgresql.org/docs/13/btree-implementation.html#BTREE-DEDUPLICATION) is not implemented for covering indexes (even in Postgres 11 before deduplication, sizes can still differ because `INCLUDE` truncates non-key columns from upper B-tree pivot tuples -- measure both designs on your target version).
 

@@ -30,6 +30,17 @@ For OLTP workloads (such as web and mobile applications), it is important to und
 
 <aside className="article-corrections" aria-label="Article corrections">
 
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Lock paths and monitoring caveats</summary>
+
+The retained output illustrates seven historical sessions, not the revised query's ten path rows. Qualified hidden activity states, thresholded wait logging, and session-level advisory lock release.
+
+**Measurement scope:** The PIDs, ages, and output below are historical illustrations, not a performance benchmark or reproducible timing baseline. The original server patch version, complete workload, and hardware are not recorded here; no new timings were measured.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
+
 <details>
 <summary>9 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -66,7 +77,7 @@ Replaced the window-based accumulation with direct edge traversal (`tree.pid = a
 
 **+ Added**
 
-Retained `idle` rows from `pg_stat_activity` (calling `pg_blocking_pids(pid)` only on non-idle rows) so idle sessions holding session-level advisory locks still appear as root blockers.
+Retained `idle` rows from `pg_stat_activity` (skipping `pg_blocking_pids(pid)` only when the visible state is `idle`; hidden NULL states still call it) so idle sessions holding session-level advisory locks still appear as root blockers.
 
 </div>
 </div>
@@ -142,7 +153,7 @@ Added a synthetic `pid = 0` root when `0 = any(blockers.pids)` so waiters blocke
 
 **+ Added**
 
-Clarified that `(clock_timestamp() - state_change)::interval(0)` on PG13 and older measures time in the current activity state (`state_age`), not exact lock-wait duration (use `log_lock_waits` for actual wait durations).
+Clarified that `(clock_timestamp() - state_change)::interval(0)` on PG13 and older measures time in the current activity state (`state_age`), not exact lock-wait duration (use `log_lock_waits` for durations of waits exceeding `deadlock_timeout` (shorter waits are not logged)).
 
 </div>
 </div>
@@ -225,7 +236,7 @@ For more convenient (hence faster, in many cases) troubleshooting, you might wan
 to use some advanced query, presenting results in a form that allows you to quickly:
 
 - find the "offending" blocking sessions -- the "roots" of each blocking tree (a.k.a. "lock queues", "wait queues", or "blocking chains"; in a previous post, we've discussed and demonstrated how queries acquiring locks may organize multiple lock queues, see ["Zero-downtime Postgres schema migrations need this: lock_timeout and retries. Problem demonstration"](https://postgres.ai/blog/20210923-zero-downtime-postgres-schema-migrations-lock-timeout-and-retries#problem-demonstration)). Note that `pg_stat_activity.query` shows the session's current or most recent statement, which may differ from an earlier statement in the same open transaction that actually acquired the lock -- use the root PID to identify the transaction and inspect its history before blaming the displayed SQL.
-- decide what to do to fix it -- check `state` first. `pg_cancel_backend(pid)` interrupts an actively running statement, whereas PostgreSQL ignores query cancellation for `idle in transaction` sessions (such as both root sessions in the example output below); for idle transactions, either have the application commit/rollback or use `pg_terminate_backend(pid)` if rolling back that transaction is acceptable.
+- decide what to do to fix it -- check `state` first. `pg_cancel_backend(pid)` interrupts an actively running statement, whereas PostgreSQL ignores query cancellation for `idle in transaction` sessions (such as both root sessions in the example output below); for idle transactions holding transaction-level locks, have the application commit/rollback or use `pg_terminate_backend(pid)` if rolling back that transaction is acceptable. Session-level advisory locks survive commit and rollback: their owning session must release them with matching advisory unlock calls, or end the session. Check the lock type before choosing a remedy.
 
 Here are two examples of other people's work that you might find helpful:
 
@@ -269,7 +280,7 @@ with recursive activity as (
     a.query,
     (clock_timestamp() - a.xact_start)::interval(0) as tx_age,
     -- pg_locks.waitstart is PG14+; on PG13 and older, (clock_timestamp() - a.state_change)::interval(0)
-    -- reports time in the current state (state_age, not exact lock-wait age; use log_lock_waits for wait duration)
+    -- reports time in the current state (state_age, not exact lock-wait age; log_lock_waits records waits exceeding deadlock_timeout, not every wait)
     (clock_timestamp() - (select max(l.waitstart) from pg_locks l where a.pid = l.pid and not l.granted))::interval(0) as wait_age
   from pg_stat_activity a
 ), blockers as (
@@ -348,7 +359,11 @@ Note that I've used:
 - a low `statement_timeout` value, as discussed, and
 - `\watch 10` instead of `;` -- this tells `psql` to repeat the query every 10 seconds until interrupted with `Ctrl-C` (`psql` 14 and earlier sleep 10 seconds after each execution; `psql` 15+ uses a periodic 10-second timer on builds with POSIX `sigwait` support, where query execution counts toward the interval).
 
-Here is an example output:
+The following is a **historical seven-session illustration**, retained from an earlier query revision, not the literal output of the revised SQL above. The revised `UNION ALL` query emits **10 path rows for these 7 distinct PIDs**: PID 641594 has both a direct path from 641449 and a path through 641586, and each path reaches 641588 and 641590. The cycle guard does not deduplicate these valid paths; `blkd` counts distinct descendants, not result rows. Count distinct PIDs when estimating affected sessions.
+
+For complete activity visibility, use an appropriately authorized monitoring role such as a member of `pg_read_all_stats`. Otherwise hidden `state = NULL` rows satisfy `IS DISTINCT FROM 'idle'`, so idle sessions can also incur blocker lookups.
+
+Historical illustration:
 
 ```
    pid   |   blocked_by    |  state  |        wait        | wait_age |  tx_age  | xid_age |   xmin_ttf    | datname  | usename  | blkd |                          query

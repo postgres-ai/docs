@@ -43,6 +43,17 @@ Ask a frontier model for a migration or query fix, and the SQL usually compiles.
 
 <aside className="article-corrections" aria-label="Article corrections">
 
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Scope of the published evaluation</summary>
+
+Separated the reported study scores from a reproducible performance or reliability guarantee.
+
+**Measurement scope:** The 94.0% score, rankings, 361/361 checks, and earlier 13/408 incident count are reported observations from the linked studies, not a guarantee for other tasks or models. This article is a release announcement, not a self-contained reproducible benchmark: it does not pin every server build, model snapshot, judging configuration, dataset, seed, command, and raw run artifact needed to recreate those exact numbers. The linked code and methodology support investigation, but do not by themselves prove the reported scores. Treat the numbers as historical study context and validate skills on your own pinned task suite.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
+
 <details>
 <summary>4 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -185,6 +196,8 @@ These skills draw on many years of production testing with PostgresAI clients (G
 Every version-tagged SQL block and multi-session proof runs against isolated PostgreSQL `17.12`, `18.7`, and `19.0` servers: **361 of 361 checks pass**. Proofs cover `55P03` lock retries, `int4` to `int8` swaps past `2,147,483,648`, `REINDEX CONCURRENTLY` `_ccnew` safety, non-owner RLS, and PG 18/19 gates.
 
 ## Internal directional benchmark across 13 arms and 3 model families
+
+**Historical study, not a reproducible benchmark bundle:** the figures below are retained as reported study results. Full pinned evaluation inputs and raw artifacts are not included in this article, so these rankings should not be treated as independently reproduced results.
 
 We ran an internal directional evaluation across 18 self-authored, unhinted PG 17, 18, and 19 tasks with a verified ground-truth sheet using **5 runs per cell (2,250 total cells), reported as `mean ± SD`**. The suite covers **13 arms** on Codex/GPT (1,170 cells across 5 runs, Claude judge) plus **6 arms** on Claude and Gemini (1,080 cells across 5 runs, Codex/GPT judge), with zero harness errors. Agents ran read-only offline with all paths and vendor names stripped before grading (0 to 2 per criterion, minus 1 per critical error), and open eval harness release is planned as a follow-up.
 

@@ -22,6 +22,17 @@ Here are those 10 tips (+bonus) Michael and I have discussed.
 <!--truncate-->
 
 <aside className="article-corrections" aria-label="Article corrections">
+
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Version-specific autovacuum thresholds</summary>
+
+Corrected PostgreSQL 18 insert-trigger scaling by the unfrozen page fraction and the default 100-million dead-tuple cap.
+
+**Measurement scope:** Performance examples and size heuristics are illustrative, not portable benchmark targets. Record the exact server version, table overrides, workload, and hardware before using them to predict your own latency or vacuum frequency.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
 <details>
 <summary>10 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -164,7 +175,7 @@ Claimed autovacuum triggers only when 10-20% of tuples are changed.
 
 **+ Added**
 
-Replaced with the actual formulas: dead-tuple vacuum (`50 + 20%`), insert-triggered vacuum (`1,000 + 20%`), and analyze (`50 + 10%`) -- combining fixed base thresholds with scale factors -- plus wraparound-prevention vacuum, which can force a run even on an unchanged table.
+Documented fixed base thresholds plus scale factors and wraparound-prevention vacuum. For PostgreSQL 18 defaults, dead-tuple vacuum uses `min(50 + 0.2 * reltuples, 100000000)`; insert-triggered vacuum uses `1000 + 0.2 * reltuples * unfrozen_page_fraction`; analyze uses `50 + 0.1 * reltuples`. These are trigger thresholds, not guarantees of immediate worker service.
 
 </div>
 </div>
@@ -345,7 +356,7 @@ Without regular autovacuuming, your database can suffer from bloat -- unused spa
 ### How to tune
 Tuning autovacuum means adjusting its configuration so it runs more frequently and completes its tasks quicker. At a high level, the tuning goes in two directions:
 - give autovacuum more power (more workers, bigger cost limit -- because by default, it has only 3 workers allowed and is conservatively throttled)
-- make it trigger more often: by default, autovacuum combines a fixed base threshold plus a scale factor of estimated rows (`reltuples`) -- 50 dead tuples + 20% for dead-tuple vacuum, 1,000 inserts + 20% for insert-triggered vacuum (PG 13+), and 50 changes + 10% for `ANALYZE` (and transaction age can also force an anti-wraparound vacuum even on an unchanged table). In busy OLTP systems, lowering the scale factors (for example toward 1% or lower, while accounting for the base thresholds on smaller tables) keeps bloat and stale stats in check.
+- make it trigger more often: by default, autovacuum combines a fixed base threshold plus a scale factor of estimated rows (`reltuples`) -- for PostgreSQL 18 defaults, `min(50 + 0.2 * reltuples, 100000000)` for dead-tuple vacuum (the cap is `autovacuum_vacuum_max_threshold`), `1000 + 0.2 * reltuples * unfrozen_page_fraction` for insert-triggered vacuum, and `50 + 0.1 * reltuples` for `ANALYZE`. The unfrozen fraction excludes all-frozen pages; PostgreSQL 13 introduced insert-triggered vacuum with the full row estimate instead. Check the [version-specific settings](https://www.postgresql.org/docs/18/runtime-config-vacuum.html) and table overrides (and transaction age can also force an anti-wraparound vacuum even on an unchanged table). In busy OLTP systems, lowering the scale factors (for example toward 1% or lower, while accounting for the base thresholds on smaller tables) keeps bloat and stale stats in check.
 
 We discussed this in detail in a separate episode:
 - [PostgresFM e006: Vacuum](https://postgres.fm/episodes/vacuum)

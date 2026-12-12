@@ -16,6 +16,17 @@ In this article, we'll demonstrate -- with real evidence -- the hidden costs of 
 <!--truncate-->
 
 <aside className="article-corrections" aria-label="Article corrections">
+
+<details open>
+<summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Fixture counters, HOT deltas, and cleanup prerequisites</summary>
+
+Removed the mismatched VACUUM transcript; isolated HOT measurements with before/after deltas; corrected five-versus-six custom plans; qualified lock paths and archive growth; matched progress by database/table; placed cleanup prerequisites before the commands.
+
+**Measurement scope:** This is a small illustrative mechanism demonstration, not a throughput benchmark. Expected page counts assume standard 8 KiB pages; HOT percentages also require same-page space. The corrected examples have not been rerun as a new database benchmark, and historical output must not be treated as fresh measured evidence. Run only on a disposable instance with the stated privileges, record the exact build/settings, and inspect your actual output.
+
+Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
+
+</details>
 <details>
 <summary>15 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -140,7 +151,7 @@ Called `pg_stat_reset()` (which clears database-wide counters used by autovacuum
 
 **+ Added**
 
-Replaced with transaction-scoped `pg_stat_xact_user_tables` inside `BEGIN ... ROLLBACK` (no database-wide reset and no stats-flush lag), guarded division with `nullif(n_tup_upd, 0)`, and reported the exact 10-row integer counts (`10/10 = 100.0%` vs. `0/10 = 0.0%`).
+Replaced with transaction-scoped `pg_stat_xact_user_tables` before/after counter deltas inside each test transaction (no database-wide reset; rollback alone does not isolate counters), guarded division with `nullif(n_tup_upd, 0)`, and reported the exact 10-row integer counts (`10/10 = 100.0%` vs. `0/10 = 0.0%`).
 
 </div>
 </div>
@@ -277,7 +288,7 @@ Updated the flowchart and guidance to evaluate selectivity, heap pages, query fr
 
 **− Removed**
 
-Instructed to "always use `DROP INDEX CONCURRENTLY` and `REINDEX INDEX CONCURRENTLY`" and to alert directly on `select count(*) from pg_index where not indisvalid`.
+**Obsolete advice, not an instruction to run:** recommended concurrent cleanup without first checking operation restrictions, active builds, dependencies, and unique enforcement. Do not run cleanup based on an invalid-index count alone.
 
 </div>
 <div className="article-corrections-added">
@@ -309,7 +320,7 @@ Verified against PostgreSQL 15.15 and 16.0 source (`index.c`, `execIndexing.c`, 
     points: [
       "Insert-ready invalid indexes (indisready = true) still receive entries on qualifying INSERTs and non-HOT UPDATEs",
       "Standard invalid indexes (such as B-tree) block HOT updates on their columns (PG 16+ exempts BRIN), adding index writes and VACUUM work",
-      "They generate extra WAL records, increasing replication traffic and backup archive size",
+      "They generate extra WAL records, potentially increasing replication traffic and backup archive size",
       "Migration retries fail with \"relation already exists\" until you drop or rename them"
     ]
   }}
@@ -338,7 +349,7 @@ Verified against PostgreSQL 15.15 and 16.0 source (`index.c`, `execIndexing.c`, 
     "Once indisready = true, they are NOT inert: " +
     "(1) Updated on qualifying INSERTs and non-HOT UPDATEs (unready indexes, HOT updates, and partial-index misses are skipped), " +
     "(2) Block HOT updates on covered columns for standard indexes like B-tree (0% vs 100% in the 10-row test; PG 16+ allows HOT when only BRIN-indexed columns change), adding index writes and VACUUM work, " +
-    "(3) Generate WAL records on qualifying writes, increasing replication traffic and archived backup size, " +
+    "(3) Generate WAL records on qualifying writes, potentially increasing replication traffic and archived backup size, " +
     "(4) VACUUM processes ready invalid indexes (subject to INDEX_CLEANUP = AUTO), " +
     "(5) Planner acquires AccessShareLock on them during planning (prepared statements still take planner locks on custom plans until a cached generic plan is reused), " +
     "(6) Block migration retries ('relation already exists') until dropped or renamed with ALTER INDEX ... RENAME TO. " +
@@ -456,14 +467,10 @@ Every qualifying `INSERT` and non-HOT `UPDATE` pays the I/O cost of maintaining 
 
 ```sql
 delete from test_invalid_idx where id > 50;
-vacuum verbose test_invalid_idx;
+vacuum (verbose, index_cleanup on) test_invalid_idx;
 ```
 
-```
-INFO:  vacuuming "public.test_invalid_idx"
-index "idx_test_indexed_col": pages: 5 in total, 1 newly deleted
-      ^^^^^^^^^^^^^^^^^^^^^^ Invalid index was processed!
-```
+Inspect the `VACUUM VERBOSE` index-cleanup report on your server. On a standard 8 KiB build, this 100-row fixture plus the two added entries fits in a metapage and one root leaf: expect **2 total index pages and 0 newly deleted pages**, not the previously printed 5/1 counters. Cleanup can remove dead entries without deleting a page; B-tree VACUUM cannot delete the root or rightmost page. A page-deletion demonstration needs a larger fixture. This is an expected structural explanation, not a newly captured server transcript.
 
 Qualifying DML operations also generate WAL records for insert-ready invalid indexes. Using [`pg_walinspect`](https://www.postgresql.org/docs/current/pgwalinspect.html) (available in Postgres 15+), resolve the schema-qualified index OID and match the full tablespace/database/filenode locator at field boundaries:
 
@@ -501,7 +508,7 @@ where strpos(w.block_ref, t.rel_locator) > 0;
                                                        ^^^^^ Invalid index!
 ```
 
-This adds extra WAL volume, replication traffic to standbys, and archived backup bytes. (Because PostgreSQL recycles local WAL segments, extra records do not automatically increase local `pg_wal` disk allocation; check retained WAL bytes and your provider's billing model before forecasting storage savings.)
+This adds WAL records and can increase replication traffic and archived backup bytes. Extra records may fit inside a WAL segment that would be archived anyway (for example after a forced switch), so archive growth is not guaranteed. Compare archived segment counts and stored bytes over matching intervals. (Because PostgreSQL recycles local WAL segments, extra records do not automatically increase local `pg_wal` disk allocation; check retained WAL bytes and your provider's billing model before forecasting storage savings.)
 
 ---
 
@@ -509,35 +516,47 @@ This adds extra WAL volume, replication traffic to standbys, and archived backup
 
 This is one of the biggest impacts. Postgres [Heap-Only Tuple (HOT)](https://www.postgresql.org/docs/current/storage-hot.html) optimization ([deep dive](https://www.adyen.com/knowledge-hub/postgresql-hot-updates)) allows updates to avoid modifying indexes when indexed columns don't change and the new tuple fits on the same heap page. For standard index types like B-tree, invalid indexes block HOT updates on their columns -- just like valid indexes -- while providing zero query benefit in return. (Note a version-specific exception: starting in PostgreSQL 16, HOT updates are allowed when only BRIN-indexed columns change and space is available on the page.) For more on how indexes affect update performance, see [How partial and covering indexes affect UPDATE performance in Postgres](/blog/20211029-how-partial-and-covering-indexes-affect-update-performance-in-postgresql) and [HOT updates and write amplification](https://www.adyen.com/knowledge-hub/postgresql-hot-updates).
 
-To measure HOT behavior safely without calling `pg_stat_reset()` (which clears database-wide counters that autovacuum relies on across every table!) and without hitting cumulative-stats flush lag in `pg_stat_user_tables` (where `n_tup_upd` can still read as `0` right after an update), query transaction-local `pg_stat_xact_user_tables` inside a test transaction:
+To measure HOT behavior safely without calling `pg_stat_reset()` (which clears database-wide counters that autovacuum relies on across every table!) and without hitting cumulative-stats flush lag in `pg_stat_user_tables` (where `n_tup_upd` can still read as `0` right after an update), measure **before/after deltas** from `pg_stat_xact_user_tables` inside each test transaction. Attempted updates, including rolled-back ones, can remain pending in the same backend; `ROLLBACK` does not reset them. The psql `\gset` snapshots below isolate each UPDATE without a database-wide reset:
 
 ```sql
 -- Update non-indexed column
 begin;
+select n_tup_upd as before_upd, n_tup_hot_upd as before_hot
+from pg_stat_xact_user_tables
+where relid = 'public.test_invalid_idx'::regclass
+\gset
 update test_invalid_idx set non_indexed_col = 'updated' where id <= 10;
 
 select
-  n_tup_upd,
-  n_tup_hot_upd,
-  round(100.0 * n_tup_hot_upd / nullif(n_tup_upd, 0), 1) as hot_percent
+  n_tup_upd - :before_upd as updated_rows,
+  n_tup_hot_upd - :before_hot as hot_rows,
+  round(100.0 * (n_tup_hot_upd - :before_hot)
+    / nullif(n_tup_upd - :before_upd, 0), 1) as hot_percent
 from pg_stat_xact_user_tables
 where relname = 'test_invalid_idx';
--- Result: n_tup_upd = 10, n_tup_hot_upd = 10, hot_percent = 100.0%
+-- Expected with same-page room: updated_rows = 10, hot_rows = 10, hot_percent = 100.0%
 rollback;
 
 -- Update column covered by invalid index
 begin;
+select n_tup_upd as before_upd, n_tup_hot_upd as before_hot
+from pg_stat_xact_user_tables
+where relid = 'public.test_invalid_idx'::regclass
+\gset
 update test_invalid_idx set indexed_col = indexed_col + 1 where id <= 10;
 
 select
-  n_tup_upd,
-  n_tup_hot_upd,
-  round(100.0 * n_tup_hot_upd / nullif(n_tup_upd, 0), 1) as hot_percent
+  n_tup_upd - :before_upd as updated_rows,
+  n_tup_hot_upd - :before_hot as hot_rows,
+  round(100.0 * (n_tup_hot_upd - :before_hot)
+    / nullif(n_tup_upd - :before_upd, 0), 1) as hot_percent
 from pg_stat_xact_user_tables
 where relname = 'test_invalid_idx';
--- Result: n_tup_upd = 10, n_tup_hot_upd = 0, hot_percent = 0.0%
+-- Expected: updated_rows = 10, hot_rows = 0, hot_percent = 0.0%
 rollback;
 ```
+
+Expected deltas for this fixture when the non-indexed updates fit on the same heap page (not a new benchmark run):
 
 | Column updated | Updated rows | HOT updates | HOT % |
 |----------------|--------------|-------------|-------|
@@ -556,7 +575,7 @@ Invalid indexes show 0 scans in monitoring -- they look like "unused indexes" un
 
 ## 5. Planner overhead and lock contention
 
-During query planning, Postgres acquires `AccessShareLock` on all indexes for participating tables -- including invalid ones. (Prepared statements do **not** bypass this automatically: under `plan_cache_mode = auto`, parameterized prepared statements still build custom plans and lock all indexes for at least the first 6 executions -- and longer if custom plans stay cheaper -- until the session reuses a cached generic plan; see [our prepared statements deep dive](https://postgres.ai/blog/20251014-postgres-marathon-2-008#using-prepared-statements-to-reduce-locking) and verify `generic_plans` vs. `custom_plans` in `pg_prepared_statements`.)
+During query planning, Postgres acquires `AccessShareLock` on all indexes for participating tables -- including invalid ones. (Prepared statements do **not** bypass this automatically: under `plan_cache_mode = auto`, parameterized prepared statements still use five initial custom plans, then build and cost a generic candidate. Execution 6 can use that generic plan or another custom plan; building the candidate still requires planning work. Later custom plans remain possible if they are cheaper; see [our prepared statements deep dive](https://postgres.ai/blog/20251014-postgres-marathon-2-008#using-prepared-statements-to-reduce-locking) and verify `generic_plans` vs. `custom_plans` in `pg_prepared_statements`.)
 
 ```sql
 begin;
@@ -574,7 +593,7 @@ where l.pid = pg_backend_pid();
  test_invalid_idx     | AccessShareLock
 ```
 
-`AccessShareLock` conflicts with `AccessExclusiveLock` (required by plain `DROP INDEX`, plain `REINDEX`, and certain `ALTER INDEX` commands such as `SET TABLESPACE` -- note that `ALTER INDEX ... RENAME TO` takes `ShareUpdateExclusiveLock`, which does **not** conflict with `AccessShareLock`). In the `SELECT` example above, plain `DROP INDEX` actually requests `AccessExclusiveLock` on the parent table (`test_invalid_idx`) first, so the `SELECT`'s lock on the table already blocks plain `DROP INDEX`; the invalid index's own `AccessShareLock` still adds `LWLock:LockManager` overhead on every planning pass (especially when tables have many indexes), for zero query benefit.
+`AccessShareLock` conflicts with `AccessExclusiveLock` (required by plain `DROP INDEX`, plain `REINDEX`, and certain `ALTER INDEX` commands such as `SET TABLESPACE` -- note that `ALTER INDEX ... RENAME TO` takes `ShareUpdateExclusiveLock`, which does **not** conflict with `AccessShareLock`). In the `SELECT` example above, plain `DROP INDEX` actually requests `AccessExclusiveLock` on the parent table (`test_invalid_idx`) first, so the `SELECT`'s lock on the table already blocks plain `DROP INDEX`; opening the invalid index still entails lock-management work, but a repeated lock may be satisfied locally or a relation lock may use the fast path. `AccessShareLock` alone does not prove shared lock-table contention. Inspect `pg_locks.fastpath` and measure `LWLock:LockManager` and `LWLock:LockFastPath` separately; exhausting fast-path slots with many indexes can increase shared-table work.
 
 ---
 
@@ -598,7 +617,7 @@ create index concurrently idx_orders_created_at on orders(created_at);
 
 The retry fails because the index name is already taken by the invalid index. This is particularly problematic in CI/CD pipelines where migrations run automatically -- the pipeline will keep failing until someone drops the invalid index (or frees the name with `ALTER INDEX ... RENAME TO` when the old index must be kept temporarily for inspection or uniqueness enforcement).
 
-The usual fix (once you have confirmed no build is still running and no uniqueness enforcement is lost): drop the invalid index first, then retry:
+For a supported, standalone, non-unique index only, after confirming no build/rebuild is running on its parent table and no constraint or dependency relies on it, run the following **outside a transaction block**. Do not use concurrent drop on partitioned parent or constraint-backed indexes; a unique index may still enforce uniqueness even while invalid and requires an equivalent enforcement plan before removal. The commands below are a conditional example, not an automatic cleanup script:
 
 ```sql
 drop index concurrently if exists idx_orders_created_at;
@@ -612,10 +631,10 @@ create index concurrently idx_orders_created_at on orders(created_at);
 | Impact (for ready invalid indexes, zero query benefit) | Evidence |
 |--------|----------|
 | Maintained on qualifying writes (`indisready = true`) | leaf_items: 100 → 101 → 102 |
-| `VACUUM` processes them (`indisready = true`, subject to `INDEX_CLEANUP`) | "idx_test_indexed_col: pages: 5, 1 newly deleted" |
+| `VACUUM` processes them (`indisready = true`, subject to `INDEX_CLEANUP`) | Forced cleanup can remove entries; the small fixture expects 2 pages and 0 page deletions |
 | WAL records generated on qualifying writes | Btree `INSERT_LEAF` for invalid index |
 | HOT updates blocked (B-tree; PG 16+ exempts BRIN) | 100.0% → 0.0% (10-row test) when column is covered |
-| Planner locks them on every planning pass | `AccessShareLock` on invalid index adds `LWLock:LockManager` overhead |
+| Planner locks them on every planning pass | `AccessShareLock` acquisition may use local, fast-path, or shared-table paths |
 | Block migration retries | "relation already exists" error until dropped or renamed |
 
 ---
@@ -648,7 +667,7 @@ Or use [PostgresAI](https://console.postgres.ai) to detect them automatically. T
 
 ## Drop or recreate?
 
-First, verify that the index is not currently being built (`select * from pg_stat_progress_create_index;`) and check `pg_class.relkind` (a partitioned parent index with `relkind = 'I'` remains invalid until all child partition indexes are attached via `ALTER INDEX ... ATTACH PARTITION`, and cannot be dropped concurrently). Also check whether a failed `REINDEX INDEX CONCURRENTLY` left an obsolete `_ccold` original (meaning the new index already succeeded) versus a failed `_ccnew` replacement.
+First, with sufficient progress visibility (such as `pg_read_all_stats`), verify that no build or rebuild is running on the parent table in the current database (`select * from pg_stat_progress_create_index;`) and check `pg_class.relkind` (a partitioned parent index with `relkind = 'I'` remains invalid until all child partition indexes are attached via `ALTER INDEX ... ATTACH PARTITION`, and cannot be dropped concurrently). Also check whether a failed `REINDEX INDEX CONCURRENTLY` left an obsolete `_ccold` original (meaning the new index already succeeded) versus a failed `_ccnew` replacement.
 
 Before removing an invalid index, determine if it needs to be recreated. Here's how to decide:
 
@@ -778,7 +797,7 @@ explain (analyze, buffers) select * from your_table order by indexed_column limi
 Insert-ready invalid indexes are not inert -- they actively add overhead. The next time you spot one, inspect and clean it up promptly:
 
 1. **Inspect before dropping** -- check `pg_stat_progress_create_index` (exclude active builds), `pg_class.relkind` (partitioned parents), `pg_constraint` dependencies, and standalone `indisunique` enforcement; then drop supported invalid indexes with `DROP INDEX CONCURRENTLY` outside a transaction block (or rename with `ALTER INDEX ... RENAME TO` if you need to unblock a migration name collision temporarily).
-2. **Monitor safely** -- track invalid indexes while excluding in-progress concurrent builds from `pg_stat_progress_create_index` (or alert only when an index stays `not indisvalid` after no build is running):
+2. **Monitor safely** -- use a role authorized to see progress (for example, `pg_read_all_stats`). Exclude active builds/rebuilds by **current database and parent table**, not only index OID: `REINDEX CONCURRENTLY` can report the original OID while its replacement is invalid. This intentionally defers alerts for all indexes on that table. Recheck after progress ends, and confirm an index remains invalid before acting; a count is not authorization to drop it:
    ```sql
    select count(*)
    from pg_index i
@@ -786,7 +805,8 @@ Insert-ready invalid indexes are not inert -- they actively add overhead. The ne
      and not exists (
        select 1
        from pg_stat_progress_create_index p
-       where p.index_relid = i.indexrelid
+       where p.datid = (select oid from pg_database where datname = current_database())
+         and p.relid = i.indrelid
      );
    ```
 3. **Investigate** -- check Postgres logs to understand why the original `CREATE INDEX CONCURRENTLY` or `REINDEX INDEX CONCURRENTLY` failed (timeout, deadlock, duplicate key, or disk space).
