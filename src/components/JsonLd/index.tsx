@@ -35,6 +35,27 @@ export const MONITORING_JSON_LD: Record<string, unknown> = {
   publisher: ORGANIZATION,
 }
 
+// The agentic public EXPLAIN analyzer page (src/pages/tools/explain.tsx).
+export const EXPLAIN_TOOL_JSON_LD: Record<string, unknown> = {
+  '@type': 'WebApplication',
+  name: 'PostgresAI Agentic EXPLAIN (ANALYZE, BUFFERS) Analyzer (pgprism)',
+  url: 'https://postgres.ai/tools/explain',
+  description:
+    'Free, 100% browser-local agentic PostgreSQL EXPLAIN (ANALYZE, BUFFERS) visualizer with Table, Tree, Flame, Text, and JSON views, 12 automatic diagnostics, 1-click AI agent handoff, and matching pgai CLI/MCP tools.',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  sameAs: ['https://github.com/NikolayS/pgprism', 'https://pgprism.dev'],
+  publisher: ORGANIZATION,
+}
+
 // Product docs pages that get a SoftwareApplication block, keyed by doc id.
 // Kept here rather than in the markdown so /raw/docs/ stays clean.
 export const DOC_JSON_LD: Record<string, Record<string, unknown>> = {}

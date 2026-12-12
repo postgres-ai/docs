@@ -229,6 +229,7 @@ module.exports = {
           label: 'Resources',
           position: 'right',
           items: [
+            { label: 'EXPLAIN analyzer', to: '/tools/explain' },
             { label: 'Podcast', href: 'https://postgres.fm' },
             { label: 'YouTube', href: 'https://www.youtube.com/PostgresTV' },
             { label: 'Case studies', to: '/resources/' },
@@ -399,6 +400,10 @@ module.exports = {
         {
           title: 'RESOURCES',
           items: [
+            {
+              label: 'EXPLAIN analyzer',
+              to: '/tools/explain',
+            },
             {
               label: 'Questions & answers',
               to: '/docs/questions-and-answers',

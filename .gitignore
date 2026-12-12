@@ -14,7 +14,8 @@
 .env.development.local
 .env.test.local
 .env.production.local
-static/raw
+static/raw/docs
+static/raw/blog
 
 npm-debug.log*
 yarn-debug.log*
