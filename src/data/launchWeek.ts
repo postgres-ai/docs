@@ -112,7 +112,15 @@ export const launchWeekData: LaunchWeekDay[] = [
     mainRelease: 'DBLab 5 (beta) & DBLab Cloud',
     description:
       'Postgres database branching (git worktree for Postgres): modernized 104-endpoint REST API, native MCP tools, CLI, Embedded UI, and managed DBLab Cloud from $49/mo + $0.15/GiB/mo.',
-    minorReleases: [],
+    minorReleases: [
+      {
+        name: 'SQL Optimization History: local pgprism plan viewer & AI handoff',
+        blogPost: {
+          title: 'SQL Optimization History: local pgprism plan viewer, automatic diagnostics, and AI handoff',
+          url: '/blog/20261211-sql-optimization-history-pgprism',
+        },
+      },
+    ],
     blogPost: {
       title: 'DBLab 5 beta and DBLab Cloud: git worktree for Postgres',
       url: '/blog/20261211-dblab-5-and-dblab-cloud',
