@@ -60,3 +60,41 @@ test('buildFeedItemPreview prepends frontmatter image when post starts with vide
   assert.doesNotMatch(out.content, /<video/);
   assert.match(out.content, /Launch Week 16 Trusted Partner/);
 });
+
+test('buildFeedItemPreview uses the primary blog post author for RSS attribution', () => {
+  const item = {
+    title: 'SQL Optimization History',
+    link: 'https://postgres.ai/blog/20261211-sql-optimization-history-pgprism',
+    description: 'Local pgprism plan viewer in Console.',
+    content: '<p>Inspect Postgres execution plans locally in PostgresAI Console with pgprism and 12 automatic diagnostics.</p>',
+  };
+
+  const out = buildFeedItemPreview({
+    item,
+    blogPost: {
+      metadata: {
+        frontMatter: {},
+        authors: [
+          {
+            name: 'Tanya Samokhvalova',
+            email: 'tanya@postgres.ai',
+            page: { permalink: '/blog/authors/tanya' },
+          },
+          {
+            name: 'Nikolay Samokhvalov',
+            email: 'nik@postgres.ai',
+          },
+        ],
+      },
+    },
+    siteUrl: 'https://postgres.ai',
+  });
+
+  assert.deepEqual(out.author, [
+    {
+      name: 'Tanya Samokhvalova',
+      email: 'tanya@postgres.ai',
+      link: 'https://postgres.ai/blog/authors/tanya',
+    },
+  ]);
+});
