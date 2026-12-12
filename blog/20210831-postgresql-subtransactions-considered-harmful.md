@@ -664,6 +664,8 @@ All problems are easy to reproduce. We have provided recommendations for Postgre
 
 The future work may include additional benchmarks and testing of patches.
 
+Further tools: track `LWLock:SubtransSLRU`, long-running transactions, and XID wraparound with [PostgresAI monitoring](/pricing) or 1-click OAuth via [PostgresAI for Supabase](/supabase).
+
 [![pgTrue fact-check](https://pgtrue.postgres.ai/badge/d44845a1-484a-4f98-9401-6eb9d4594e1c/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/d44845a1-484a-4f98-9401-6eb9d4594e1c)
 
 <BlogFooter author={nik} />

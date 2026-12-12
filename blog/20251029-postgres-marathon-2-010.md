@@ -211,4 +211,6 @@ So, on execution 6, we build a generic plan but cannot prune at planning time wi
 
 To be continued.
 
+Further tool: inspect custom and generic `EXPLAIN (ANALYZE, BUFFERS)` plans locally in your browser with our free [Agentic EXPLAIN Analyzer](/tools/explain).
+
 [![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253cb-e5f1-7869-ae64-d0eef42f3f12/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253cb-e5f1-7869-ae64-d0eef42f3f12)

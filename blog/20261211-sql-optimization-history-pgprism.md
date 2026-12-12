@@ -159,6 +159,6 @@ Corresponding MCP tools (see the [PostgresAI MCP reference](/docs/reference-guid
 
 ## Try it
 
-Open **Query optimization** → **History** or **Add query** in [PostgresAI Console](https://console.postgres.ai), or run `npx pgai@latest plan analyze` on any local `EXPLAIN` file.
+Paste any plan into the public, browser-local [Agentic EXPLAIN Analyzer](/tools/explain) with no login required, open **Query optimization** → **History** or **Add query** in [PostgresAI Console](https://console.postgres.ai), or run `npx pgai@latest plan analyze` on any local `EXPLAIN` file.
 
 </div>

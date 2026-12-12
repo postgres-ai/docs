@@ -628,6 +628,8 @@ I recommend all tool developers extend their tools and include `BUFFERS` by defa
 ### Ideas for PostgreSQL development
 When this post was written in January 2022, `BUFFERS` was still disabled by default in `EXPLAIN ANALYZE` (the early [CommitFest patch](https://commitfest.postgresql.org/36/3409/) from [that pgsql-hackers thread](https://www.postgresql.org/message-id/flat/CANNMO%2B%2B%3DLrJ4upoeydZhbmpd_ZgZjrTLueKSrivn6xmb%3DyFwQw%40mail.gmail.com) was later withdrawn). **Update:** PostgreSQL 18 finally shipped this change (commit `c2a4078eb`), enabling `BUFFERS` by default whenever `ANALYZE` is specified. Plain planning-only `EXPLAIN` still defaults `BUFFERS` to `FALSE`, and PostgreSQL 17 and earlier still require writing `EXPLAIN (ANALYZE, BUFFERS)`.
 
+Further tool: paste any `EXPLAIN (ANALYZE, BUFFERS)` plan into our free, browser-local [Agentic EXPLAIN Analyzer](/tools/explain) for 12 automatic checks (including missing `BUFFERS`) and AI handoff.
+
 [![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25438-a39f-77f5-9dd4-6759886b8b2a/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25438-a39f-77f5-9dd4-6759886b8b2a)
 
 <BlogFooter author={nik} />
