@@ -34,6 +34,15 @@ This article discusses what subtransactions are, how to create them, and how wid
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Fresh-report corrections on <time dateTime="2026-12-12">2026-12-12</time>: Wraparound protection and Django rollback scope</summary>
+
+Corrected the distinction between refused XID allocation and an administrator-initiated single-user restart, with PostgreSQL 17 recovery guidance. Clarified that Django `atomic(savepoint=False)` removes the inner savepoint, not transaction/error handling; exceptions can roll back earlier work at an enclosing boundary.
+
+Earlier “Removed” excerpts remain historical records, not executable advice. No benchmark has been rerun and no new grade is claimed; the live radar/report below is unchanged.
+
+</details>
+
+<details open>
 <summary>Follow-up clarification on <time dateTime="2026-12-12">2026-12-12</time>: Benchmark prerequisites and version boundaries</summary>
 
 Added the logical-WAL prerequisite for the three-savepoint standby scenario, distinguished wait samples from simultaneous sessions, and documented explicit top-level XID allocation. The 32-buffer calculation and watch timing are historical; PostgreSQL 17 cache sizing/row naming and newer POSIX psql timing need different checks. Transaction splitting must preserve application atomicity.
@@ -293,7 +302,9 @@ In this example, the main transaction had `XID = 1549100656`, and additional XID
 This example clearly shows two facts that may be not intuitive:
 
 1. XIDs assigned to subtransactions are used in tuple headers, hence participating in MVCC tuple visibility checks – although results of subtransactions are never visible to other transactions until the main transaction is committed (in PostgreSQL, "minimal" isolation level supported is `READ COMMITTED`).
-1. Subtransactions contribute to the growth of global XID value (32 bit, requiring special automated maintenance usually done by autovacuum). Therefore it implicitly increases risks associated with XID wraparound: if the mentioned maintenance is lagging for some reason and this issue is not resolved, the system may reach a point when the mechanism of transaction ID wraparound protection puts the cluster to the single-user mode causing long-lasting downtime (see examples of how popular SaaS systems were down because of that: [Sentry](https://blog.sentry.io/transaction-id-wraparound-in-postgres/), [Mailchimp](https://mailchimp.com/what-we-learned-from-the-recent-mandrill-outage/)). At 1000 writing transactions per second, if each transaction uses 10 subtransactions that each receive an XID, the total consumption is 11,000 XIDs per second: 1000 for the top-level transactions plus 10,000 for their subtransactions. This might not be expected by users – poor autovacuum needs to run in the "transaction ID wraparound prevention" mode more often than it would be if subtransactions had "local" IDs inside each transaction, not "wasting" global XIDs.
+1. Subtransactions contribute to the growth of global XID value (32 bit, requiring special automated maintenance usually done by autovacuum). Therefore it implicitly increases risks associated with XID wraparound: if the mentioned maintenance is lagging for some reason and this issue is not resolved, the system can reach `xidStopLimit`, at which point wraparound protection raises an error for XID allocation; it does **not** automatically switch the server to single-user mode. This can prevent normal write workloads and cause an outage (see examples of how popular SaaS systems were down because of that: [Sentry](https://blog.sentry.io/transaction-id-wraparound-in-postgres/), [Mailchimp](https://mailchimp.com/what-we-learned-from-the-recent-mandrill-outage/)). At 1000 writing transactions per second, if each transaction uses 10 subtransactions that each receive an XID, the total consumption is 11,000 XIDs per second: 1000 for the top-level transactions plus 10,000 for their subtransactions. This might not be expected by users – poor autovacuum needs to run in the "transaction ID wraparound prevention" mode more often than it would be if subtransactions had "local" IDs inside each transaction, not "wasting" global XIDs.
+
+**Version-specific recovery:** the PostgreSQL 14beta3 manual recommended that an administrator restart in single-user mode; that was an explicit administrative action, not an automatic mode switch. The [PostgreSQL 17 manual](https://www.postgresql.org/docs/17/routine-vacuuming.html#VACUUM-FOR-WRAPAROUND) instead advises identifying XID-age blockers and running ordinary `VACUUM` in the affected database, avoiding a single-user restart in typical cases. Follow the guidance for your installed major version. Do not substitute `VACUUM FULL` or indiscriminate `VACUUM FREEZE` for that recovery procedure.
 
 Bottom line: there is a trade-off between active use of subtransactions and the XID growth. Understanding this "price" of using subtransactions is essential to avoid issues in heavily-loaded systems.
 
@@ -372,9 +383,11 @@ SAVEPOINT save;
 UPDATE [the same row];
 ```
 
-In their case, they were using Django; it uses subtransactions by default, so the solution was to disable them entirely:
+In that incident, Django's nested `atomic()` blocks created savepoints by default, and the authors removed the inner savepoint. Their description was:
 
 > We changed the inner `transaction.atomic` to pass `savepoint=False`, which turns it into a no-op if already inside an open transaction, and our problems immediately disappeared.
+
+**Clarification:** “no-op” describes the absence of inner savepoint SQL on the successful path, not the block's full behavior. [Django 3.2 documents](https://docs.djangoproject.com/en/3.2/topics/db/transactions/#controlling-transactions-explicitly) that with `savepoint=False`, an exception causes rollback at the nearest enclosing block with a savepoint, or at the outermost transaction otherwise. Work performed before the inner block can roll back too. Keep the inner savepoint if local recovery is required, and test exception handling at the enclosing boundary before changing this setting.
 
 Finally, the author mentions the opinion from a friend with strong Postgres expertise:
 
