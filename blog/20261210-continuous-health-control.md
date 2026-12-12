@@ -43,7 +43,7 @@ import { BlogFigure } from '@site/src/components/BlogFigure'
 <figcaption><strong>Continuous Health Control in action.</strong> From day-one automated Issues and Monday health reports to Deep Checkups, human expert reviews, and one-command agent handoff. Shown with anonymized <code>acme-billing-prod</code> screenshots.</figcaption>
 </figure>
 
-PostgresAI analyzes all your metrics across **AWS Aurora, AWS RDS, ClickHouse Managed Postgres, Supabase, and self-managed Postgres**, and we plan to connect even more managed Postgres platforms soon. Start a **14-day free trial** on your first plan (no credit card required on Starter or Growth) at [console.postgres.ai/addorg](https://console.postgres.ai/addorg).
+PostgresAI analyzes all your metrics across **AWS Aurora, AWS RDS, [ClickHouse Managed Postgres](/clickhouse), [Supabase](/supabase), and self-managed Postgres**, and we plan to connect even more managed Postgres platforms soon. Start a **14-day free trial** on your first plan (no credit card required on Starter or Growth) at [console.postgres.ai/addorg](https://console.postgres.ai/addorg).
 
 </div>
 
@@ -174,9 +174,9 @@ Once connected, your agent can inspect an `A013` CVE finding, pull Monday's `W00
 
 ## Partner spotlight: ClickHouse Managed Postgres
 
-Continuous Health Control works wherever your Postgres runs -- **AWS Aurora, AWS RDS, ClickHouse Managed Postgres, Supabase, and self-managed Postgres**, with more managed platforms on the way.
+Continuous Health Control works wherever your Postgres runs -- **AWS Aurora, AWS RDS, [ClickHouse Managed Postgres](/clickhouse), [Supabase](/supabase), and self-managed Postgres**, with more managed platforms on the way.
 
-Today we also published a joint walkthrough on the ClickHouse blog: [PostgresAI on ClickHouse Managed Postgres](https://clickhouse.com/blog/postgresai-clickhouse-managed-postgres). If you run transactional workloads on ClickHouse Managed Postgres, read the guide to connect monitoring, ASH, and automated health checks in minutes.
+Today we also published a joint walkthrough on the ClickHouse blog: [PostgresAI on ClickHouse Managed Postgres](https://clickhouse.com/blog/postgresai-clickhouse-managed-postgres). If you run transactional workloads there, see our [PostgresAI for ClickHouse](/clickhouse) setup overview and read the guide to connect monitoring, ASH, and automated health checks in minutes.
 
 ## Get started today
 
@@ -184,7 +184,7 @@ Continuous Health Control is live today in PostgresAI Console:
 
 1. **Start a 14-day free trial:** Create an organization at [console.postgres.ai/addorg](https://console.postgres.ai/addorg) (no credit card required on Starter or Growth) and connect Aurora, RDS, ClickHouse Managed Postgres, Supabase, or self-managed Postgres.
 2. **Connect your AI coding agent:** Run `npx pgai skills` and `npx pgai mcp install` to bring Issues, `W001` Weekly Reports, and Monitoring SQL into Antigravity, OpenCode, Claude Code, Codex, or Cursor.
-3. **Need a Deep Checkup or CR review?** Upgrade to Scale (`$512/mo`, 2 Deep Checkups included monthly) or grab a 2-pack for `$500` right from Console.
+3. **Need a Deep Checkup or CR review?** Compare plans on [postgres.ai/pricing](/pricing), upgrade to Scale (`$512/mo`, 2 Deep Checkups included monthly), or grab a 2-pack for `$500` right from Console.
 
 Follow the final day of Launch Week 2 at [postgres.ai/launch-week](/launch-week).
 

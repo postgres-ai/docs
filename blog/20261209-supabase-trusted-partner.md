@@ -24,7 +24,7 @@ import { BlogFigure } from '@site/src/components/BlogFigure'
 <p className="pgai-hero-deck">Supabase Postgres, without guessing: connect a project in 1 click, with no database password, and see what will break before production hits it.</p>
 </div>
 
-<p className="pgai-lede">Today is Day 3 of <a href="/launch-week">PostgresAI Launch Week 2</a>. On Monday we open-sourced our <a href="/blog/20261207-postgres-agent-skills">Postgres 17-19 agent skills</a>, and yesterday we released <a href="/blog/20261208-monitoring-v4">PostgresAI Monitoring v4</a>. Today, Supabase named PostgresAI a <a href="https://supabase.com/blog/secure-database-access-for-trusted-partners">Launch Week 16 Trusted Partner</a>. You can now connect a Supabase project running a current Postgres 17 release to PostgresAI in 1 click, with zero static database passwords and no manual connection strings.</p>
+<p className="pgai-lede">Today is Day 3 of <a href="/launch-week">PostgresAI Launch Week 2</a>. On Monday we open-sourced our <a href="/blog/20261207-postgres-agent-skills">Postgres 17-19 agent skills</a>, and yesterday we released <a href="/blog/20261208-monitoring-v4">PostgresAI Monitoring v4</a>. Today, Supabase named PostgresAI a <a href="https://supabase.com/blog/secure-database-access-for-trusted-partners">Launch Week 16 Trusted Partner</a>. With <a href="/supabase">PostgresAI for Supabase</a>, you can connect a Supabase project running a current Postgres 17 release in 1 click, with zero static database passwords and no manual connection strings.</p>
 
 <figure>
 <video
@@ -97,7 +97,7 @@ npx pgai skills
 
 > “PostgresAI gave our team immediate visibility into lock contention, index waste, and autovacuum issues on Supabase before they turned into outages. Instead of guessing what will break as we grow, we get concrete SQL fixes and clear capacity forecasts.”
 >
-> — Jiahui J., Head of Platform Engineering, Outtake
+> -- Jiahui J., Head of Platform Engineering, Outtake
 
 ## Get started in 1 click
 
@@ -111,7 +111,7 @@ npx pgai skills
 
 </div>
 
-Every plan includes free non-prod and staging clusters, so you can test index changes and migrations before production. See [postgres.ai/pricing](/pricing) for details, and run `npx pgai skills` to connect your AI coding agents.
+Every plan includes free non-prod and staging clusters, so you can test index changes and migrations before production. See [PostgresAI for Supabase](/supabase) for the full overview and [postgres.ai/pricing](/pricing) for plan details, then run `npx pgai skills` to connect your AI coding agents.
 
 <div style={{ marginTop: '2rem', marginBottom: '2.5rem' }}><a className="button button--primary button--lg" href="https://console.postgres.ai/?partner=supabase&org=">Connect Supabase (1-click OAuth)</a></div>
 

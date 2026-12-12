@@ -78,6 +78,13 @@ export const launchWeekData: LaunchWeekDay[] = [
           url: '/blog/20261209-supabase-trusted-partner',
         },
       },
+      {
+        name: 'PostgresAI for Supabase overview',
+        blogPost: {
+          title: 'PostgresAI for Supabase',
+          url: '/supabase',
+        },
+      },
     ],
     blogPost: {
       title: 'Cliffs & Walls: see Postgres hard limits and performance cliffs before production hits them',
@@ -93,10 +100,17 @@ export const launchWeekData: LaunchWeekDay[] = [
       'Automated Issues from day one, Monday Weekly Health Reports (W001), Deep Checkups (beta), human Postgres expert escalation, and full MCP & CLI parity.',
     minorReleases: [
       {
-        name: 'PostgresAI on ClickHouse Managed Postgres',
+        name: 'PostgresAI on ClickHouse Managed Postgres (ClickHouse blog)',
         blogPost: {
           title: 'Running PostgresAI on ClickHouse Managed Postgres',
           url: 'https://clickhouse.com/blog/postgresai-clickhouse-managed-postgres',
+        },
+      },
+      {
+        name: 'PostgresAI for ClickHouse Managed Postgres overview',
+        blogPost: {
+          title: 'PostgresAI for ClickHouse Managed Postgres',
+          url: '/clickhouse',
         },
       },
     ],

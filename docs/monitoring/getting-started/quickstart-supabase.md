@@ -11,7 +11,7 @@ keywords:
 
 # Quick start guide for Supabase users
 
-Set up PostgresAI monitoring for your Supabase databases using the built-in Supabase integration in
+Set up [PostgresAI for Supabase](/supabase) monitoring for your Supabase databases using the built-in Supabase integration in
 [PostgresAI Console](https://console.postgres.ai/).
 
 ## Overview
@@ -23,7 +23,7 @@ Choose **Starter ($16/cluster/month)**, **Growth ($128/cluster/month)**, or **Sc
 
 - **Starter ($16/cluster/month)** covers the primary node with **14-day retention**, Console dashboards, and no included expert requests (**14-day free trial on first plan · no card required**).
 - **Growth ($128/cluster/month)** covers the primary node with **90-day retention**, Console dashboards, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and no included expert requests (**14-day free trial on first plan · no card required**).
-- **Scale ($512/cluster/month)** runs on a dedicated server and covers one primary + up to 5 replicas in one cluster with **13-month retention**, Grafana dashboards, Private RDS / PrivateLink, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and two human expert requests per month on two topics (**14-day free trial on first plan · card required**). Scale responses are within 24 business hours, with a one-week issue conversation.
+- **Scale ($512/cluster/month)** runs on a dedicated server and covers one primary + up to 5 replicas in one cluster with **13-month retention**, Grafana dashboards, Private RDS / PrivateLink, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and two human expert requests per month on two topics (**14-day free trial on first plan · no card required**). Scale responses are within 24 business hours, with a one-week issue conversation.
 
 Free trials are for an organization's first monitoring plan: one per organization, user and database. An upgrade from Starter or Growth ends any trial and bills the new plan at once.
 
@@ -40,7 +40,7 @@ Partner-sponsored organizations use Scale with **Billed to partner**. A Supabase
    GitHub, or GitLab.
 3. An organization in PostgresAI Console.
    [Create one](https://console.postgres.ai/addorg) if you don't have one yet.
-4. A payment method on file (optional for the 14-day **Starter** or **Growth** free trial; required upfront for the 14-day **Scale** free trial; trials are for a first plan only). In your organization, open **Billing**,
+4. A payment method on file (optional for the 14-day **Starter**, **Growth**, or **Scale** free trial; trials are for a first plan only). In your organization, open **Billing**,
    click **Edit payment methods**, and add a card in the Stripe portal.
 
 ## Step 1. Start the Supabase setup
@@ -168,6 +168,7 @@ managing issues, assigning team members, and integrating with AI coding tools.
 
 ## Next steps
 
+- [PostgresAI for Supabase overview](/supabase) -- architecture, ASH panels, and FAQ
 - [Dashboard guide](/docs/monitoring/dashboards/) — complete dashboard reference
 - [PostgresAI CLI](/docs/postgresai-howtos/postgresai-cli) — CLI setup and commands
 - [MCP integration](/docs/postgresai-howtos/how-to-install-mcp): set up MCP for Antigravity,

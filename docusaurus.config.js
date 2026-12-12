@@ -191,6 +191,14 @@ module.exports = {
               label: 'Assistant (Joe)',
               to: '/products/joe',
             },
+            {
+              label: 'PostgresAI for Supabase',
+              to: '/supabase',
+            },
+            {
+              label: 'PostgresAI for ClickHouse',
+              to: '/clickhouse',
+            },
           ],
         },
         {
@@ -365,7 +373,7 @@ module.exports = {
             },
             {
               label: 'DBLab Engine',
-              to: '/docs/database-lab',
+              to: '/products/dblab_engine',
             },
             {
               label: 'DBLab Forge',
@@ -378,6 +386,14 @@ module.exports = {
             {
               label: 'Assistant (Joe)',
               to: '/products/joe',
+            },
+            {
+              label: 'PostgresAI for Supabase',
+              to: '/supabase',
+            },
+            {
+              label: 'PostgresAI for ClickHouse',
+              to: '/clickhouse',
             },
             {
               label: 'Pricing',
@@ -485,6 +501,29 @@ module.exports = {
           // Partner landing page shortlinks
           { from: '/partner/supabase', to: '/supabase' },
           { from: '/partner/clickhouse', to: '/clickhouse' },
+          // Retired duplicate Supabase checkup page (consolidated into /supabase)
+          { from: '/supabase-check', to: '/supabase' },
+          // High-value GSC 404 backlink recovery redirects
+          { from: '/products/dblab', to: '/products/dblab_engine' },
+          { from: '/products/database-lab-engine', to: '/products/dblab_engine' },
+          { from: '/products/dblab-forgeEpisodes', to: '/products/dblab-forge' },
+          { from: '/products/checkup', to: '/docs/monitoring' },
+          { from: '/pricing/table', to: '/pricing' },
+          { from: '/docs/database-lab/6_cli_reference', to: '/docs/reference-guides/dblab-client-cli-reference' },
+          { from: '/careers', to: '/contact/' },
+          { from: '/careers/dbe', to: '/contact/' },
+          { from: '/careers/frontend', to: '/contact/' },
+          { from: '/careers/fullstack', to: '/contact/' },
+          { from: '/careers/godeveloper', to: '/contact/' },
+          { from: '/blog/20210923-zero-downtime-postgres-schema-', to: '/blog/20210923-zero-downtime-postgres-schema-migrations-lock-timeout-and-retries' },
+          { from: '/blog/joe-0.5', to: '/blog/joe-0-5' },
+          { from: '/blog/joe-0.6', to: '/blog/joe-0-6' },
+          { from: '/blog/joe-0.7', to: '/blog/joe-0-7' },
+          { from: '/blog/dblab-0.2', to: '/blog/dblab-0-2' },
+          { from: '/blog/dblab-0.3', to: '/blog/dblab-0-3' },
+          { from: '/blog/dblab-2.0', to: '/blog/dblab-2-0-beta' },
+          { from: '/blog/dle-2.0-release', to: '/blog/dle-2-0-release' },
+          { from: '/get-whitepaper-how-to-prepare-postgreqsl-databases-for-black-friday-and-cyber-monday', to: '/resources/' },
           // Retired monitoring product page.
           { from: '/products/postgres-ai-monitoring', to: '/products/monitoring/' },
           // Blog post URL improvements
@@ -518,7 +557,7 @@ module.exports = {
           { from: '/docs/how-to-guides/administration', to: '/docs/dblab-howtos' },
           { from: '/docs/how-to-guides/administration/index', to: '/docs/dblab-howtos' },
           { from: '/docs/how-to-guides/administration/add-disk-space-to-zfs-pool', to: '/docs/dblab-howtos/administration/add-disk-space-to-zfs-pool' },
-          { from: '/docs/how-to-guides/administration/ci-observer-postgres-log-masking', to: '/docs/reference-guides/database-lab-engine-configuration-reference#section-observer-ci-observer-configuration' },
+          { from: '/docs/how-to-guides/administration/ci-observer-postgres-log-masking', to: '/docs/reference-guides/database-lab-engine-configuration-reference' },
           { from: '/docs/how-to-guides/administration/engine-manage', to: '/docs/dblab-howtos/administration/engine-manage' },
           { from: '/docs/how-to-guides/administration/engine-secure', to: '/docs/platform/security' },
           { from: '/docs/how-to-guides/administration/install-database-lab-with-terraform', to: '/docs/dblab-howtos/administration/install-dle-from-postgres-ai' },
@@ -577,7 +616,7 @@ module.exports = {
           { from: '/docs/how-to-guides/joe-bot/get-query-plan', to: '/docs/postgresai-howtos/joe-cli' },
           { from: '/docs/how-to-guides/joe-bot/query-activity-and-termination', to: '/docs/postgresai-howtos/joe-cli' },
           { from: '/docs/how-to-guides/joe-bot/reset-session', to: '/docs/postgresai-howtos/joe-cli' },
-          { from: '/docs/how-to-guides/joe-bot/sql-optimization-history', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/how-to-guides/joe-bot/sql-optimization-history', to: '/blog/20261211-sql-optimization-history-pgprism' },
           { from: '/docs/how-to-guides/joe-bot/visualize-query-plan', to: '/docs/postgresai-howtos/joe-cli' },
 
           // Platform redirects
@@ -653,7 +692,7 @@ module.exports = {
           { from: '/docs/data-recovery', to: '/docs/database-lab' },
           { from: '/docs/joe-bot/example', to: '/docs/postgresai-howtos/joe-cli' },
           { from: '/docs/dblab-howtos/administration/engine-secure', to: '/docs/platform/security' },
-          { from: '/docs/dblab-howtos/administration/ci-observer-postgres-log-masking', to: '/docs/reference-guides/database-lab-engine-configuration-reference#section-observer-ci-observer-configuration' },
+          { from: '/docs/dblab-howtos/administration/ci-observer-postgres-log-masking', to: '/docs/reference-guides/database-lab-engine-configuration-reference' },
           { from: '/docs/dblab-howtos/administration/install-database-lab-with-terraform', to: '/docs/dblab-howtos/administration/install-dle-from-postgres-ai' },
           { from: '/docs/dblab-howtos/administration/joe-manage', to: '/docs/postgresai-howtos/joe-cli' },
           { from: '/docs/dblab-howtos/platform/onboarding', to: '/docs/dblab-howtos/platform/start-using-platform' },
@@ -664,7 +703,7 @@ module.exports = {
           { from: '/docs/dblab-howtos/joe-bot/get-query-plan', to: '/docs/postgresai-howtos/joe-cli' },
           { from: '/docs/dblab-howtos/joe-bot/query-activity-and-termination', to: '/docs/postgresai-howtos/joe-cli' },
           { from: '/docs/dblab-howtos/joe-bot/reset-session', to: '/docs/postgresai-howtos/joe-cli' },
-          { from: '/docs/dblab-howtos/joe-bot/sql-optimization-history', to: '/docs/postgresai-howtos/joe-cli' },
+          { from: '/docs/dblab-howtos/joe-bot/sql-optimization-history', to: '/blog/20261211-sql-optimization-history-pgprism' },
           { from: '/docs/dblab-howtos/joe-bot/visualize-query-plan', to: '/docs/postgresai-howtos/joe-cli' }
         ],
       },
