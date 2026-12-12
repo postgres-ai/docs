@@ -46,3 +46,10 @@ maxim:
   url: https://www.linkedin.com/in/maxim-boguk-b1bb9980/
   image_url: '/assets/author/maxim.png'
   page: true
+
+artem:
+  name: Artem Kartasov
+  title: DBLab Engine Maintainer
+  url: https://gitlab.com/akartasov
+  image_url: '/assets/author/artyom.jpg'
+  page: true
