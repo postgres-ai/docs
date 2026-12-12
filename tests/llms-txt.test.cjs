@@ -89,7 +89,7 @@ test('curated products describe agent skills and current monitoring plans', asyn
   assert.ok(index.some((l) => l.includes('/blog/20261207-pg-ash-2-0')));
   assert.ok(index.some((l) => l.includes('https://github.com/postgres-ai/postgresai/tree/main/skills')));
   const check = index.find((l) => l.includes(`](${SITE}/postgres-check)`));
-  for (const term of ['Starter $16/cluster/mo', 'Growth $128/cluster/mo', 'Scale $512/cluster/mo', '90-day retention', '14-day free trial on the first plan', 'Scale card required']) {
+  for (const term of ['Starter $16/cluster/mo', 'Growth $128/cluster/mo', 'Scale $512/cluster/mo', '90-day retention', '14-day free trial on the first plan', 'no card required']) {
     assert.ok(check.includes(term));
   }
   assert.ok(line.endsWith(`[Markdown](${SITE}/raw/docs/monitoring/index.md)`));

@@ -280,7 +280,7 @@ claude plugin install postgres-skills@postgresai
 
 Preview paths with `npx pgai skills --dry-run`, check status with `npx pgai skills list`, or uninstall cleanly anytime with `npx pgai skills --uninstall` (or `npx pgai skills uninstall`). See the [skills installation guide](/docs/postgresai-howtos/how-to-install-skills) for project installs, agent flags, and removal details.
 
-Explore the skills code at [github.com/postgres-ai/postgresai/tree/main/skills](https://github.com/postgres-ai/postgresai/tree/main/skills), star [github.com/postgres-ai/postgresai](https://github.com/postgres-ai/postgresai) if it saves you from a bad migration, and open an issue or PR for PG 17 to 20 edge cases.
+Explore the skills code at [github.com/postgres-ai/postgresai/tree/main/skills](https://github.com/postgres-ai/postgresai/tree/main/skills), star [github.com/postgres-ai/postgresai](https://github.com/postgres-ai/postgresai) if it saves you from a bad migration, and open an issue or PR for PG 17 to 20 edge cases. To pair these skills with live wait-event telemetry, daily checkups, and MCP access, [create a free PostgresAI Console org](https://console.postgres.ai/addorg) (including 1-click [PostgresAI for Supabase](/supabase) setup) or see [postgres.ai/pricing](/pricing).
 
 Day 2 of [Launch Week 2](/launch-week) unlocks tomorrow. For help with safe AI workflows on production Postgres fleets, [talk to us](/consulting) or reach out on [X](https://x.com/samokhvalov) and [LinkedIn](https://www.linkedin.com/in/samokhvalov/).
 

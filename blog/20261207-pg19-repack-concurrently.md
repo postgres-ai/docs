@@ -188,7 +188,7 @@ from pg_replication_slots where slot_name like 'pg_repack_%';
 
 Postgres 19 `REPACK (CONCURRENTLY)` is a major step forward -- built into core, much faster than `pg_repack`, clean under autovacuum, and tiny slot lag on fast storage. On large, busy tables, treat it carefully: run a priority-based terminator script (or `lock_timeout` plan), pick a low-write window, and follow up with `VACUUM (ANALYZE)`.
 
-This entire 35-run study was executed by [DBLab Forge](/products/dblab-forge) on my request. You can browse every run, chart, and wait-event breakdown in the [full DBLab Forge HTML report](https://console.postgres.ai/shared/brief/01a22e1d-4f42-7e46-996e-6664e89d0fc2).
+This entire 35-run study was executed by [DBLab Forge](/products/dblab-forge) on my request. You can browse every run, chart, and wait-event breakdown in the [full DBLab Forge HTML report](https://console.postgres.ai/shared/brief/01a22e1d-4f42-7e46-996e-6664e89d0fc2). To rehearse `REPACK (CONCURRENTLY)` on a full-size thin clone before running it in production, see [DBLab Engine](/products/dblab_engine); to track bloat, lock waits, and slot lag continuously, check [PostgresAI monitoring](/products/monitoring) and [pricing](/pricing).
 
 Have an idea for a Postgres 19 or 20 behavior we should stress-test next? Reach out to me on [X](https://x.com/samokhvalov) or [LinkedIn](https://www.linkedin.com/in/samokhvalov/). And if your team is dealing with heavy bloat, zero-downtime migrations, upgrades, or complex Postgres performance problems, [talk to us at PostgresAI](/consulting) -- we'd love to help.
 

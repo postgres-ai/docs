@@ -342,7 +342,7 @@ const plans: Plan[] = [
   },
   {
     name: 'Scale', price: '$512', period: '/cluster/mo',
-    trialNote: '14-day free trial on first plan · card required',
+    trialNote: '14-day free trial on first plan · no card required',
     description: 'For growing teams with critical workloads',
     keyFeature: 'Primary + up to 5 replicas in one cluster · 13-month retention · 2 expert requests/month',
     cta: 'Choose Scale', ctaLink: 'https://console.postgres.ai/get-started?plan=scale',
@@ -692,7 +692,7 @@ const Pricing = () => {
                 <ul>
                   <li><strong>Starter:</strong> Full monitoring for a primary node, with 14 days of history and no included expert requests (does not include Cliffs &amp; Walls trend forecasting). As a first plan, it starts with a 14-day free trial (no card required).</li>
                   <li><strong>Growth:</strong> Full monitoring for a primary node with 90 days of history and <Link to="/docs/monitoring/cliffs-and-walls">Walls and cliffs</Link> trend forecasting (most forecasts require at least 14 days of history) on our shared monitoring infrastructure, with no included expert requests. As a first plan, it starts with a 14-day free trial (no card required). An upgrade from Starter ends any trial and bills Growth at once.</li>
-                  <li><strong>Scale:</strong> You have critical workloads, need 13-month history, a dedicated server, Grafana dashboards, replica coverage, PrivateLink, <Link to="/docs/monitoring/cliffs-and-walls">Walls and cliffs</Link> trend forecasting, and two human expert requests per month with a response within 24 business hours. As a first plan, it starts with a 14-day free trial (card required upfront). An upgrade from Starter or Growth ends any trial and bills Scale at once.</li>
+                  <li><strong>Scale:</strong> You have critical workloads, need 13-month history, a dedicated server, Grafana dashboards, replica coverage, PrivateLink, <Link to="/docs/monitoring/cliffs-and-walls">Walls and cliffs</Link> trend forecasting, and two human expert requests per month with a response within 24 business hours. As a first plan, it starts with a 14-day free trial (no card required). An upgrade from Starter or Growth ends any trial and bills Scale at once.</li>
                   <li><strong>Enterprise:</strong> Contact us to discuss your requirements.</li>
                 </ul>
               }
@@ -702,8 +702,7 @@ const Pricing = () => {
               answer={
                 <ul>
                   <li><strong>Who gets a trial:</strong> Free trials are for an organization's first monitoring plan: one per organization, user and database. An upgrade from Starter or Growth ends any trial and bills the new plan at once.</li>
-                  <li><strong>Starter &amp; Growth:</strong> 14-day free trial with no card required. If no card is added by day 14, monitoring pauses and collected data is kept for 7 days before deletion — adding a card on Billing resumes monitoring immediately.</li>
-                  <li><strong>Scale:</strong> 14-day free trial on a dedicated server with a card required upfront. You are not charged during the trial; billing starts automatically after 14 days unless cancelled or deleted.</li>
+                  <li><strong>Starter, Growth, and Scale:</strong> 14-day free trial with no card required upfront. If no card is added by day 14, monitoring pauses and collected data is kept for 7 days before deletion; adding a card on Billing resumes monitoring immediately. If you add a card during the trial, you are not charged until day 14 unless cancelled or deleted.</li>
                 </ul>
               }
             />

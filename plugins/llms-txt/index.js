@@ -62,10 +62,22 @@ const PRODUCTS = [
     description: MONITORING_LINE,
   },
   {
+    page: '/supabase',
+    title: 'PostgresAI for Supabase',
+    description:
+      '1-click, passwordless Supabase Trusted Partner integration with Active Session History, daily checkups, Cliffs & Walls forecasting, and MCP/CLI access.',
+  },
+  {
+    page: '/clickhouse',
+    title: 'PostgresAI for ClickHouse Managed Postgres',
+    description:
+      'PostgresAI monitoring, ASH wait events, host metrics, Cliffs & Walls forecasting, and AI coding agent workflows for ClickHouse Managed Postgres.',
+  },
+  {
     page: '/postgres-check',
     title: 'Postgres monitoring and daily checkup reports',
     description:
-      'Starter $16/cluster/mo; Growth $128/cluster/mo (90-day retention); Scale $512/cluster/mo. 14-day free trial on the first plan: Starter/Growth no card; Scale card required. https://postgres.ai/pricing',
+      'Starter $16/cluster/mo; Growth $128/cluster/mo (90-day retention); Scale $512/cluster/mo. 14-day free trial on the first plan (Starter, Growth, and Scale), no card required. https://postgres.ai/pricing',
   },
   { doc: 'checkup/index', title: 'postgres-checkup' },
   {

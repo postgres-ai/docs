@@ -70,7 +70,7 @@ wait events. It never reads your data or raw query parameters. See
 3. An organization in PostgresAI Console.
    [Create one](https://console.postgres.ai/addorg) if you don't have one yet. You must be an
    **organization admin** to provision RDS monitoring.
-4. A payment method on file (as an organization's first monitoring plan, Scale includes a 14-day free trial with a card required upfront; billing begins automatically after 14 days unless cancelled; an upgrade from Starter or Growth ends any trial and bills Scale at once). In your organization, open **Billing**, click **Edit payment
+4. A payment method on file (optional for the 14-day **Scale** free trial on an organization's first monitoring plan; required for additional clusters or when upgrading from Starter or Growth, which ends any trial and bills Scale at once). In your organization, open **Billing**, click **Edit payment
    methods**, and add a card in the Stripe portal.
 5. AWS permissions to launch a CloudFormation stack in the account and Region where your RDS runs
    (it creates an internal NLB and a VPC endpoint service), and the **master database user** to run

@@ -200,7 +200,7 @@ const PLANS: ClickHousePlan[] = [
     name: 'Scale',
     price: '$512',
     period: '/cluster/mo',
-    trial: '14-day free trial on first plan · card required',
+    trial: '14-day free trial on first plan · no card required',
     nonProd: '+20 free non-prod clusters',
     retention: '13-month retention',
     nodes: 'Primary + up to 5 replicas',
@@ -398,8 +398,8 @@ export default function ClickHouseLandingPage(): JSX.Element {
               </div>
 
               <p className={styles.heroMeta}>
-                14-day free trial on Starter ($16/mo) and Growth ($128/mo) with no credit card
-                required. Read the full walkthrough on the ClickHouse Blog:{' '}
+                14-day free trial on Starter ($16/mo), Growth ($128/mo), and Scale ($512/mo) with
+                no credit card required. Read the full walkthrough on the ClickHouse Blog:{' '}
                 <a href={CLICKHOUSE_BLOG_URL} target="_blank" rel="noopener noreferrer">
                   Catching Postgres cliffs early with PostgresAI on ClickHouse Managed Postgres
                 </a>
@@ -714,8 +714,8 @@ Next step: open in Console Issues, run in your coding agent via MCP, or escalate
           </h2>
           <p className={styles.finalCtaBody}>
             Live ASH, AAS, and ClickHouse Cloud host metrics in 10 minutes. First health analysis
-            and prioritized issues in 30 minutes. 14-day free trial with no credit card on Starter
-            and Growth.
+            and prioritized issues in 30 minutes. 14-day free trial with no credit card on Starter,
+            Growth, and Scale.
           </p>
           <div className={styles.finalCtaActions}>
             <a

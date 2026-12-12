@@ -194,7 +194,7 @@ const PLANS: SupabasePlan[] = [
     name: 'Scale',
     price: '$512',
     period: '/cluster/mo',
-    trial: '14-day free trial on first plan · card required',
+    trial: '14-day free trial on first plan · no card required',
     nonProd: '+20 free non-prod clusters',
     retention: '13-month retention',
     nodes: 'Primary + up to 5 replicas',
@@ -358,8 +358,8 @@ export default function SupabaseLandingPage(): JSX.Element {
               </div>
 
               <p className={styles.heroMeta}>
-                14-day free trial on Starter ($16/mo) and Growth ($128/mo) with no credit card
-                required. <Link to={QUICKSTART_URL}>Read the Supabase quick start</Link>.
+                14-day free trial on Starter ($16/mo), Growth ($128/mo), and Scale ($512/mo) with
+                no credit card required. <Link to={QUICKSTART_URL}>Read the Supabase quick start</Link>.
               </p>
             </div>
 
@@ -402,7 +402,7 @@ export default function SupabaseLandingPage(): JSX.Element {
               <span className={styles.proofLabel}>To first prioritized Health Check</span>
             </div>
             <div className={styles.proofItem}>
-              <span className={styles.proofValue}>+2 to +10</span>
+              <span className={styles.proofValue}>+2 to +20</span>
               <span className={styles.proofLabel}>Free non-prod clusters included</span>
             </div>
           </div>
@@ -721,7 +721,7 @@ Next step: open in Console Issues, run in your coding agent via MCP, or escalate
           </h2>
           <p className={styles.finalCtaBody}>
             Live ASH dashboards in 10 minutes. First health analysis and prioritized issues in 30
-            minutes. 14-day free trial with no credit card on Starter and Growth.
+            minutes. 14-day free trial with no credit card on Starter, Growth, and Scale.
           </p>
           <div className={styles.finalCtaActions}>
             <a

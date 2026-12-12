@@ -429,7 +429,7 @@
         {
           "plan": "Scale",
           "price": "$512 per cluster/month",
-          "notes": "Primary and up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, 2 expert requests a month (24-business-hour response); 14-day free trial on the first plan, card required"
+          "notes": "Primary and up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, 2 expert requests a month (24-business-hour response); 14-day free trial on the first plan, no card required"
         },
         {
           "plan": "Enterprise",

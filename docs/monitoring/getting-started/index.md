@@ -19,7 +19,7 @@ Go to [console.postgres.ai](https://console.postgres.ai), open **Monitoring** in
 Select a plan for one cluster:
 - **Starter ($16/cluster/month):** primary only, Full monitoring, 14-day retention, Console dashboards, no included human expert requests. **14-day free trial on first plan · no card required.**
 - **Growth ($128/cluster/month):** primary only, Full monitoring, 90-day retention, Console dashboards, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), no included human expert requests. **14-day free trial on first plan · no card required.**
-- **Scale ($512/cluster/month):** dedicated server, one primary + up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, Private RDS / PrivateLink, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and two human expert requests per month on two topics. Response within 24 business hours; an issue conversation can continue for one week. **14-day free trial on first plan · card required.**
+- **Scale ($512/cluster/month):** dedicated server, one primary + up to 5 replicas in one cluster, 13-month retention, Grafana dashboards, Private RDS / PrivateLink, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and two human expert requests per month on two topics. Response within 24 business hours; an issue conversation can continue for one week. **14-day free trial on first plan · no card required.**
 - **Enterprise:** [contact us](/contact) to discuss your requirements.
 
 Free trials are for an organization's first monitoring plan: one per organization, user and database. An upgrade from Starter or Growth ends any trial and bills the new plan at once.
