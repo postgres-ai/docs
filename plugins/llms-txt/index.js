@@ -49,6 +49,13 @@ const PRODUCTS = [
       'Free, 100% browser-local PostgreSQL EXPLAIN visualizer powered by Apache-2.0 pgprism with 5 views, 12 automatic checks, 1-click AI agent handoff, and matching local CLI (npx pgai plan analyze --llm) and MCP tools.',
   },
   {
+    page: '/stats',
+    markdown: '/raw/stats.md',
+    title: 'PostgresAI Research Data & Benchmarks',
+    description:
+      'Published PostgresAI datasets with JSON (/data/postgresai-stats.json) and BibTeX: DBLab branching (6.64 EiB estimated, >496k clones/resets), pg_ash 2.0 overhead, PG 19 REPACK benchmarks, PGAIBench/AAA safety, and Postgres internals.',
+  },
+  {
     page: '/blog/20261207-postgres-agent-skills',
     title: 'Postgres 17-19 AI agent skills (npx pgai skills)',
     description: 'Six Apache-2.0 PostgreSQL engineering skills (five by default, postgres-hacking opt-in) plus the scoped postgresai platform skill for coding agents.',

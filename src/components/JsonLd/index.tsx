@@ -56,6 +56,43 @@ export const EXPLAIN_TOOL_JSON_LD: Record<string, unknown> = {
   publisher: ORGANIZATION,
 }
 
+// The original PostgresAI research data & benchmarks page (src/pages/stats/index.tsx).
+export const STATS_DATASET_JSON_LD: Record<string, unknown> = {
+  '@type': 'Dataset',
+  name: 'PostgresAI Research Data & Benchmarks',
+  url: 'https://postgres.ai/stats',
+  description:
+    'Published PostgresAI empirical datasets: DBLab global database branching telemetry (6.64 EiB estimated virtual Postgres data branched, >496k clones and resets through Dec 10, 2026), pg_ash 2.0 overhead, PostgreSQL 19 REPACK (CONCURRENTLY) benchmarks, PGAIBench/AAA AI safety evaluations, and Postgres internals studies.',
+  datePublished: '2026-12-12',
+  dateModified: '2026-12-12',
+  isAccessibleForFree: true,
+  creator: ORGANIZATION,
+  publisher: ORGANIZATION,
+  keywords: [
+    'PostgreSQL benchmarks',
+    'database branching',
+    'DBLab Engine',
+    'pg_ash',
+    'Active Session History',
+    'PostgreSQL 19 REPACK CONCURRENTLY',
+    'PGAIBench',
+    'UUIDv4 vs UUIDv7',
+    'CREATE TEMP TABLE',
+  ],
+  distribution: [
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'application/json',
+      contentUrl: 'https://postgres.ai/data/postgresai-stats.json',
+    },
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'text/markdown',
+      contentUrl: 'https://postgres.ai/raw/stats.md',
+    },
+  ],
+}
+
 // Product docs pages that get a SoftwareApplication block, keyed by doc id.
 // Kept here rather than in the markdown so /raw/docs/ stays clean.
 export const DOC_JSON_LD: Record<string, Record<string, unknown>> = {}

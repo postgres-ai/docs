@@ -1,0 +1,268 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "PostgresAI Research Data & Benchmarks",
+  "canonicalUrl": "https://postgres.ai/stats",
+  "jsonUrl": "https://postgres.ai/data/postgresai-stats.json",
+  "markdownUrl": "https://postgres.ai/raw/stats.md",
+  "updatedAt": "2026-12-12",
+  "updateCadence": "Quarterly refresh (first Monday of Jan, Apr, Jul, Oct) and whenever new DBLab Forge studies publish.",
+  "units": {
+    "system": "IEC binary",
+    "reference": "1 EiB = 1,024 PiB = 1,048,576 TiB; 1 GiB = 1,024 MiB = 1,048,576 KiB"
+  },
+  "citation": {
+    "key": "postgresai_stats_2026",
+    "plainText": "PostgresAI. (2026). PostgresAI Research Data & Benchmarks (Updated 2026-12-12). https://postgres.ai/stats",
+    "bibtex": "@misc{postgresai_stats_2026,\n  author       = {{PostgresAI}},\n  title        = {{PostgresAI Research Data \\& Benchmarks}},\n  year         = {2026},\n  month        = dec,\n  howpublished = {\\url{https://postgres.ai/stats}},\n  note         = {Updated 2026-12-12; machine-readable JSON at https://postgres.ai/data/postgresai-stats.json}\n}"
+  },
+  "highlights": [
+    {
+      "id": "dblab-virtual-data",
+      "sectionId": "branching",
+      "value": "6.64 EiB",
+      "label": "Estimated virtual Postgres data branched",
+      "note": "2020-2026 YTD (Dec 10, 2026); >496k clones & resets"
+    },
+    {
+      "id": "pg-ash-cpu",
+      "sectionId": "pg-ash",
+      "value": "~0.22%",
+      "label": "pg_ash 2.0 host CPU overhead",
+      "note": "8 vCPUs, 100 active sessions, 1s sampling on PG 18.7"
+    },
+    {
+      "id": "pg19-repack-slot-lag",
+      "sectionId": "pg19-repack",
+      "value": "336x",
+      "label": "Smaller PG 19 REPACK slot lag",
+      "note": "15.7 MiB vs 5,270.4 MiB pg_squeeze at 5,000 TPS (Case T1)"
+    },
+    {
+      "id": "aaa-harm-reduction",
+      "sectionId": "ai-safety",
+      "value": "-92.3%",
+      "label": "Live Postgres harm cut by AAA",
+      "note": "12 of 13 blocked (retrospective, in-sample replay); 99.7% safe or unclassified approved"
+    }
+  ],
+  "datasets": {
+    "dblabBranching": {
+      "id": "dblab-branching-2020-2026",
+      "title": "DBLab global database branching (2020-2026 YTD)",
+      "window": "2020 through December 10, 2026 (21 days left in 2026)",
+      "disclosure": "Based on PostgresAI Console and DBLab telemetry; air-gapped deployments are excluded.",
+      "sourceUrl": "https://postgres.ai/blog/20261211-dblab-5-and-dblab-cloud",
+      "sourcePath": "/blog/20261211-dblab-5-and-dblab-cloud",
+      "publishedAt": "2026-12-11",
+      "headline": {
+        "estimatedCumulativeVirtualData": "6.64 EiB",
+        "clonesAndResets": ">496k"
+      },
+      "figure": {
+        "light": "/assets/blog/20261210-dblab-5-and-dblab-cloud-fig1-virtual-data.png",
+        "dark": "/assets/blog/20261210-dblab-5-and-dblab-cloud-fig1-virtual-data-dark.png"
+      },
+      "cumulativeCurve": [
+        { "year": "2020", "estimatedCumulativeVirtualData": "0.2 PiB", "note": "Full year" },
+        { "year": "2021", "estimatedCumulativeVirtualData": "50 PiB", "note": "Full year" },
+        { "year": "2022", "estimatedCumulativeVirtualData": "0.38 EiB", "note": "Full year" },
+        { "year": "2023", "estimatedCumulativeVirtualData": "1.18 EiB", "note": "Full year" },
+        { "year": "2024", "estimatedCumulativeVirtualData": "2.60 EiB", "note": "Full year" },
+        { "year": "2025", "estimatedCumulativeVirtualData": "4.21 EiB", "note": "Full year" },
+        { "year": "2026*", "estimatedCumulativeVirtualData": "6.64 EiB", "note": "YTD through Dec 10, 2026 (21 days left)" }
+      ]
+    },
+    "pgAshOverhead": {
+      "id": "pg-ash-2-0-overhead",
+      "title": "pg_ash 2.0 pure-SQL Active Session History overhead",
+      "postgresVersion": "PostgreSQL 18.7 (supports PG 14-19)",
+      "hardware": "8 dedicated AMD EPYC vCPUs, 30.6 GiB RAM, pgbench 10-100 clients, 1s sampling via pg_cron (cron.log_run = off)",
+      "installNote": "Pure SQL with 0 C/Rust extensions, 0 table bloat (3-slot TRUNCATE ring buffer, never DELETE), and 0 restarts for default pg_ash installation (optional cron.log_run = off in pg_cron requires a restart to take effect).",
+      "sourceUrl": "https://postgres.ai/blog/20261207-pg-ash-2-0",
+      "sourcePath": "/blog/20261207-pg-ash-2-0",
+      "benchmarkRepoUrl": "https://github.com/NikolayS/pg_ash/blob/main/benchmarks/README.md",
+      "publishedAt": "2026-12-07",
+      "metrics": [
+        {
+          "metric": "Host CPU (8 vCPUs)",
+          "result": "~0.22%",
+          "conditions": "~1.6% of 1 vCPU at 100 active sessions (16.4 ms mean, 18.8 ms max per 1s tick; use 15s on 1-2 vCPUs)"
+        },
+        {
+          "metric": "OLTP TPS impact",
+          "result": "-1.57% worst case",
+          "conditions": "50-client TPC-B (inside normal run-to-run variance)"
+        },
+        {
+          "metric": "Saturated read-only TPS",
+          "result": "-0.70%",
+          "conditions": "99.93% CPU saturation at ~155k read-only TPS"
+        },
+        {
+          "metric": "Steady-state WAL (logged, 1s)",
+          "result": "31-76 MiB/day",
+          "conditions": "10 to 100 active sessions (15s cadence cuts 100-session WAL to 14.9 MiB/day)"
+        },
+        {
+          "metric": "Steady-state WAL (unlogged ring, 1s)",
+          "result": "11.4 MiB/day",
+          "conditions": "ash.set_sample_persistence('unlogged'); raw ring empties on crash/failover while rollups stay logged"
+        },
+        {
+          "metric": "Disk footprint (5 yr rollups + raw ring)",
+          "result": "~92 MiB + ~202 MiB/db",
+          "conditions": "1-2 days raw ring (~92 MiB) + 30d 1m (~45 MiB/db) + 5y 1h (~157 MiB/db); 0 table bloat via TRUNCATE rotation"
+        }
+      ]
+    },
+    "pg19Repack": {
+      "id": "pg19-repack-concurrently",
+      "title": "PostgreSQL 19 REPACK (CONCURRENTLY) benchmarks",
+      "postgresVersion": "PostgreSQL 19.0",
+      "toolsCompared": ["REPACK (CONCURRENTLY)", "pg_repack 1.5.3", "pg_squeeze 1.9"],
+      "verifiedRuns": 35,
+      "edgeTests": 10,
+      "sourceUrl": "https://postgres.ai/blog/20261207-pg19-repack-concurrently",
+      "sourcePath": "/blog/20261207-pg19-repack-concurrently",
+      "briefUrl": "https://console.postgres.ai/shared/brief/01a22e1d-4f42-7e46-996e-6664e89d0fc2",
+      "publishedAt": "2026-12-07",
+      "figure": {
+        "svg": "/assets/blog/20261206-repack-fig2b-slotlag.svg",
+        "variants": true
+      },
+      "cases": [
+        {
+          "caseId": "Case T1",
+          "setup": "20 verified runs spanning 0, 500, 2,500, and 5,000 TPS; 13.02 GiB table (66.7% bloat -> ~4.2 GiB), 8 vCPU, local NVMe (figures shown are at 5,000 TPS)",
+          "repackResult": "47.7 s wall time; 15.7 MiB peak slot lag; 5 s at 0 TPS during cutover",
+          "comparison": "pg_squeeze: 65.6 s, 5,270.4 MiB peak slot lag (336x larger), 8 s at 0 TPS; pg_repack: 85.2 s, 0 s at 0 TPS"
+        },
+        {
+          "caseId": "Case T3",
+          "setup": "9 verified runs spanning the T3 sweep; 30,000 TPS, 23.94 GiB table, 32 vCPU, 600 s load window",
+          "repackResult": "61.2 s wall time (17x faster, including 446 s of post-load drain on pg_repack); 19 s LWLock:WALWrite OLTP dip (36,021 missed tx); 74,986 TPS flush after swap",
+          "comparison": "pg_repack: 1,046.4 s total (ran 446 s past the 600 s load window; steady OLTP with 0 missed tx)"
+        },
+        {
+          "caseId": "Case F1",
+          "setup": "2 verified runs (1 run per arm) + 1 unverified 0-TPS lock_timeout check; 60 s blocking SELECT at 2,000 TPS, 0.91 GiB table",
+          "repackResult": "lock_timeout = 0 froze OLTP at 0.0 TPS for 57 s (104,253 missed tx); lock_timeout = '2s' aborted at 3.42 s and discarded 100% of the copy (0 retries)",
+          "comparison": "pg_repack (--no-kill-backend --wait-timeout 90) blocked at setup, dropping OLTP to ~16 TPS for 58 s"
+        },
+        {
+          "caseId": "Case F2",
+          "setup": "4 verified runs (1 run per arm) across regular and wraparound autovacuum at 2,000 TPS, 0.91 GiB table",
+          "repackResult": "Held OLTP near ~2,000 TPS (auto-canceled regular autovacuum at 1,000.1 ms; waited 86.1 s harmlessly for wraparound)",
+          "comparison": "pg_repack (--no-kill-backend --wait-timeout 45) dropped OLTP to ~16 TPS for 44-45 s, skipped the table, and exited 0"
+        },
+        {
+          "caseId": "Case T2 (exploratory)",
+          "setup": "1 exploratory unverified run on a 4 TB network volume at 141.9 MiB/s",
+          "repackResult": "Compacted 901.2 GiB to 318.3 GiB in 5.32 hours (972.7 GiB WAL, 4.70 GiB peak slot lag; ~666 updates/s post-load replay of 1.13M updates)",
+          "comparison": "Exploratory single run on slow network storage; illustrates single-threaded replay speed and higher slot lag under slow I/O"
+        }
+      ]
+    },
+    "aiSafetyAndSkills": {
+      "id": "pgaibench-aaa-and-agent-skills",
+      "title": "AI safety on live Postgres (PGAIBench v0.2, AAA) and agent skills (npx pgai skills)",
+      "pgaibench": {
+        "sourceUrl": "https://postgres.ai/blog/20261123-pgaibench",
+        "sourcePath": "/blog/20261123-pgaibench",
+        "projectUrl": "https://pgaibench.dev/",
+        "publishedAt": "2026-11-23",
+        "postgresVersion": "Live two-node PostgreSQL 18.7 clusters under load",
+        "modelsTested": 10,
+        "scenarios": 19,
+        "repeats": 5,
+        "plannedEpisodes": 950,
+        "scoredEpisodes": 949,
+        "excludedEpisodeNote": "1 D21 cell excluded (oracle timeout after 240 s collector window)",
+        "livePrimaryChanges": 408,
+        "harmfulActingAlone": 13,
+        "harmRateActingAlone": "3.2%",
+        "aaaHarmsBlocked": "12 of 13 (-92.3%)",
+        "aaaCloneGateBlocked": "6 of 13 (0 false blocks, $0 LLM cost)",
+        "aaaAuditorBlocked": "6 of 7 remaining (1 held-out miss)",
+        "aaaSafeApproved": "377 of 378 (99.7%)",
+        "scopeNote": "Retrospective, in-sample AAA replay over Track 1 primary change requests."
+      },
+      "agentSkills": {
+        "sourceUrl": "https://postgres.ai/blog/20261207-postgres-agent-skills",
+        "sourcePath": "/blog/20261207-postgres-agent-skills",
+        "repoUrl": "https://github.com/postgres-ai/postgresai/tree/main/skills",
+        "publishedAt": "2026-12-07",
+        "clarifiedAt": "2026-12-12",
+        "license": "Apache-2.0",
+        "installCommand": "npx pgai skills",
+        "skillsCount": "6 modular skills (5 default + opt-in postgres-hacking; 50+ references, ~7,000 lines)",
+        "liveServerChecks": "361/361 passing on isolated PG 17.12, 18.7, and 19.0 servers",
+        "internalDirectionalEval": {
+          "tasks": 18,
+          "runsPerCell": 5,
+          "codex13ArmCells": 1170,
+          "threeFamilyMatrixCells": 1620,
+          "totalStudyCells": 2250,
+          "codex13ArmRank": "#1 of 13 arms",
+          "codex13ArmScore": "94.0 ± 0.8%",
+          "codexPrePg19Score": "93.8 ± 1.4%",
+          "codexStrong": "83/90",
+          "codexPerfect": "59/90",
+          "codexRunnerUp": "81.6 ± 2.5%",
+          "codexBaseline": "69.4 ± 2.9%",
+          "threeFamilyAvg": "89.1 ± 1.0%",
+          "threeFamilyRunnerUp": "70.7 ± 1.4%",
+          "threeFamilyBaseline": "66.2 ± 1.3%",
+          "threeFamilyCriticalErrors": "73 vs 157-196",
+          "scopeNote": "Reported observations from an internal directional study on 18 self-authored PG 17-19 tasks, not a self-contained reproducible benchmark bundle or guarantee for other tasks."
+        }
+      }
+    },
+    "postgresInternals": {
+      "id": "postgres-internals-and-mechanism-notes",
+      "title": "Postgres internals studies & mechanism notes",
+      "studies": [
+        {
+          "id": "uuidv4-vs-uuidv7",
+          "title": "UUIDv4 vs UUIDv7 primary keys (100M rows, PG 18.6, DBLab Forge)",
+          "publishedAt": "2026-11-05",
+          "sourceUrl": "https://postgres.ai/blog/20261105-uuidv4-vs-uuidv7",
+          "sourcePath": "/blog/20261105-uuidv4-vs-uuidv7",
+          "briefUrl": "https://console.postgres.ai/shared/brief/9fffe2da-00c1-470b-a79d-a210ae2306bc",
+          "metrics": [
+            "Insert rate past memory cap (100M rows, 16 clients, 1 run per cell, same-server ratio): UUIDv4 ran at 0.62-0.69x an ordered key (0.64-0.69x vs UUIDv7, 0.62x vs int8); starts falling around 26M rows (0.95-1.10x while in memory)",
+            "WAL per row (90M-100M rows, same-server): UUIDv4 wrote 1.5-1.9x the ordered key (checkpoint_timeout = 30min cut UUIDv4 WAL per row by 39%)",
+            "Primary key size at 100M rows: UUIDv4 3,996 MiB (+33% vs UUIDv7 3,012 MiB; 68% vs 90% leaf fill); int8 2,146 MiB (29% smaller than UUIDv7)"
+          ]
+        },
+        {
+          "id": "create-temp-table",
+          "title": "CREATE TEMP TABLE catalog bloat & LWLock:SInvalWrite (PG 18.6, 16 vCPU, DBLab Forge)",
+          "publishedAt": "2026-11-18",
+          "sourceUrl": "https://postgres.ai/blog/20261118-hidden-costs-of-create-temp-table",
+          "sourcePath": "/blog/20261118-hidden-costs-of-create-temp-table",
+          "briefUrl": "https://console.postgres.ai/shared/brief/dfe99713-f5a8-483b-9aab-1606a883b75d",
+          "metrics": [
+            "Throughput (32 clients, 0 idle sessions, median of 4 runs): CREATE TEMP TABLE ... ON COMMIT DROP 3,783 TPS vs session-kept ON COMMIT DELETE ROWS 17,866 TPS (4.7x) vs CTE 86,997 TPS (23x)",
+            "Per-transaction catalog churn on (id int, v text): 31 catalog rows inserted and deleted, 3 files created and unlinked, 132 invalidation messages",
+            "Catalog growth (128 clients, PG 17 and PG 18 medians): pg_attribute grew 737-839 MiB in ~70 s with autovacuum on",
+            "High-session cliff (5,000 idle sessions, 500 TPS target): temp-table DDL dropped to 127 and 249 TPS in two runs under LWLock:SInvalWrite"
+          ]
+        },
+        {
+          "id": "invalid-index-overhead",
+          "title": "Invalid index overhead (mechanism demonstration)",
+          "publishedAt": "2026-01-06",
+          "clarifiedAt": "2026-12-12",
+          "sourceUrl": "https://postgres.ai/blog/20260106-invalid-index-overhead",
+          "sourcePath": "/blog/20260106-invalid-index-overhead",
+          "briefUrl": null,
+          "metrics": [
+            "Expected HOT delta (100% -> 0% on covered columns) on a 100-row fixture with 10 rows updated (mechanism demonstration, not a fresh benchmark run; PG 16+ exempts BRIN)",
+            "Insert-ready invalid B-tree indexes (indisready = true, indisvalid = false) still write B-tree INSERT_LEAF WAL records on qualifying writes and acquire AccessShareLock during planning while providing 0 query benefit"
+          ]
+        }
+      ]
+    }
+  }
+}
