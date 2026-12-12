@@ -178,7 +178,7 @@ html[data-theme='dark'] .page {
   max-width: 680px;
   margin: 56px 0 0;
   padding-top: 20px;
-  border-top: 1px solid var(--mon-line);
+  border-top: 1px solid var(--mon-rule);
 }
 
 .warnTitle {
@@ -452,6 +452,8 @@ html[data-theme='dark'] .window {
   /* !important: the site's pre rules set a larger size */
   font-size: 13px !important;
   line-height: 1.6;
+  /* JetBrains Mono draws "!=" as "≠". Readers type commands from the screen. */
+  font-variant-ligatures: none;
   white-space: pre;
   overflow-x: auto;
   color: var(--t-text);
@@ -468,6 +470,25 @@ html[data-theme='dark'] .window {
 .page .wrap {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Scroll cue: while more text is to the right, the right edge fades out.
+   The fade goes at the end of the scroll. With no overflow the scroll
+   timeline is inactive, so no fade shows. */
+@supports (animation-timeline: scroll()) {
+  .page .term:not(.wrap) {
+    mask-image: linear-gradient(to left, transparent, #000 48px);
+    mask-size: calc(100% + 48px) 100%;
+    mask-repeat: no-repeat;
+    mask-position: 0 0;
+    animation: termCue linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes termCue {
+  from, 90% { mask-position: 100% 0; }
+  to { mask-position: 0 0; }
 }
 
 .cmd {
@@ -792,7 +813,6 @@ html[data-theme='dark'] .window {
 
   .warn {
     margin-top: 48px;
-    padding-left: 16px;
   }
 
   .warnTitle {
