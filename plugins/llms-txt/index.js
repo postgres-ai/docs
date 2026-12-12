@@ -42,6 +42,13 @@ const CLI_NOTE =
 // that doc; curated `page` entries summarize the linked product and live pricing.
 const PRODUCTS = [
   {
+    page: '/tools/explain',
+    markdown: '/raw/tools/explain.md',
+    title: 'Agentic Postgres EXPLAIN (ANALYZE, BUFFERS) Analyzer (pgprism)',
+    description:
+      'Free, 100% browser-local PostgreSQL EXPLAIN visualizer powered by Apache-2.0 pgprism with 5 views, 12 automatic checks, 1-click AI agent handoff, and matching local CLI (npx pgai plan analyze --llm) and MCP tools.',
+  },
+  {
     page: '/blog/20261207-postgres-agent-skills',
     title: 'Postgres 17-19 AI agent skills (npx pgai skills)',
     description: 'Six Apache-2.0 PostgreSQL engineering skills (five by default, postgres-hacking opt-in) plus the scoped postgresai platform skill for coding agents.',
@@ -310,7 +317,12 @@ module.exports = function llmsTxtPlugin(context, options = {}) {
             markdown: rawUrl(d),
           }
         }
-        return { title: entry.title, url: entry.href || abs(entry.page), description: entry.description }
+        return {
+          title: entry.title,
+          url: entry.href || abs(entry.page),
+          description: entry.description,
+          ...(entry.markdown ? { markdown: abs(entry.markdown) } : {}),
+        }
       }
 
       const out = []

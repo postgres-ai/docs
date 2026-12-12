@@ -104,7 +104,14 @@
     "uprobes",
     "multixact",
     "pgwatch",
-    "DBREs"
+    "DBREs",
+    "pgprism",
+    "depesz",
+    "reltuples",
+    "relpages",
+    "tuplestore",
+    "heapsort",
+    "quicksort"
   ],
   "ignoreRegExpList": [
     "/```[\\s\\S]*?```/g"
