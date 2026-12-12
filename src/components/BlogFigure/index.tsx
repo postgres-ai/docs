@@ -61,6 +61,7 @@ export const BlogFigure = ({ n, src, darkSrc, alt, variants, children }: BlogFig
   const close = useCallback(() => setOpen(false), [])
   // Without dark variant, one image serves both themes.
   const lightClass = hasDark ? styles.light : undefined
+  const isSvg = /\.svg($|\?)/i.test(src)
 
   useEffect(() => {
     if (!open) return
@@ -97,7 +98,9 @@ export const BlogFigure = ({ n, src, darkSrc, alt, variants, children }: BlogFig
           <div className={styles.lightboxCaption} onClick={(e) => e.stopPropagation()}>
             <span className={styles.label}>Fig. {n}</span>
             <div className={styles.captionText}>{children}</div>
-            <a href={light} target="_blank" rel="noopener noreferrer" className={styles.raw}>Open the SVG ↗</a>
+            <a href={light} target="_blank" rel="noopener noreferrer" className={styles.raw}>
+              {isSvg ? 'Open the SVG ↗' : 'Open full image ↗'}
+            </a>
           </div>
         </div>
       )}

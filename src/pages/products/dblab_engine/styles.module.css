@@ -1,0 +1,553 @@
+/* DBLab Engine product page. Same design language as /products/monitoring.
+
+   Type system: two faces, one rule.
+   - Words people read (headings, prose, labels, buttons) are in the serif,
+     Charis SIL.
+   - Text a machine reads or prints (commands, SQL, counter numerals) is in
+     the monospace face.
+   The site sets its monospace face as the base font with !important in some
+   places, so the page sets both faces with !important too.
+
+   Borders: uniform 1px neutral borders only. No one-sided accent borders. */
+
+.page {
+  --dle-serif: "Charis SIL", Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+  --dle-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --dle-muted: var(--ifm-color-emphasis-700);
+  --dle-rule: var(--ifm-color-emphasis-200);
+  /* The site sets --ifm-background-color to transparent in light mode, so
+     the cells of the hairline grids need a solid surface of their own. */
+  --dle-surface: #fff;
+  /* Brand orange, deepened so that white text on it passes WCAG AA:
+     #fff on #c4470a is 4.9:1. */
+  --dle-cta: #c4470a;
+  --dle-cta-hover: #a83b06;
+  --dle-accent: #c4470a;
+
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 96px;
+  overflow-wrap: break-word;
+  font-family: var(--dle-serif) !important;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+html[data-theme="dark"] .page {
+  --dle-muted: var(--ifm-color-emphasis-600);
+  --dle-rule: var(--ifm-color-emphasis-200);
+  --dle-surface: #1b1b1d;
+  --dle-accent: #ff8a4c;
+}
+
+/* The counter keeps its own faces: its numerals are monospace. */
+.page :is(h1, h2, h3, h4, p, li, a, b, strong):not(.counter *) {
+  font-family: var(--dle-serif) !important;
+}
+
+.page :is(code, pre, .term *, .stepNum) {
+  font-family: var(--dle-mono) !important;
+}
+
+.page :is(h1, h2, h3) {
+  font-weight: 700;
+  color: var(--ifm-heading-color);
+}
+
+.page code {
+  padding: 0.05em 0.3em;
+  border: 0;
+  background: var(--ifm-color-emphasis-100);
+  font-size: 0.8em;
+  overflow-wrap: anywhere;
+}
+
+.page :is(a, pre):focus-visible {
+  outline: 2px solid var(--dle-accent);
+  outline-offset: 3px;
+}
+
+/* Hero: one column on mobile, two columns from 960px */
+
+.hero {
+  display: grid;
+  gap: 32px;
+  padding: 40px 0 0;
+}
+
+.heroText {
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: var(--dle-muted);
+}
+
+/* !important: the site has `header h1 { font-size: 22px !important }`, and
+   the hero is a <header>. Without it the title is smaller than the lede. */
+.page .title {
+  margin: 0;
+  font-size: clamp(2.25rem, 4.2vw, 3.25rem) !important;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 34em;
+  margin: 18px 0 24px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--dle-muted);
+}
+
+/* CTA row: one filled button and one outlined button of the same shape.
+   The two secondary destinations are a quiet sentence below the row. */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.page .also {
+  margin: 14px 0 0;
+  font-size: 16px;
+  color: var(--dle-muted);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.primary {
+  background: var(--dle-cta);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--dle-cta-hover);
+  color: #fff;
+  text-decoration: none;
+}
+
+.secondary {
+  border-color: var(--ifm-color-emphasis-400);
+  color: var(--ifm-font-color-base);
+}
+
+.secondary:hover {
+  border-color: var(--ifm-font-color-base);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.quiet,
+.links a {
+  color: var(--ifm-font-color-base);
+  font-size: 16px;
+  text-decoration: underline;
+  text-decoration-color: var(--dle-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.quiet:hover,
+.links a:hover {
+  color: var(--dle-accent);
+}
+
+/* The counter component has its own gutters for a centred, full-width
+   placement. In the hero column they are not necessary. */
+.page .counter {
+  max-width: 620px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Sections */
+
+.section {
+  margin-top: 72px;
+}
+
+.section h2 {
+  margin: 0 0 24px;
+  font-size: 30px;
+  line-height: 1.2;
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 16px);
+}
+
+.section h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.section p {
+  margin: 0;
+  font-size: 17px;
+  color: var(--dle-muted);
+}
+
+/* Benefits: one bordered grid. The hairlines between the cells are 1px grid
+   gaps that show the rule colour behind the cells. */
+
+.cards {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--dle-rule);
+  border-radius: 10px;
+  background: var(--dle-rule);
+  list-style: none;
+}
+
+.card {
+  padding: 20px;
+  background: var(--dle-surface);
+}
+
+/* How it works: numbered steps, then the terminal */
+
+.how {
+  display: grid;
+  gap: 32px;
+}
+
+.steps {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.stepNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--dle-rule);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dle-accent);
+}
+
+.page .term {
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid #1d2127;
+  border-radius: 10px;
+  background: #1d2127;
+  /* !important: the site's pre rules set a larger size */
+  font-size: 13px !important;
+  line-height: 1.7;
+  /* Long commands wrap with a hanging indent. A clipped command with a
+     hidden scrollbar is not readable, on a phone least of all. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #e3e7ec;
+}
+
+html[data-theme="dark"] .page .term {
+  border-color: var(--dle-rule);
+}
+
+.page .term * {
+  font-size: inherit !important;
+}
+
+.cmd,
+.comment,
+.line {
+  display: block;
+}
+
+.cmd + .cmd {
+  margin-top: 14px;
+}
+
+.comment,
+.line {
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* #a3acb7 on #1d2127 is 7.0:1 */
+.comment,
+.prompt {
+  color: #a3acb7;
+}
+
+.prompt {
+  user-select: none;
+}
+
+/* Workflows */
+
+.workflows {
+  display: grid;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workflow {
+  min-width: 0;
+}
+
+.page .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 14px;
+  color: var(--ifm-font-color-base);
+}
+
+/* Open source band */
+
+/* No frame on the band: the repository card is the only box here. */
+.band {
+  display: grid;
+  gap: 24px;
+}
+
+.band h2 {
+  margin-bottom: 12px;
+}
+
+.bandText {
+  min-width: 0;
+}
+
+.bandText > p:first-of-type {
+  max-width: 36em;
+}
+
+.limits {
+  max-width: 36em;
+  margin: 16px 0 0;
+  padding-left: 20px;
+  color: var(--dle-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.limits li + li {
+  margin-top: 10px;
+}
+
+.limits strong {
+  color: var(--ifm-heading-color);
+  font-weight: 700;
+}
+
+.limits a {
+  color: var(--ifm-font-color-base);
+  text-decoration: underline;
+  text-decoration-color: var(--dle-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.limits a:hover {
+  color: var(--dle-accent);
+}
+
+/* RepoCard is a shared component. Here it takes the page's border, radius,
+   and type so that it does not look like a block from a different page. */
+.repo {
+  min-width: 0;
+}
+
+.repo > div {
+  border: 1px solid var(--dle-rule);
+  border-radius: 10px;
+}
+
+.page .repo h4 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.page .repo p {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--dle-muted);
+}
+
+/* Only the repository link: a direct child of a div. The GitHub star button
+   is inside a span and keeps its own style. */
+.page .repo div > a[href] {
+  display: inline-block;
+  margin: 12px 0;
+  color: var(--ifm-font-color-base);
+  font-family: var(--dle-mono) !important;
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--dle-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.page .repo div > a[href]:hover {
+  color: var(--dle-accent);
+}
+
+/* Phones: a smaller heading step, and 44px touch targets for text links. */
+@media (max-width: 639px) {
+  .page {
+    padding: 0 20px 72px;
+  }
+
+  .hero {
+    gap: 28px;
+    padding-top: 28px;
+  }
+
+  .section {
+    margin-top: 56px;
+  }
+
+  .section h2 {
+    margin-bottom: 18px;
+    font-size: 26px;
+  }
+
+  .primary,
+  .secondary {
+    flex: 1 1 0;
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+
+  .quiet,
+  .links a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+
+  .page .also {
+    margin-top: 6px;
+  }
+
+  .page .links {
+    gap: 0 20px;
+    margin-top: 6px;
+  }
+
+  .page .term {
+    padding: 16px;
+  }
+}
+
+@media (min-width: 640px) {
+  .lede {
+    font-size: 20px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .card {
+    padding: 24px;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    /* start, not center: the hero text must not move when the counter's
+       disclosure panel opens. */
+    align-items: start;
+    gap: 48px;
+    padding-top: 64px;
+  }
+
+  .how {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 48px;
+  }
+
+  .workflows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+  }
+
+  .band {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: start;
+    gap: 48px;
+  }
+}
+
+/* Year-to-year cumulative growth chart card: uniform 1px neutral border only */
+.chartCard {
+  margin: 0;
+  border: 1px solid var(--dle-rule);
+  border-radius: 8px;
+  background: var(--dle-surface);
+  overflow: hidden;
+}
+
+.chartLight,
+.chartDark {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chartDark {
+  display: none;
+}
+
+html[data-theme="dark"] .chartLight {
+  display: none;
+}
+
+html[data-theme="dark"] .chartDark {
+  display: block;
+}
+
+.chartCaption {
+  margin: 0;
+  padding: 14px 18px;
+  border-top: 1px solid var(--dle-rule);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--dle-muted);
+}

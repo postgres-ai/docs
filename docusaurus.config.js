@@ -148,9 +148,9 @@ module.exports = {
     ],
 
     announcementBar: {
-      id: 'launch_week_2_day3_20261209',
+      id: 'launch_week_2_day5_20261211',
       content:
-        "Launch Week 2, Day 3 is live: <a href='/blog/20261209-cliffs-and-walls'>Cliffs &amp; Walls</a> + <a href='/blog/20261209-supabase-trusted-partner'>Supabase Trusted Partner</a> · <a href='/launch-week'>all 5 days →</a>",
+        "Launch Week 2, Day 5 is live: <a href='/blog/20261211-dblab-5-and-dblab-cloud'>DBLab 5 (beta) &amp; DBLab Cloud</a> · <a href='/launch-week'>all 5 days →</a>",
       backgroundColor: '#D7EEF2',
       textColor: '#013A44',
       isCloseable: true,

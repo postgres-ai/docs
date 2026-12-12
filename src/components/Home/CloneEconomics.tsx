@@ -154,12 +154,12 @@ export default function CloneEconomics() {
           </text>
         </svg>
         <figcaption className={styles.footnote}>
-          Monthly AWS prices as of 2025, from the <Link to={LINKS.dblabPost}>DBLab 4.0 announcement</Link>: a full copy is an RDS
-          db.r7i.2xlarge ($730) plus 1 TiB of gp2 storage ($117.76). DBLab is DBLab SE on one r7i.2xlarge ($386) with the SE licence ($331) plus 1 TiB
-          of gp3 ($81.92), shared by all branches. O(N): the cost grows with every full copy. O(1): the shared base costs the same
-          however many branches use it. Assumes one instance serves every branch and ignores the storage and compute each
-          branch's own changes need; a single mid-size machine typically runs dozens of branches, so real limits depend on
-          workload. Aurora is left out.
+          2026 monthly example (1 TiB): a full copy is an AWS RDS db.r7i.2xlarge ($730) plus 1 TiB gp2 storage ($117.76).
+          DBLab is <Link to={LINKS.dblabPricing}>DBLab Cloud</Link> (8 vCPU / 32 GiB at $199) plus 1 TiB provisioned storage
+          at $0.15/GiB/mo ($153.60), shared by all branches (see <Link to={LINKS.dblabPost}>DBLab 5 beta &amp; DBLab Cloud</Link>).
+          O(N): cost grows with every full copy. O(1): the shared base costs the same however many branches (or Postgres 18+
+          subclones) use it. Ignores storage and compute for each branch&apos;s own writes; a single mid-size server typically
+          runs dozens of branches, so real limits depend on workload.
         </figcaption>
       </figure>
     </div>

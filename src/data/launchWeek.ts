@@ -108,13 +108,14 @@ export const launchWeekData: LaunchWeekDay[] = [
   {
     day: 'Friday',
     date: 'Dec 11',
-    isLocked: true,
-    mainRelease: 'Day 5 — Unlocking Dec 11',
-    description: '',
+    isLocked: false,
+    mainRelease: 'DBLab 5 (beta) & DBLab Cloud',
+    description:
+      'Postgres database branching (git worktree for Postgres): modernized 104-endpoint REST API, native MCP tools, CLI, Embedded UI, and managed DBLab Cloud from $49/mo + $0.15/GiB/mo.',
     minorReleases: [],
     blogPost: {
-      title: '',
-      url: '',
+      title: 'DBLab 5 beta and DBLab Cloud: git worktree for Postgres',
+      url: '/blog/20261211-dblab-5-and-dblab-cloud',
     },
   },
 ]
