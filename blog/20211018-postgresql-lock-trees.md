@@ -28,6 +28,187 @@ For OLTP workloads (such as web and mobile applications), it is important to und
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>9 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Direct-edge recursion avoids sibling misattribution and hidden multi-root waiters</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`tree.all_blockers_above || array_agg(activity.pid) over ()` and `activity.blocked_by <@ tree.all_blockers_above`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Replaced the window-based accumulation with direct edge traversal (`tree.pid = any(activity.blocked_by)`) and per-path cycle checks (`not (activity.pid = any(tree.path))`). This prevents siblings at the same depth from inheriting each other's waiters and prevents waiters blocked by two independent roots from disappearing.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Include idle session-level advisory lock holders</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`where state is distinct from 'idle'` (dropped idle sessions holding session-level advisory locks)
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Retained `idle` rows from `pg_stat_activity` (calling `pg_blocking_pids(pid)` only on non-idle rows) so idle sessions holding session-level advisory locks still appear as root blockers.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Include prepared transactions (PID 0) as blocking roots</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Root selection matched only live `pg_stat_activity` rows (`array[pid] <@ blockers.pids`), omitting waiters blocked solely by a prepared transaction (`pid = 0`).
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Added a synthetic `pid = 0` root when `0 = any(blockers.pids)` so waiters blocked by a prepared transaction appear in the tree with guidance to inspect `pg_prepared_xacts` and `pg_locks`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">NULL wait_event_type on CPU-running blockers</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`case when wait_event_type <> 'Lock' then replace(state, 'idle in transaction', 'idletx') else 'waiting' end`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+`case when wait_event_type = 'Lock' then 'waiting' else replace(state, 'idle in transaction', 'idletx') end` so active blockers executing on CPU (`wait_event_type IS NULL`) display as `active` instead of `waiting`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Elapsed time subtraction vs. age() across DST transitions</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`age(clock_timestamp(), xact_start)::interval(0)` and `age(clock_timestamp(), ...)`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+`(clock_timestamp() - xact_start)::interval(0)` and `(clock_timestamp() - ...)::interval(0)` so elapsed durations remain accurate across daylight-saving transitions (`age()` subtracts local calendar fields and ignores UTC offset changes).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Pre-PG14 fallback measures state age, not lock-wait age</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`-- "pg_locks.waitstart" – PG14+ only; for older versions: age(clock_timestamp(), state_change) as wait_age`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that `(clock_timestamp() - state_change)::interval(0)` on PG13 and older measures time in the current activity state (`state_age`), not exact lock-wait duration (use `log_lock_waits` for actual wait durations).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">pg_cancel_backend() is ignored for idle-in-transaction roots</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+grab the PID and use `pg_cancel_backend(..) / pg_terminate_backend(..)` to interrupt it and unblock other sessions.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that `pg_cancel_backend(pid)` only interrupts an active statement; PostgreSQL ignores cancel signals on `idle in transaction` sessions (like both example roots), which require the client to commit/rollback or `pg_terminate_backend(pid)`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Root query text can differ from the statement that acquired the lock</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+find the "offending" queries -- those that are the "roots" of each blocking tree
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that the root PID identifies the blocking session/transaction, while `pg_stat_activity.query` shows only its current or most recent statement (an earlier statement in the same transaction may have acquired the lock).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">psql 15+ \watch timing behavior</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`\watch 10` ... with 10-second pauses
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Noted that `psql` 14 and earlier sleep 10 seconds between runs, whereas `psql` 15+ uses a periodic 10-second timer on builds with POSIX `sigwait` support (so query runtime counts toward the interval).
+
+</div>
+</div>
+
+Verified against PostgreSQL 14.0 and 15.0 source and docs ([`queries.sgml`](https://github.com/postgres/postgres/blob/REL_14_0/doc/src/sgml/queries.sgml#L2121-L2123), [`mvcc.sgml`](https://github.com/postgres/postgres/blob/REL_14_0/doc/src/sgml/mvcc.sgml#L1501-L1504), [`func.sgml`](https://github.com/postgres/postgres/blob/REL_14_0/doc/src/sgml/func.sgml#L21960-L21965), [`postgres.c`](https://github.com/postgres/postgres/blob/REL_14_0/src/backend/tcop/postgres.c#L3322-L3326), [`timestamp.c`](https://github.com/postgres/postgres/blob/REL_14_0/src/backend/utils/adt/timestamp.c#L3713-L3784), [`psql/command.c`](https://github.com/postgres/postgres/blob/REL_15_0/src/bin/psql/command.c#L5019-L5020)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/01a2541b-51d2-74f0-8934-4230e368cedf).
+
+</details>
+</aside>
+
 When it comes to the lock monitoring and troubleshooting, you can start with basic queries collected at these PostgreSQL Wiki pages:
 
 - [Lock Monitoring](https://wiki.postgresql.org/wiki/Lock_Monitoring)
@@ -43,8 +224,8 @@ When it comes to the lock monitoring and troubleshooting, you can start with bas
 For more convenient (hence faster, in many cases) troubleshooting, you might want
 to use some advanced query, presenting results in a form that allows you to quickly:
 
-- find the "offending" queries – those that are the "roots" of each blocking tree (a.k.a. "lock queues", "wait queues", or "blocking chains"; in a previous post, we've discussed and demonstrated how queries requiring to acquire locks may organize multiple lock queues, see ["Zero-downtime Postgres schema migrations need this: lock_timeout and retries. Problem demonstration"](https://postgres.ai/blog/20210923-zero-downtime-postgres-schema-migrations-lock-timeout-and-retries#problem-demonstration)), and
-- decide what to do to fix it – either understand the source of the query (application or human) or just grab the PID and use `pg_cancel_backend(..) / pg_terminate_backend(..)` to interrupt it and unblock other sessions.
+- find the "offending" blocking sessions -- the "roots" of each blocking tree (a.k.a. "lock queues", "wait queues", or "blocking chains"; in a previous post, we've discussed and demonstrated how queries acquiring locks may organize multiple lock queues, see ["Zero-downtime Postgres schema migrations need this: lock_timeout and retries. Problem demonstration"](https://postgres.ai/blog/20210923-zero-downtime-postgres-schema-migrations-lock-timeout-and-retries#problem-demonstration)). Note that `pg_stat_activity.query` shows the session's current or most recent statement, which may differ from an earlier statement in the same open transaction that actually acquired the lock -- use the root PID to identify the transaction and inspect its history before blaming the displayed SQL.
+- decide what to do to fix it -- check `state` first. `pg_cancel_backend(pid)` interrupts an actively running statement, whereas PostgreSQL ignores query cancellation for `idle in transaction` sessions (such as both root sessions in the example output below); for idle transactions, either have the application commit/rollback or use `pg_terminate_backend(pid)` if rolling back that transaction is acceptable.
 
 Here are two examples of other people's work that you might find helpful:
 
@@ -76,48 +257,72 @@ And now run the query:
 ```sql
 with recursive activity as (
   select
-    pg_blocking_pids(pid) blocked_by,
-    *,
-    age(clock_timestamp(), xact_start)::interval(0) as tx_age,
-    -- "pg_locks.waitstart" – PG14+ only; for older versions:  age(clock_timestamp(), state_change) as wait_age
-    age(clock_timestamp(), (select max(l.waitstart) from pg_locks l where a.pid = l.pid))::interval(0) as wait_age
+    case when a.state is distinct from 'idle' then pg_blocking_pids(a.pid) else '{}'::int[] end as blocked_by,
+    a.pid,
+    a.state,
+    a.wait_event_type,
+    a.wait_event,
+    a.backend_xid,
+    a.backend_xmin,
+    a.datname,
+    a.usename,
+    a.query,
+    (clock_timestamp() - a.xact_start)::interval(0) as tx_age,
+    -- pg_locks.waitstart is PG14+; on PG13 and older, (clock_timestamp() - a.state_change)::interval(0)
+    -- reports time in the current state (state_age, not exact lock-wait age; use log_lock_waits for wait duration)
+    (clock_timestamp() - (select max(l.waitstart) from pg_locks l where a.pid = l.pid and not l.granted))::interval(0) as wait_age
   from pg_stat_activity a
-  where state is distinct from 'idle'
 ), blockers as (
   select
-    array_agg(distinct c order by c) as pids
+    coalesce(array_agg(distinct c order by c), '{}'::int[]) as pids
   from (
     select unnest(blocked_by)
     from activity
   ) as dt(c)
+), all_nodes as (
+  select * from activity
+  union all
+  -- pg_blocking_pids() reports PID 0 for a prepared transaction holding a conflicting lock
+  select
+    '{}'::int[] as blocked_by,
+    0 as pid,
+    'prepared' as state,
+    null::text as wait_event_type,
+    null::text as wait_event,
+    null::xid as backend_xid,
+    null::xid as backend_xmin,
+    null::name as datname,
+    null::name as usename,
+    '<prepared transaction -- inspect pg_prepared_xacts and pg_locks>' as query,
+    null::interval as tx_age,
+    null::interval as wait_age
+  from blockers
+  where 0 = any(blockers.pids)
 ), tree as (
   select
-    activity.*,
+    n.*,
     1 as level,
-    activity.pid as top_blocker_pid,
-    array[activity.pid] as path,
-    array[activity.pid]::int[] as all_blockers_above
-  from activity, blockers
+    n.pid as top_blocker_pid,
+    array[n.pid] as path
+  from all_nodes n, blockers
   where
-    array[pid] <@ blockers.pids
-    and blocked_by = '{}'::int[]
+    n.pid = any(blockers.pids)
+    and n.blocked_by = '{}'::int[]
   union all
   select
-    activity.*,
+    n.*,
     tree.level + 1 as level,
     tree.top_blocker_pid,
-    path || array[activity.pid] as path,
-    tree.all_blockers_above || array_agg(activity.pid) over () as all_blockers_above
-  from activity, tree
+    tree.path || n.pid as path
+  from all_nodes n
+  join tree on tree.pid = any(n.blocked_by)
   where
-    not array[activity.pid] <@ tree.all_blockers_above
-    and activity.blocked_by <> '{}'::int[]
-    and activity.blocked_by <@ tree.all_blockers_above
+    not (n.pid = any(tree.path))
 )
 select
   pid,
   blocked_by,
-  case when wait_event_type <> 'Lock' then replace(state, 'idle in transaction', 'idletx') else 'waiting' end as state,
+  case when wait_event_type = 'Lock' then 'waiting' else replace(state, 'idle in transaction', 'idletx') end as state,
   wait_event_type || ':' || wait_event as wait,
   wait_age,
   tx_age,
@@ -125,7 +330,7 @@ select
   to_char(2147483647 - age(backend_xmin), 'FM999,999,999,990') as xmin_ttf,
   datname,
   usename,
-  (select count(distinct t1.pid) from tree t1 where array[tree.pid] <@ t1.path and t1.pid <> tree.pid) as blkd,
+  (select count(distinct t1.pid) from tree t1 where tree.pid = any(t1.path) and t1.pid <> tree.pid) as blkd,
   format(
     '%s %s%s',
     lpad('[' || pid::text || ']', 9, ' '),
@@ -141,7 +346,7 @@ order by top_blocker_pid, level, pid
 Note that I've used:
 
 - a low `statement_timeout` value, as discussed, and
-- `\watch 10` instead of `;` – this tells psql to run it in an infinite loop, with 10-second pauses (you can always interrupt it using `Ctrl-C`).
+- `\watch 10` instead of `;` -- this tells `psql` to repeat the query every 10 seconds until interrupted with `Ctrl-C` (`psql` 14 and earlier sleep 10 seconds after each execution; `psql` 15+ uses a periodic 10-second timer on builds with POSIX `sigwait` support, where query execution counts toward the interval).
 
 Here is an example output:
 
@@ -159,5 +364,7 @@ Here is an example output:
 ```
 
 _Update 2022-05-15: Many thanks to [Aleksey Lesovsky](https://github.com/lesovsky) for reviewing this article, script fixes, and corrections._
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2541b-51d2-74f0-8934-4230e368cedf/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2541b-51d2-74f0-8934-4230e368cedf)
 
 <BlogFooter author={nik} />

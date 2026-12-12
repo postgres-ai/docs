@@ -131,4 +131,6 @@ Feedback and contributions would be greatly appreciated:
 - DLE & DB Migration Checker issue tracker: https://github.com/postgres-ai/database-lab-engine/issues
 - Issue tracker of the Terraform module for Database Lab: https://gitlab.com/postgres-ai/database-lab-infrastructure/-/issues
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25465-035b-7d6e-8406-43f1154c9645/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25465-035b-7d6e-8406-43f1154c9645)
+
 <BlogFooter author={nik} />

@@ -210,3 +210,5 @@ Ah, two more things:
 1. Have I mentioned that the term "Lock Manager" is never introduced in the docs and source code (which includes absolutely amazing READMEs and comments, to be frank)? They use it like it's obvious, but it might be far from it. Not everyone has read Weikum & Vossen...
 2. What do you think, is it worth proposing docs patches to -hackers or it's just me and my mood today?
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253fc-5bcc-7bf8-90c0-128760f64473/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253fc-5bcc-7bf8-90c0-128760f64473)
+

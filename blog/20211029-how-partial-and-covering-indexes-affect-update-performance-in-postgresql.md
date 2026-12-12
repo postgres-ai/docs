@@ -34,6 +34,187 @@ This is a great principle and it is used not only in healthcare, of course. I st
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>9 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Syntax error in introductory CREATE INDEX examples</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`create index i_myindex on table mytable ...`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Removed the invalid `table` keyword (`create index i_myindex on mytable ...`).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">pgbench 15+ removed --report-latencies</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`--report-latencies`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Replaced with `-r` (supported across pgbench 11 through 19; pgbench 15 renamed the long flag to `--report-per-command`).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">PostgreSQL 16+ BRIN exception for HOT updates</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+if we include a column in an index definition UPDATEs changing values in that column cannot be HOT anymore
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Added the PostgreSQL 16+ exception for summarizing indexes: updates that change only BRIN-indexed columns can still be HOT (`relcache.c:5304-5307`), while the rule still applies to B-tree and other non-summarizing indexes.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">DELETE does not modify index entries directly</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+any new index created slightly slows down write operations (UPDATEs, DELETEs, INSERTs)
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that extra indexes add work to `INSERT`s and non-HOT `UPDATE`s, whereas ordinary `DELETE`s leave index entries in place for `VACUUM` to remove later (`nodeModifyTable.c:2365-2366`).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Formatted index size does not prove zero bloat</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+the index doesn't get bloat under these UPDATEs
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Noted that `\di+` only reports total formatted size, not internal leaf density or dead entries (`pgstatindex` measures `avg_leaf_density` and free space).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Clone plans vs. production plans</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+it will provide query plans that are identical to production
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Softened to "usually produces the same query plans as production" and noted that independent `ANALYZE` samples can still change plans, so compare clone and production plans before approving an index change.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Single-run INCLUDE write-speed demo caveat</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+changing values of the "extra" column in a covering index is lighter (hence, faster) than the same change in the case when the column is a part of the column list in a multicolumn index
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Qualified that Franck's single-run PG 13 demo (constant leading key, 6.48s vs. 7.49s) suggests `INCLUDE` can be faster in some patterns, and advised benchmarking with production key distributions and update patterns.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Smaller index size does not guarantee faster scans</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+the smaller your index is, the faster the corresponding index scan will be
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that smaller indexes often improve cache residency and can lower B-tree height, though lookup cost depends on tree height and tuple density -- always compare `EXPLAIN (ANALYZE, BUFFERS)`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">PostgreSQL 11 INCLUDE pivot truncation can still change index size</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+for Postgres 11, the index size will be the same
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Noted that even in PostgreSQL 11 (before PG 13 deduplication), `INCLUDE` truncates non-key attributes from upper B-tree pivot tuples (`nbtutils.c:2124`), so sizes can still differ and should be measured directly.
+
+</div>
+</div>
+
+Verified against PostgreSQL 11.13, 15.0, and 16.0 source and docs ([`gram.y`](https://github.com/postgres/postgres/blob/REL_11_13/src/backend/parser/gram.y#L7382-L7384), [`pgbench.c`](https://github.com/postgres/postgres/blob/REL_15_0/src/bin/pgbench/pgbench.c#L6534), [`nodeModifyTable.c`](https://github.com/postgres/postgres/blob/REL_11_13/src/backend/executor/nodeModifyTable.c#L2365-L2366), [`relcache.c`](https://github.com/postgres/postgres/blob/REL_16_0/src/backend/utils/cache/relcache.c#L5304-L5307), [`nbtutils.c`](https://github.com/postgres/postgres/blob/REL_11_13/src/backend/access/nbtree/nbtutils.c#L2124)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/01a25415-ff7c-7c8b-8b76-43c156d456df).
+
+</details>
+</aside>
+
 One day, a few years ago, when I already started to help Silicon Valley startups with Postgres performance optimization, I broke this rule. Postgres has a lot of features and it provides plenty of ways to optimize query performance, so it may be very tempting to start using some clever optimization right away. You have a query, you see a way to optimize, you collect the data showing how faster the query will be, you've got approval from the engineering team you help – what else do you need to deploy this optimization? What could possibly get wrong? If you are a database consultant or a DBA/DBRE with a few years of experience, I'm sure you were in these shoes.
 
 "Primum non nocere" – this must be applied to query optimization too. If you found a great way to optimize a query, you should ask: "might this optimization make the performance of some other queries worse?". Well, in many cases the answer is "probably, yes", and if you know how to check it or – better! – have good tooling to answer this question holistically (we'll talk about it in the end), you're bringing your performance optimization and database change management to the next level.
@@ -48,7 +229,7 @@ First, a few words about what partial and covering indexes are – feel free to 
 
 ## Partial indexes
 
-[Partial index](https://en.wikipedia.org/wiki/Partial_index) is a good way to save some disk space and improve record lookup performance. The common rule is "use it when you can afford it" — in other words, if all your queries involve some filter, it is usually considered a good idea to include such filter to index definition, to reduce its size and improve its performance (the smaller your index is, the faster the corresponding index scan will be).
+[Partial index](https://en.wikipedia.org/wiki/Partial_index) is a good way to save some disk space and improve record lookup performance. The common rule is "use it when you can afford it" -- in other words, if all your queries involve some filter, it is often a good idea to include that filter in the index definition to reduce its size (smaller indexes fit better in cache and can lower B-tree height, though lookup cost depends on tree height and tuple density, so compare `EXPLAIN (ANALYZE, BUFFERS)` before replacing a full index).
 
 Here is an example from [Postgres documentation](https://www.postgresql.org/docs/current/indexes-partial.html) on this topic:
 
@@ -70,22 +251,22 @@ So the first option to include a value to the column is using a multicolumn inde
 
 ```sql
 create index i_myindex
-on table mytable
+on mytable
 using btree(col1, col2);
 ```
 
-The second was – a covering index:
+The second option -- a covering index:
 
 ```sql
 create index i_myindex
-on table mytable
+on mytable
 using btree(col1)
 include(col2);
 ```
 
-If our SELECT involves only those columns which values are present in the index, we can rely on Index-only Scans – the may be a much faster alternative to Index scans, because dealing with the heap is not needed anymore. In this scenario, all we need is to tune autovacuum to keep our tables in a "good shape", to have as few interactions with the heap (table data) as possible. Franck Pachot explores it very well in his article ["Boosts Secondary Index Queries with Index Only Scan"](https://dev.to/yugabyte/boosts-secondary-index-queries-with-index-only-scan-5e7j).
+If our `SELECT` involves only those columns whose values are present in the index, we can rely on Index-only Scans -- they can be a much faster alternative to Index scans when the visibility map avoids heap fetches. In this scenario, all we need is to tune autovacuum to keep our tables in good shape, to have as few interactions with the heap (table data) as possible. Franck Pachot explores it very well in his article ["Boosts Secondary Index Queries with Index Only Scan"](https://dev.to/yugabyte/boosts-secondary-index-queries-with-index-only-scan-5e7j).
 
-I had always an impression that covering indexes are mostly useful in the case of UNIQUE index and unique constraint enforcement – if we have a unique index and want to add a column to it, we cannot just extend the list of columns because it would change the uniqueness constraint. Instead, we add it to `INCLUDE`. However, Franck showed to me another benefit of covering indexes compared to multicolumn ones – changing values of the "extra" column in a covering index is lighter (hence, faster) than the same change in the case when the column is a part of the column list in a multicolumn index (here is [a simple demo from Franck](https://web.archive.org/web/20211201000000/https://dbfiddle.uk/?rdbms=postgres_13&fiddle=4fc59c7e6a05b14f1dd03b3d2f8859e1)).
+I had always an impression that covering indexes are mostly useful in the case of `UNIQUE` index and unique constraint enforcement -- if we have a unique index and want to add a column to it, we cannot just extend the list of columns because it would change the uniqueness constraint. Instead, we add it to `INCLUDE`. Franck also shared a single-run PG 13 demo ([archived fiddle](https://web.archive.org/web/20211201000000/https://dbfiddle.uk/?rdbms=postgres_13&fiddle=4fc59c7e6a05b14f1dd03b3d2f8859e1)) where updating the payload column on 1M rows with a constant leading key took 6.48s with `INCLUDE` vs. 7.49s with a 2-key index -- suggesting `INCLUDE` can be faster for some payload-update patterns, though you should benchmark with your production key distribution and update pattern before choosing `INCLUDE` for write speed.
 
 ## Experiments
 
@@ -201,7 +382,7 @@ echo "update asset set price = price + 10 where id = :id;" >> updates.bench
 
 for test in selects selects_not_null updates; do
   pgbench test --no-vacuum \
-    --report-latencies --time=30 --progress=10 \
+    -r --time=30 --progress=10 \
     --jobs=4 --client=12 \
     --protocol=prepared \
     --file="${test}.bench"
@@ -303,16 +484,16 @@ The raw results I had on my hardware can be found in [the same GitLab snippet](h
   </a>
 </p>
 
-What index version would you choose for the queries we analyze? Looking at this picture, I'd probably stay with the 1-column index. It demonstrates quite good performance for the SELECT queries (not excellent, thought), it is very fast for the UPDATEs, and its size doesn't grow under them – the index doesn't get bloat under these UPDATEs.
+What index version would you choose for the queries we analyze? Looking at this picture, I'd probably stay with the 1-column index. It demonstrates quite good performance for the `SELECT` queries (not excellent, though), it is very fast for the `UPDATE`s, and its formatted size in `\di+` stayed unchanged during the 30-second `UPDATE` run (note: `\di+` reports total size only, not internal leaf density or dead entries -- use `pgstatindex` to inspect `avg_leaf_density` and free space when verifying bloat).
 
-Of course, for different kinds of queries and data, the picture could be different. And in some circumstances, I might want to choose the covering or 2-column index – this could happen if I needed better SELECT speed and cared about UPDATEs less.
+Of course, for different kinds of queries and data, the picture could be different. And in some circumstances, I might want to choose the covering or 2-column index -- this could happen if I needed better `SELECT` speed and cared about `UPDATE`s less.
 
 ## Lessons learned
 
-- The key lesson: if we include a column in an index definition UPDATEs changing values in that column cannot be HOT anymore, and this may make UPDATEs significantly slower. Most (~97%) of the UPDATEs changing `price` were HOT for the case with 1-column index on `owner_id` and, of course, for the case without an additional index defined. But once `price` becomes a part of the index definition, all updates lose their "HOTness". And this is very noticeable: the TPS value drops from ~48k to ~28-30k – so we have ~40% degradation. The level of degradation depends on how big is the difference between HOT and regular UPDATEs: the more indexes we have on the table, the bigger this difference can be.
-- One might easily expect this effect to happen (though it's still easy to forget about it) when using a column in multicolumn or covering indexes. But partial indexes demonstrate this behavior too and this may be very surprising. If we put a column definition to the `WHERE` clause of `CREATE INDEX` - UPDATEs changing values in that column cannot be HOT anymore, therefore they become slower. Optimizing SELECTs using a partial index and not checking the behavior of the UPDATE queries, we would definitely break the "Primum non nocere" rule.
-- It is well-known that any new index created slightly slows down write operations (UPDATEs, DELETEs, INSERTs) – but that degradation is usually much smaller than that one we observed here (in fact, without any additional index, we had even slightly lower TPS for the UPDATE queries than for the case with 1-column index: 46k vs. 48k).
-- The covering index turned out to be significantly bigger than the 2-column one: 30 MiB vs. 21 MiB. This is because btree deduplication [added in Postgres 13](https://www.postgresql.org/docs/13/btree-implementation.html#BTREE-DEDUPLICATION) is not implemented for covering indexes (for Postgres 11, the index size will be the same).
+- The key lesson: for B-tree and other non-summarizing indexes, if we include a column in an index definition, `UPDATE`s changing values in that column cannot be HOT anymore, and this may make `UPDATE`s significantly slower. (Note: starting in PostgreSQL 16, summarizing indexes such as BRIN no longer block HOT updates when only BRIN-indexed columns change.) Most (~97%) of the `UPDATE`s changing `price` were HOT for the case with 1-column index on `owner_id` and, of course, for the case without an additional index defined. But once `price` becomes a part of the B-tree index definition, all updates lose their "HOTness". And this is very noticeable: the TPS value drops from ~48k to ~28-30k -- so we have ~40% degradation. The level of degradation depends on how big is the difference between HOT and regular `UPDATE`s: the more indexes we have on the table, the bigger this difference can be.
+- One might easily expect this effect to happen (though it's still easy to forget about it) when using a column in multicolumn or covering indexes. But partial indexes demonstrate this behavior too and this may be very surprising. If we put a column definition in the `WHERE` clause of `CREATE INDEX`, `UPDATE`s changing values in that column cannot be HOT anymore, therefore they become slower. Optimizing `SELECT`s using a partial index and not checking the behavior of the `UPDATE` queries would break the "Primum non nocere" rule.
+- It is well-known that any new index adds maintenance work to `INSERT`s and non-HOT `UPDATE`s (ordinary `DELETE`s leave index entries in place for `VACUUM` to clean up later, so measure `DELETE` latency and `VACUUM` work separately) -- and that normal overhead is usually much smaller than losing HOT updates (in fact, without any additional index, we had even slightly lower TPS for the `UPDATE` queries than for the case with 1-column index: 46k vs. 48k).
+- The covering index turned out to be significantly bigger than the 2-column one: 30 MiB vs. 21 MiB. This is because btree deduplication [added in Postgres 13](https://www.postgresql.org/docs/13/btree-implementation.html#BTREE-DEDUPLICATION) is not implemented for covering indexes (even in Postgres 11 before deduplication, sizes can still differ because `INCLUDE` truncates non-key columns from upper B-tree pivot tuples -- measure both designs on your target version).
 
 You might have additional interesting thoughts. I would love to hear them! Ping me in Twitter to discuss it: [@samokhvalov](https://twitter.com/samokhvalov).
 
@@ -322,12 +503,14 @@ How would we avoid similar problems when making database changes? We live in the
 
 This may sound complicated, but the good news is that we already have all the building blocks to build required for this. The core block here is [Database Lab Engine (DLE)](https://postgres.ai/docs/database-lab) – a tool that provides instant thin clones of PostgreSQL databases. Cloning speed does not depend on the size of the database, and on a single machine with a single storage volume, we can run dozens of clones simultaneously.
 
-Fast and cheap cloning is essential – it allows you to have automated testing based on large data volumes right in CI/CD pipelines. If DLE is [properly tuned](https://postgres.ai/docs/dblab-howtos/administration/postgresql-configuration#postgresql-configuration-in-clones), it will provide query plans that are identical to production – and due to how the PostgreSQL planner is working, this becomes possible even if DLE is running on a weaker machine compared to production.
+Fast and cheap cloning is essential -- it allows you to have automated testing based on large data volumes right in CI/CD pipelines. If DLE is [properly tuned](https://postgres.ai/docs/dblab-howtos/administration/postgresql-configuration#postgresql-configuration-in-clones), it will usually generate the same query plans as production even on weaker hardware (though independent `ANALYZE` samples can still change planner choices, so compare clone and production plans for the same query and parameters before approving an index change).
 
 Then, to have reliable regression testing of query performance, we need to define the set of queries that are critical to business and define parameters for them (parameters are important – for the same query, Postgres planner may choose different plans for different parameters used). This procedure is not yet fully automated; it requires some effort for initial setup and further maintenance. However, once properly done, we have a workflow in which any change is automatically tested to check if the change will affect some critical query's performance.
 
 For example, for the idea to switch from the 1-column index to a partial one demonstrated in this article, the performance regression testing tool would suggest that the UPDATE queries are going to get significant performance degradation if we deploy the change – so the engineers responsible for the change review now see the risks and have good data to make the decision on the change approval.
 
 Primum non nocere. First, do no harm.
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25415-ff7c-7c8b-8b76-43c156d456df/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25415-ff7c-7c8b-8b76-43c156d456df)
 
 <BlogFooter author={nik} />

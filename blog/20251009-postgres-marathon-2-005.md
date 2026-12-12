@@ -65,3 +65,5 @@ But notice the very different growth of execution time for `max_locks_per_transa
 
 Let me know what you think about all this, what questions you have, and what `max_locks_per_transaction` you're going to have in your production systems -- default 64 or something else.
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253e2-fb39-7023-affb-ffc116a5f85f/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253e2-fb39-7023-affb-ffc116a5f85f)
+

@@ -219,4 +219,6 @@ All of it on top of the [O(1) economics](/blog/20250721-dblab-engine-4-0-release
 
 [Get Started](https://postgres.ai/docs/database-lab) | [GitHub](https://github.com/postgres-ai/database-lab-engine) | [Join our Slack](https://slack.postgres.ai)
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2544d-e8f3-7d47-8ae4-11e44dcb68cc/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2544d-e8f3-7d47-8ae4-11e44dcb68cc)
+
 <BlogFooter author={denis} />

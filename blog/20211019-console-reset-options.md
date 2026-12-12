@@ -45,4 +45,6 @@ The same reset behavior is implemented in the GUI:
 - specific snapshot can be chosen from the list of snapshots;
 - alternatively, the clone can be quickly reset to the latest available snapshot.
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2545c-7395-7471-b9ef-d9ce9fd58623/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2545c-7395-7471-b9ef-d9ce9fd58623)
+
 <BlogFooter author={anatoly} />

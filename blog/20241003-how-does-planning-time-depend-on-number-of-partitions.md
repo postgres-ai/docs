@@ -35,6 +35,130 @@ This is the very first blog post of its kind: it has an integrated AI that you 
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>6 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Second EXPLAIN's 3 buffer hits belong to Index Scan execution, not planning</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+looking at the `BUFFERS` operations used for the planning, we see it's constant, as low as 3 hits (3 * 8 KiB = 24 KiB)
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+In the second `EXPLAIN (ANALYZE, BUFFERS)` output, `Buffers: shared hit=3` belongs to the `Index Scan` execution node; PostgreSQL omitted the separate `Planning:` buffer section (`explain.c:621-623`) because planning used 0 buffer hits once the partition descriptor was cached.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Advance loop bounds when repeating partition creation batches</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`for i in 0..99 loop` ... Iterate, repeating steps 3 to 6
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that each batch of 100 partitions must advance the loop bounds (`0..99`, `100..199`, `200..299`, ...) so PostgreSQL does not fail with `relation "partitioned_table_0" already exists`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Pooled backends still rebuild partition descriptors per parent and after partition DDL</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+only the very first query in a session behaves like was demonstrated here.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+PostgreSQL caches partition descriptors per parent relation in each backend (`partdesc.c`) and invalidates them on partition DDL (`CacheInvalidateRelcache(parent)` in `heap.c:3558`), so a pooled backend pays the rebuild cost on the first query touching each parent table and again after adding, attaching, or detaching a partition.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Generic plans prune literal constants at plan time, parameters at startup</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+partition pruning, which usually happens during the planning phase, shifts to the execution phase if generic plan is used.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that a generic plan can still prune literal lookups (`id = 1`) at planning time; pruning shifts to executor startup only for runtime parameters (`id = $1`).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Partitioning threshold depends on workload, not a mandatory 100 GiB cutoff</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+if we have tables exceeding 100 GiB, they have to be partitioned.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Softened to an operational heuristic: the PostgreSQL documentation ties partitioning to application queries and maintenance needs (with server physical RAM as a rough rule of thumb), so size alone does not require partitioning at 100 GiB.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">CommitFest 3701 shipped in PostgreSQL 18</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+This work is still in progress (currently, patches need a next round of reviews).
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Updated with status note: open when published in October 2024, CommitFest entry 3701 was committed on April 8, 2025 for PostgreSQL 18 (`d69d45a5a`, speeding up child `EquivalenceMember` lookup in the planner -- addressing planner searches rather than cold partition-descriptor builds).
+
+</div>
+</div>
+
+Verified against PostgreSQL 16.4 and 18.0 source and docs ([`explain.c`](https://github.com/postgres/postgres/blob/REL_16_4/src/backend/commands/explain.c#L621-L623), [`partdesc.c`](https://github.com/postgres/postgres/blob/REL_16_4/src/backend/partitioning/partdesc.c#L84-L110), [`heap.c`](https://github.com/postgres/postgres/blob/REL_16_4/src/backend/catalog/heap.c#L3558), [`partprune.c`](https://github.com/postgres/postgres/blob/REL_16_4/src/backend/partitioning/partprune.c#L2003-L2004), [`ddl.sgml`](https://github.com/postgres/postgres/blob/REL_16_4/doc/src/sgml/ddl.sgml#L3762-L3765), [`release-18.sgml`](https://github.com/postgres/postgres/blob/REL_18_0/doc/src/sgml/release-18.sgml#L573)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/01a25408-1348-775a-92ab-2aa335ba9a6f).
+
+</details>
+</aside>
+
 If you, like some of us, prefer reading summaries, please [jump straight to the AI chat section](#explore-it-further) and ask for the "TL;DR" version. We don't mind.
 
 ## Why
@@ -46,7 +170,7 @@ There is a long thread in the pgsql-hackers mailing list where this problem is d
 - [[PoC] Reducing planning time when tables have many partitions](https://www.postgresql.org/message-id/flat/CAJ2pMkZNCgoUKSE%2B_5LthD%2BKbXKvq6h2hQN8Esxpxd%2Bcxmgomg%40mail.gmail.com) (pgsql-hackers discussion),
 - [Reducing planning time when tables have many partitions](https://commitfest.postgresql.org/49/3701/) (commitfest entry).
 
-This work is still in progress (currently, patches need a next round of reviews). Meanwhile, fast-growing OLTP projects need to find a way to deal with multi-terabate tables, and partitioning is widely used. We thought it would be a good idea to conduct a simple database experiment to show how exactly the planning time depends on the number of partitions. 
+When this post was published in October 2024, this work was still in progress and awaiting another round of reviews; David Rowley later committed CommitFest entry 3701 on April 8, 2025 for PostgreSQL 18 (`d69d45a5a`, speeding up child `EquivalenceMember` lookup in the planner -- addressing planner searches rather than cold partition-descriptor builds). Meanwhile, fast-growing OLTP projects need to deal with multi-terabyte tables, and partitioning is widely used. We thought it would be a good idea to conduct a simple database experiment to show how planning time depends on the number of partitions.
 
 ## Experiment steps
 The idea is straightforward: let's explore how the planning time grows when the number of partitions grows, in Postgres 16.
@@ -102,7 +226,7 @@ The idea is straightforward: let's explore how the planning time grows when the 
 4. Run `vacuum analyze` on the partitioned table.
 5. Repeat the `explain (analyze, buffers)` as we did for 0 partitions. This time, looking at the plain returned by explain, ensure that partition pruning is working and we have Index Scan.
 6. Double-check the current number of partitions, using `pg_inherits`.
-7. Iterate, repeating steps 3 to 6 – we need data points for 0, 100, 200, ..., 1000 partitions.
+7. Iterate, repeating steps 3 to 6 while advancing the loop bounds by 100 on each batch (`0..99`, `100..199`, `200..299`, ..., `900..999` -- re-running `0..99` would fail with `relation "partitioned_table_0" already exists`) to collect data points for 0, 100, 200, ..., 1000 partitions.
 
 ## Let's do it (with AI)
 We fed this detailed scenario to the Postgres AI system to start experimenting. The detailed communication can be found here: https://postgres.ai/chats/01924928-4727-78a4-a01a-c42e764f5466.
@@ -173,9 +297,9 @@ Of course, this is a very trivial experiment, it's imperfect in many ways, defin
 - **Plan complexity**: we explored only a trivial plan, searching for a single row by partition key. With more indexes defined on the table, and more sophisticated filtering, the overhead to the planning time might be even bigger, and different effects might be observed.
 - **Solution exploration**: this post focused on demonstrating the issue rather than exploring solutions.
 
-Speaking of solutions: if the number of partitions inevitably grows, one could consider using prepared statements to let Postgres cache plans, performing the planning operations much less often. However, in the case of partitioned tables, partition pruning, which usually happens during the planning phase, shifts to the execution phase if generic plan is used. This adds overhead to the execution phase, and in certain situations can lead to higher risks of `LWLock:LockManager` contention, an infamous performance cliff. Prepared statements might still be considered a valid solution in some cases, but their use requires thorough analysis. This topic of "partitioning + prepared statements" definitely deserves a separate discussion. For now, let's agree that the basic reliable "solution" to the problem is to keep the number of partitions low.
+Speaking of solutions: if the number of partitions inevitably grows, one could consider using prepared statements to let Postgres cache plans, performing the planning operations much less often. However, for parameterized queries (`id = $1`) on partitioned tables, partition pruning shifts from planning time to executor initialization when a generic plan is used (whereas literal constants like `id = 1` can still be pruned at planning time even in a generic plan). This adds overhead to the execution phase, and in certain situations can lead to higher risks of `LWLock:LockManager` contention, an infamous performance cliff. Prepared statements might still be considered a valid solution in some cases, but their use requires thorough analysis. This topic of "partitioning + prepared statements" definitely deserves a separate discussion. For now, let's agree that keeping the number of partitions reasonable is a reliable baseline.
 
-There is a good rule many people follow: if we have tables exceeding 100 GiB, they have to be partitioned. If we aim to keep individual partition size below 100 GiB and have no more than 1,000 partitions, this already means a capacity of 100 GiB * 1000 = ~100 TiB for a partitioned table, which looks quite "enough" for most practical OLTP cases in 2024 (this might easily change in, say, 5-10 years).
+As a common operational heuristic, many teams start considering partitioning once a table grows past ~100 GiB -- though as the [PostgreSQL documentation](https://www.postgresql.org/docs/17/ddl-partitioning.html) notes, whether partitioning actually helps depends on the application's query patterns and maintenance needs (its general rule of thumb compares table size to the server's physical RAM, not a mandatory 100 GiB threshold). If you do partition and aim to keep individual partitions under ~100 GiB with up to 1,000 partitions, that already covers ~100 TiB.
 
 Based on all of the above, let's derive two principles to follow when partitioning large tables:
 1. <s>Prefer low number of partitions, stay below 1,000 or at least below 5-10k. If you need that many, monitor planning time e.g., holistically using `pg_stat_statements` (note that by default, it has `pg_stat_statements.track_planning` disabled – to track planning time, this needs to be enabled; it is worth studying potential overhead of it separately).</s> **UPDATE:** see the post extension below. While planning time still might be at risk with partition number growth, it's definitely not the case for trivial cases like one tested here. We recommend repeating the test with your own schema and workload.
@@ -188,7 +312,7 @@ As mentioned above, in our original test a new connection was established for ea
   <blockquote class="twitter-tweet"><p lang="en" dir="ltr">I just want to highlight that these results are misleading. Almost all of the additional overhead you&#39;re getting with more partitions is the repopulation of the partition descriptor in the relcache. This is because you&#39;re running 1 query before disposing of the backend.</p>&mdash; David Rowley (@davidrowley_pg) <a href="https://twitter.com/davidrowley_pg/status/1842092927390285928?ref_src=twsrc%5Etfw">October 4, 2024</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </p>
 
-Indeed, most heavily-loaded systems use connection pooling, so only the very first query in a session behaves like was demonstrated here.
+Indeed, most heavily-loaded systems use connection pooling, so once a backend has built the partition descriptor for a parent table, subsequent queries on that same parent reuse it from relcache. Keep in mind that PostgreSQL caches partition descriptors per parent relation in each backend (`partdesc.c`) and invalidates them on partition DDL (`CacheInvalidateRelcache(parent)` in `heap.c:3558`), so a pooled backend still pays the rebuild cost on the first query touching a given parent table and again after adding, attaching, or detaching partitions.
 
 To explore the behavior of the second query, I entered into the Postgres.AI Assistant widget integrated to the post:
 
@@ -206,7 +330,7 @@ And as David pointed out, the overhead goes away, so **the planning time stays b
   </a>
 </p>
 
-And looking at the `BUFFERS` operations used for the planning, we see it's constant, as low as 3 hits (3 * 8 KiB = 24 KiB), regardless of the number of partitions for this simple case:
+And looking at the `BUFFERS` output on the second `EXPLAIN (ANALYZE, BUFFERS)`: planning itself used **0 buffer hits** (PostgreSQL omits the separate `Planning:` buffer section in `explain.c:621-623` when planning incurs zero buffer operations), while the constant 3 shared hits (`3 * 8 KiB = 24 KiB`) shown in the chart below belong to the `Index Scan` execution node itself, regardless of the number of partitions for this simple case:
 <p align="center">
   <a class="blog-responsive-image-wrapper" href="/assets/blog/20241003_planning_time_vs_number_of_partitions__buffer_hits_and_reads_2nd_explain.png" target="blank">
     <img src="/assets/blog/20241003_planning_time_vs_number_of_partitions__buffer_hits_and_reads_2nd_explain.png" alt="Planning buffer hits and reads vs. number of partitions in Postgres 16" />
@@ -223,7 +347,7 @@ We encourage you [to experiment with the interactive AI assistant](#explore-it-f
 
 *Acknowledgments: We thank the people who participated in preparing the data for this blog post, reviewing it, iterating, and fixing: Vitaliy Kukharik, Dmitry Fomin, Bogdan Tsechoev, Tatiana Samokhvalova, Andrei Lepikhov, and Michael Christofides.*
 
-
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25408-1348-775a-92ab-2aa335ba9a6f/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25408-1348-775a-92ab-2aa335ba9a6f)
 
 ---
 

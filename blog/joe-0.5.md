@@ -31,7 +31,7 @@ Joe is a Postgres query optimization assistant. Joe allows to boost the developm
 
 Joe works on top of [Database Lab](https://postgres.ai/docs/database-lab#overview). Every time when an engineer starts communicating with Joe, a new full-size copy of the database is provisioned.
 
-This process is fully automated and takes only a few seconds, even for multi-terabyte databases. Such database copies are called "thin clones" because multiple clones share the same data blocks, so provisioning is super fast, and disk space consumption is very low. The clones are fully independent, so developers can modify databases. Finally, SQL execution plans are identical to production, which makes it possible to troubleshoot and optimize queries reliably without involving production databases.
+This process is fully automated and takes only a few seconds, even for multi-terabyte databases. Such database copies are called "thin clones" because multiple clones share the same data blocks, so provisioning is super fast, and disk space consumption is very low. The clones are fully independent, so developers can modify databases. Finally, with matching data, statistics, and planner settings, SQL execution plans closely match production -- provided you also match bind parameter values and generic vs. custom plan caching (`PREPARE`/`EXECUTE` and `plan_cache_mode`), since a cached generic plan in production can differ from an ad hoc `EXPLAIN` on a clone. Always compare the clone's baseline plan against production before evaluating an index.
 
 Currently, Joe is provided only in the form of Slack chatbot. Slack was chosen to improve the level of collaboration of developers and DBAs. Alternative commucation ways (including beloved psql) are planned for future versions.
 
@@ -42,6 +42,33 @@ More about Joe features you can find in ["What Is Joe Bot?"](https://postgres.ai
 ![Joe demo](/assets/joe/demo.gif)
 
 <!--truncate-->
+
+<aside className="article-corrections" aria-label="Article corrections">
+<details>
+<summary>1 correction made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Clone vs. production plan equivalence under prepared statements</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Stated unconditionally that "SQL execution plans are identical to production."
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Qualified that matching data, statistics, and planner settings is not enough on its own: bind values and generic vs. custom plan caching (`plan_cache_mode`) can produce different plans (for example, a cached generic `Seq Scan` vs. a custom `Index Only Scan`). Compare the clone's baseline plan against production under matching bind values and plan mode before evaluating an index.
+
+</div>
+</div>
+
+Verified against PostgreSQL 12.2 source (`src/backend/utils/cache/plancache.c`, `src/test/regress/expected/plancache.out`), official documentation (`prepare.sgml`), and the [pgTrue audit](https://pgtrue.postgres.ai/shared/brief/01a2547b-c6a5-70d3-9c1a-9f7f652afaf3).
+
+</details>
+</aside>
 
 If you have Slack app installed, try the live demonstration:
 
@@ -62,6 +89,6 @@ Version 0.5.0 adds support of Slack API signed secrets, automated notifications 
 - Bug reports, ideas, and pull/merge requests are welcome: https://github.com/postgres-ai/joe/issues
 - Community Slack (English): https://slack.postgres.ai/. After joining, the live demo of Joe is available in the #joe-bot-demo channel: https://database-lab-team.slack.com/archives/CTL5BB30R
 
-<!--truncate-->
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2547b-c6a5-70d3-9c1a-9f7f652afaf3/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2547b-c6a5-70d3-9c1a-9f7f652afaf3)
 
 <BlogFooter author={nik} />

@@ -40,4 +40,6 @@ Links:
 - [Source code and issue tracker](https://gitlab.com/postgres-ai/database-lab)
 - [Changelog and release notes](https://gitlab.com/postgres-ai/database-lab/-/blob/master/CHANGELOG.md)
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2546a-d834-7754-b06f-1cbc3df4fa43/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2546a-d834-7754-b06f-1cbc3df4fa43)
+
 <BlogFooter author={nik} />

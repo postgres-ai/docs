@@ -204,3 +204,5 @@ Try it out and let us know what you think!
 ---
 
 *postgres_ai is developed by Postgres AI, bringing years of PostgreSQL expertise into automated monitoring and analysis tools.*
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25442-0c73-7250-aae3-60734cc21260/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25442-0c73-7250-aae3-60734cc21260)

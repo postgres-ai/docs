@@ -41,6 +41,92 @@ Ask a frontier model for a migration or query fix, and the SQL usually compiles.
 
 <div className="pgai-longread">
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>4 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">BitmapOr requires a usable index on old_column as well</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Omitted the prerequisite index on `old_column` in the `ADD COLUMN` + `OR` + `LIMIT 1` snippet.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Stated explicitly that `old_column` is already indexed (`BitmapOr` requires a usable index path for every `OR` arm in `indxpath.c:1655-1656`) and advised comparing `EXPLAIN` plans before and after `ANALYZE`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">var_eq_const() vs. var_eq_non_const() for bound $1 parameters</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Without `pg_statistic`, `var_eq_const()` falls back to `DEFAULT_NUM_DISTINCT = 200`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that custom plans / literals call `var_eq_const()` while generic plans retaining `$1` call `var_eq_non_const()` (`selfuncs.c:348-355`) -- both fall back to `DEFAULT_NUM_DISTINCT = 200` (`0.005` selectivity) on `new_column`.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Combined OR selectivity depends on old_column too</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Under `LIMIT 1`, the planner expects a match in ~200 rows
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that `0.005` (~1 in 200 rows) is the fallback selectivity for `new_column = $1` alone; PostgreSQL combines `OR` arms via `p + q - pq` (`clausesel.c:415`), so the combined estimate stays near ~1 in 200 rows when `old_column = $1` is rare (or higher if `old_column` also matches frequently, e.g., ~1 in 100 rows if both arms estimate `0.005`).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">PG 19 Buffer:* wait class also includes BufferCleanup (formerly BufferPin)</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`LWLock:BufferContent` splits into `Buffer:*`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Specified that `LWLock:BufferContent` splits into `Buffer:BufferShared`, `Buffer:BufferShareExclusive`, and `Buffer:BufferExclusive`, while the `Buffer` class also contains `Buffer:BufferCleanup` (renamed from `BufferPin`, which dashboards should track separately from historical `BufferContent` totals).
+
+</div>
+</div>
+
+Verified against PostgreSQL 17.0 and 19.0 source and docs ([`indxpath.c`](https://github.com/postgres/postgres/blob/REL_19_0/src/backend/optimizer/path/indxpath.c#L1655-L1656), [`selfuncs.c`](https://github.com/postgres/postgres/blob/REL_19_0/src/backend/utils/adt/selfuncs.c#L348-L355), [`clausesel.c`](https://github.com/postgres/postgres/blob/REL_19_0/src/backend/optimizer/path/clausesel.c#L415), [`release-19.sgml`](https://github.com/postgres/postgres/blob/REL_19_0/doc/src/sgml/release-19.sgml#L409-L426)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/01a253d2-0266-7434-84b2-53d90817f3df).
+
+</details>
+</aside>
+
 ## Why coding agents still slip in real Postgres tasks
 
 Syntax errors rarely page on-call, and top frontier models often pass standalone textbook traps when quizzed in isolation. Coding agents still slip inside multi-step production migrations and brand-new PG 18 and 19 changes. We verified both traps below on live PG 17, 18, and 19 servers.
@@ -48,6 +134,7 @@ Syntax errors rarely page on-call, and top frontier models often pass standalone
 ### 1. `ADD COLUMN` + `OR` + `LIMIT 1` triggers a 500M-row sequential scan
 
 ```sql
+-- assumes old_column is already indexed on events (BitmapOr requires a usable index on every OR arm)
 alter table events add column new_column bigint;
 create index concurrently idx_events_new_column on events (new_column);
 
@@ -57,7 +144,7 @@ where new_column = $1 or old_column = $1
 limit 1;
 ```
 
-Adding a nullable column is metadata-only and does not bump `mod_since_analyze`, so autovacuum skips `ANALYZE`. Without `pg_statistic`, `var_eq_const()` falls back to `DEFAULT_NUM_DISTINCT = 200` (`0.005` selectivity, ~2.5M rows on 500M), and `OR` keeps the estimate high. Under `LIMIT 1`, the planner expects a match in ~200 rows and picks `Seq Scan` over `BitmapOr`, so because `new_column` is 100% `NULL`, Postgres scans up to 500M rows. Run `ANALYZE events` right after `ADD COLUMN` to record `stanullfrac = 1.0` (re-run once writes populate it).
+Adding a nullable column is metadata-only and does not bump `mod_since_analyze`, so autovacuum skips `ANALYZE`. Without `pg_statistic`, equality estimation (`var_eq_const()` for literals/custom plans, or `var_eq_non_const()` when a generic plan retains `$1`; check with `EXPLAIN EXECUTE`) falls back to `DEFAULT_NUM_DISTINCT = 200` (`0.005` selectivity on `new_column`, ~2.5M rows on 500M). PostgreSQL combines `OR` arms via `p + q - pq` (`clausesel.c:415`), so when `old_column = $1` is rare, the combined estimate stays near ~1 match per 200 rows (or ~1 per 100 rows if both arms estimate `0.005`). Even with both `old_column` and `new_column` indexed (required for `BitmapOr`), `LIMIT 1` favors low startup cost and can pick `Seq Scan` over `BitmapOr` -- and because `new_column` is 100% `NULL`, Postgres scans up to 500M rows. Run `ANALYZE events` right after `ADD COLUMN` to record `stanullfrac = 1.0` (compare `EXPLAIN` before and after, and re-run once writes populate it).
 
 ### 2. Comma-combined `SET NOT NULL, DROP CONSTRAINT` still scans the whole table
 
@@ -72,7 +159,7 @@ In `tablecmds.c`, `AT_PASS_DROP` runs before `AT_PASS_COL_ATTRS`, so combining b
 
 During live review testing, an unassisted frontier agent still emitted that combined `SET NOT NULL, DROP CONSTRAINT` statement inside an `int4` to `int8` primary-key swap (calling it instant in PG 17) and avoided it once skills were loaded. On a PG 19 upgrade check, unassisted Claude hedged from memory, while with skills loaded it accurately flagged that `io_workers` causes PG 19 to refuse to start.
 
-This pattern repeats across Postgres internals. A `100ms` `lock_timeout` loses to default `1s` `deadlock_timeout`, so autovacuum never cancels and `log_lock_waits` stays silent. On PG 19, `io_workers` splits into `io_min_workers` and `io_max_workers`, `LWLock:BufferContent` splits into `Buffer:*`, `pg_stat_statements` 1.13 adds `generic_plan_calls` and `custom_plan_calls`, `jit` defaults to `off`, and `REPACK (CONCURRENTLY)` adds leaf-partition and final-lock rules ([REPACK benchmark](/blog/20261207-pg19-repack-concurrently)).
+This pattern repeats across Postgres internals. A `100ms` `lock_timeout` loses to default `1s` `deadlock_timeout`, so autovacuum never cancels and `log_lock_waits` stays silent. On PG 19, `io_workers` splits into `io_min_workers` and `io_max_workers`, `LWLock:BufferContent` splits into `Buffer:BufferShared`, `Buffer:BufferShareExclusive`, and `Buffer:BufferExclusive` (note that the `Buffer` wait class also includes `Buffer:BufferCleanup`, renamed from `BufferPin`, which dashboards should track separately from historical `BufferContent` counts), `pg_stat_statements` 1.13 adds `generic_plan_calls` and `custom_plan_calls`, `jit` defaults to `off`, and `REPACK (CONCURRENTLY)` adds leaf-partition and final-lock rules ([REPACK benchmark](/blog/20261207-pg19-repack-concurrently)).
 
 ## Why this pack is deep: 50+ references, ~7,000 lines, 361 live server checks
 
@@ -183,5 +270,7 @@ Preview paths with `npx pgai skills --dry-run`, check status with `npx pgai skil
 Explore the skills code at [github.com/postgres-ai/postgresai/tree/main/skills](https://github.com/postgres-ai/postgresai/tree/main/skills), star [github.com/postgres-ai/postgresai](https://github.com/postgres-ai/postgresai) if it saves you from a bad migration, and open an issue or PR for PG 17 to 20 edge cases.
 
 Day 2 of [Launch Week 2](/launch-week) unlocks tomorrow. For help with safe AI workflows on production Postgres fleets, [talk to us](/consulting) or reach out on [X](https://x.com/samokhvalov) and [LinkedIn](https://www.linkedin.com/in/samokhvalov/).
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253d2-0266-7434-84b2-53d90817f3df/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253d2-0266-7434-84b2-53d90817f3df)
 
 </div>

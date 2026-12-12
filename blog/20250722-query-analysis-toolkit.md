@@ -85,3 +85,5 @@ Let's consider an example. A developer encounters a slow query with multiple sub
 ## Getting started
 
 The SQL Query Toolkit is available as part of the postgres.ai platform at https://console.postgres.ai. Just log into Console, navigate to **SQL Optimization** → **Add Query**, and you're good to go!
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2543b-d596-78ec-966a-d388816d2b4e/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2543b-d596-78ec-966a-d388816d2b4e)

@@ -152,4 +152,6 @@ See the full list of Joe's commands in [the docs](https://postgres.ai/docs/refer
 - Joe Bot Tutorial: https://postgres.ai/docs/tutorials/joe-setup
 - Community Slack (English): https://slack.postgres.ai/. After joining, the live demo is available in the #joe-bot-demo channel: https://database-lab-team.slack.com/archives/CTL5BB30R
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2547d-47b9-777e-9b56-7ed2b3cb4128/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2547d-47b9-777e-9b56-7ed2b3cb4128)
+
 <BlogFooter author={artyom} />

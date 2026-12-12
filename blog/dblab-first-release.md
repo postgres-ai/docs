@@ -21,13 +21,13 @@ import { nik } from '@site/src/config/authors'
 
 _Update: see **[the discussion on Hacker News](https://news.ycombinator.com/item?id=22258806)**!_
 
-Database Lab Engine helps you build non-production environments for projects that use multi-terabyte Postgres databases. Initially obtained using standard "thick" copying (such as pg_basebackup, restoration from an archive, or dump/restore), Postgres data directory then gets cloned on request. Such cloning takes just a couple of seconds. Developers, DBAs, and QA engineers can quickly get fully independent copies, perform testing, and idea verification obtaining reliable (close to production) results. As a result, development speed and quality significantly increase.
+Database Lab Engine helps you build non-production environments for projects that use multi-terabyte Postgres databases. Initially obtained using standard "thick" copying (such as `pg_basebackup`, restoration from a physical archive, or logical dump/restore), the Postgres data directory then gets cloned on request in a couple of seconds. Developers, DBAs, and QA engineers can quickly get independent copies for testing and verification. Note an important difference between initialization modes: physical backups (`pg_basebackup` / archive restore) preserve production bloat, index layout, and planner statistics, whereas logical `pg_dump`/restore omits planner statistics and rebuilds tables and indexes without production bloat (so use a physical copy when investigating bloat or index layout, and always run `ANALYZE` after a logical restore before comparing plans).
 
 Database Lab Engine is open source, you can find the code, ongoing work, and the Issue tracker here: https://gitlab.com/postgres-ai/database-lab.
 
 Here is the list of some tasks that Database Lab Engine can help solve:
 
-1. Troubleshoot an SQL query (run `EXPLAIN`, `EXPLAIN (BUFFERS, ANALYZE)`): with query planner settings matching production, one can check any query, including `UPDATE`, `DELETE`, `INSERT`, `TRUNCATE`, not putting production master into any risks. See also: [Joe bot](/products/joe).
+1. Troubleshoot SQL queries and DML: with query planner settings matching production, you can run `EXPLAIN` or `EXPLAIN (ANALYZE, BUFFERS)` on `SELECT`, `INSERT`, `UPDATE`, and `DELETE`, and test `TRUNCATE` directly on a disposable clone (PostgreSQL's grammar rejects `EXPLAIN TRUNCATE`). Remember that `EXPLAIN ANALYZE` executes the statement and its side effects, and copy-on-write isolates local files only -- before testing writes, block outbound clone connections to production or redirect writable foreign servers (`postgres_fdw` / `dblink`) to test databases so writes cannot reach the production primary. See also: [Joe bot](/products/joe).
 1. Verify an index idea: it is easy to create an index and check if it helps optimize your queries.
 1. Check database migrations (DB schema changes) or massive data modifications and highlight potentially dangerous steps, to avoid performance degradation and downtime on production.
 
@@ -41,6 +41,69 @@ Database Lab can be installed either on a physical machine or a VM. Both on-prem
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+<details>
+<summary>3 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Logical dump/restore omits planner statistics and removes production bloat</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Listed `pg_basebackup`, archive restore, and `dump/restore` together as equally yielding "reliable (close to production) results."
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Distinguished physical backups from logical `pg_dump`/restore: `pg_dump` omits planner statistics and rebuilds indexes without production bloat. Use a physical backup to investigate bloat or index layout, and run `ANALYZE` after a logical restore before comparing plans.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">PostgreSQL EXPLAIN rejects TRUNCATE</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Listed `TRUNCATE` alongside `UPDATE`, `DELETE`, and `INSERT` under `EXPLAIN` / `EXPLAIN (BUFFERS, ANALYZE)`.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Clarified that PostgreSQL accepts `SELECT`, `INSERT`, `UPDATE`, and `DELETE` as `EXPLAIN` targets, while `TRUNCATE` is rejected by `EXPLAIN` and should be tested directly on a disposable clone.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Writable foreign tables can still affect production during EXPLAIN ANALYZE</p>
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Stated that testing `UPDATE`/`DELETE`/`INSERT` via `EXPLAIN (BUFFERS, ANALYZE)` puts the production primary under no risks.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Added a safety caveat: `EXPLAIN ANALYZE` executes the statement and its side effects, and copy-on-write isolates local files only. Block clone connections to production or redirect writable foreign servers (`postgres_fdw` / `dblink`) to test databases before running write tests.
+
+</div>
+</div>
+
+Verified against PostgreSQL 9.6 and 12.1 source (`gram.y`, `postgres_fdw.c`), official documentation (`explain.sgml`, `postgres-fdw.sgml`, `pg_dump.sgml`), and the [pgTrue audit](https://pgtrue.postgres.ai/shared/brief/01a25472-e6e7-7ee2-9f54-41ea3e1007c1).
+
+</details>
+</aside>
+
 Links:
 
 - [Database Lab tutorial](/docs/tutorials/database-lab-tutorial)
@@ -48,5 +111,7 @@ Links:
 - [Join our Slack](https://slack.postgres.ai/) to discuss Database Lab and share your feedback with us
 - [Source code and issue tracker](https://gitlab.com/postgres-ai/database-lab)
 - [Release notes](https://gitlab.com/postgres-ai/database-lab/-/releases)
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25472-e6e7-7ee2-9f54-41ea3e1007c1/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25472-e6e7-7ee2-9f54-41ea3e1007c1)
 
 <BlogFooter author={nik} />

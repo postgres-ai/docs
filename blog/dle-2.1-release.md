@@ -65,4 +65,6 @@ _Database Lab Engine is equipped with API and CLI. Additionally, we at Postgres.
 
 <!--truncate-->
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25474-fe0e-7551-ba2c-48e2bb6f80d9/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25474-fe0e-7551-ba2c-48e2bb6f80d9)
+
 <BlogFooter author={nik} />

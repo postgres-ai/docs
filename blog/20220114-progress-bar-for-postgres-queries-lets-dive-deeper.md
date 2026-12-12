@@ -28,6 +28,111 @@ Let's dive deeper into the topic of query progress monitoring, and discuss vario
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>5 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
+
+<p className="article-corrections-topic">Batch size arithmetic (5,000 rows, not 50,000)</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+1000 batches, each having 50000 rows
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+1,000 batches, each having 5,000 rows (`5,000,000 / 1,000 = 5,000`).
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Competing deletes under READ COMMITTED could stop the loop early</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`1 / count(*) as stop_when_done` (from `del`) and advancing `adm.big_last_deleted_val` only from `del`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Changed `stop_when_done` to check `(select count(*) from find_scope)` and advanced `adm.big_last_deleted_val` from `find_scope` so a concurrent `DELETE` removing the chosen key under `READ COMMITTED` does not abort the loop while later keys remain.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Progress rounding reached 100% before completion</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`round(max(other_val)::numeric / (select max_val from get_max_val)::numeric, 2) as progress`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Reserved `100%` for when `current_val >= max_val` (capping incomplete batches at `0.99` / `99%`) so key 995 does not display `100%` while 25,000 rows remain.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Filter pg_stat_progress_create_index to current_database()</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+Resolved `relid::regclass`, `pg_relation_size(relid)`, and `pg_stat_all_tables` without filtering `p.datname = current_database()`.
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Added `where p.datname = current_database()` so OID lookups cannot misidentify an unrelated local table when another database is building an index.
+
+</div>
+</div>
+
+<p className="article-corrections-topic">Guard against pg_class.reltuples = -1 unknown sentinel</p>
+
+<div className="article-corrections-pair">
+<div className="article-corrections-removed">
+
+**− Removed**
+
+`n_dead_tup::numeric / nullif(reltuples::numeric, 0)`
+
+</div>
+<div className="article-corrections-added">
+
+**+ Added**
+
+Computed the dead-row percentage only when `reltuples > 0` (`case when reltuples > 0 then ... end`) so an unknown row count (`-1`) displays `N/A` instead of a negative percentage.
+
+</div>
+</div>
+
+Verified against PostgreSQL 14.1 source and docs ([`mvcc.sgml`](https://github.com/postgres/postgres/blob/REL_14_1/doc/src/sgml/mvcc.sgml#L345-L346), [`system_views.sql`](https://github.com/postgres/postgres/blob/REL_14_1/src/backend/catalog/system_views.sql#L1154-L1157), [`catalogs.sgml`](https://github.com/postgres/postgres/blob/REL_14_1/doc/src/sgml/catalogs.sgml#L2001-L2004), [`datatype.sgml`](https://github.com/postgres/postgres/blob/REL_14_1/doc/src/sgml/datatype.sgml#L671-L673)) and [pgTrue audit report](https://pgtrue.postgres.ai/shared/brief/01a2540f-3b74-707b-9659-55788cb09823).
+
+</details>
+</aside>
+
 ## Progress monitoring for UPDATE/DELETE/INSERT
 ### Production: split into batches and monitor the overall progress
 Why are long-running queries bad for production with OLTP-like cases (web and mobile apps with many users)? Here are the reasons:
@@ -62,7 +167,7 @@ create index on big (other_val);
 vacuum analyze big;
 ```
 
-In this case, it is reasonable to consider batches defined by the value of `other_val` – 1000 batches, each having 50000 rows. Again, for real-life OLTP-like workloads, I recommend using small enough batches to fit the deletion timing into 1 second.
+In this case, it is reasonable to consider batches defined by the value of `other_val` -- 1,000 batches, each having 5,000 rows (`5,000,000 / 1,000`). Again, for real-life OLTP-like workloads, I recommend using small enough batches to fit the deletion timing into 1 second.
 
 Deleting rows in batches:
 ```sql
@@ -73,8 +178,8 @@ with find_scope as (
   from big
   where
     other_val >= 1 + coalesce(
-      nullif(current_setting('adm.big_last_deleted_val', true), '')
-      , '0'
+      nullif(current_setting('adm.big_last_deleted_val', true), ''),
+      '0'
     )::int
   order by other_val
   limit 1
@@ -89,15 +194,25 @@ with find_scope as (
   select
     set_config(
       'adm.big_last_deleted_val',
-      max(other_val)::text, false
+      (select other_val::text from find_scope), false
     ) as current_val,
     (select max_val from get_max_val) as max_val,
-    count(*) rows_deleted,
-    1 / count(*) as stop_when_done,
+    count(*) as rows_deleted,
+    -- stop only when find_scope finds no remaining keys (not when a concurrent DELETE removes the batch under READ COMMITTED)
+    1 / (select count(*) from find_scope) as stop_when_done,
     min(ctid) as min_ctid,
     max(ctid) as max_ctid,
-    round(max(other_val)::numeric
-      / (select max_val from get_max_val)::numeric, 2) as progress
+    case
+      when (select other_val from find_scope) >= (select max_val from get_max_val) then 1.00
+      else least(
+        0.99,
+        round(
+          (select other_val from find_scope)::numeric
+          / nullif((select max_val from get_max_val)::numeric, 0),
+          2
+        )
+      )
+    end as progress
   from del
 )
 select
@@ -124,8 +239,8 @@ Little tricks that you may find helpful in your scripting adventures:
 - Configuration setting functions `set_config(..)` and `current_setting(..)` were used to pass the context from the previous iteration. This is optional – note that I used `>=` in the `find_scope` to find the minimal value of `other_val` present in the table, so we would find our target rows to delete anyway. However, if the autovacuum is lagging, not cleaning up recently deleted rows quickly enough, without this trick, we will see how the performance of further iterations degrades over time. This happens when Postgres starts scanning entries in the index that point to dead tuples. But remembering the context helps our query be optimal even if many dead tuples are accumulated. You can deeply analyze it using `EXPLAIN (ANALYZE, BUFFERS)` applied to not only the first iteration but to, say, the 1000th one (and remember to pay attention to *buffers*, as I explained in [my previous post](https://postgres.ai/blog/20220106-explain-analyze-needs-buffers-to-improve-the-postgres-query-optimization-process)).
 - The expression `coalesce(nullif(current_setting('adm.big_last_deleted_val', true), ''), '0')::int` looks quite heavy, but this is a short way to say "give me a value from user-defined [GUC](https://www.postgresql.org/docs/current/acronyms.html) (configuration parameters in Postgres) `adm.big_last_deleted_val`, and if it's empty/undefined, use 0".
 - Returning and showing system columns `ctid` is some "extra", but I usually find it useful – when we need to perform massive operations in batches, this information (which presents the physical page ID and offset inside the page) can tell us how sparsely stored the deleted rows are, in some cases, suggesting some different approach to process the rows. In our example, we do see that rows deleted in each batch are very scattered – however, there is not much we can do about it since we have only a single column and single index in the table, not offering some other ways to process the rows.
-- The expression `1 / count(*) as stop_when_done` is somewhat a dirty hack – it is for cases when we run SQL of this kind in a psql session (probably launched inside `screen` or `tmux` on a reliable server closer to the Postgres server, to avoid interruptions in case of connectivity issues). Once there are no rows that have been just deleted, we'll get a `division by zero` error, and `\watch` command will be interrupted. It makes sense to implement iterations using some existing mechanism in your project – usually involving existing languages, frameworks, libraries, logging, and monitoring capabilities that are already in use.
-- More about division by zero. In the expression `round(max(other_val)::numeric / (select max_val from get_max_val)::numeric, 2) as progress` this error is not possible – when `get_max_val` won't find any rows, the value of `max_val` is going to be effectively `NULL`, and division by `NULL` gives `NULL`. However, if we used some other approach to determine the "progress", the denominator value here could be `0`. In such a case, I recommend wrapping it into `nullif(.., 0)` – so `0` will be replaced by `NULL`, and we'll avoid "division by zero" when it's not needed.
+- The expression `1 / (select count(*) from find_scope) as stop_when_done` is a pragmatic trick for running this kind of loop in `psql` (ideally inside `screen` or `tmux` close to the server). Checking `find_scope` rather than `count(*)` from `del` avoids a `READ COMMITTED` race: if a concurrent transaction deletes the chosen `other_val` batch before our `DELETE` reaches it, `del` returns 0 rows, yet `find_scope` still found a key, so the loop advances past that key instead of aborting with `division by zero` while later keys remain. Once `find_scope` finds no remaining keys, `division by zero` stops `\watch`. For production workloads, prefer implementing batching in your application/job runner with proper logging and retries.
+- More about progress rounding and division by zero: plain `round(current / max, 2)` would display `100%` starting at key 995 while 25,000 rows still remain, so the query caps incomplete batches at `0.99` (`99%`) and reserves `100%` for when `current_val >= max_val` (while also printing `current_val` and `max_val` explicitly). Wrapping the denominator in `nullif(..., 0)` also avoids an accidental division by zero if a table's max key is `0`.
 - Finally, visualization is straightforward – it is done using `format` (for better readability, I prefer it over simple concatenation with `||`), and `repeat(..)` functions.
 
 ### Non-production, self-managed: pg_query_state
@@ -169,7 +284,7 @@ UPDATE (2021-01-18) Have a look at another interesting project that is in its ea
 If you aim to change schema without downtime, DDL queries should be fast and last less than 1 second. Except those that are supposed to last quite long, not introducing long-lasting exclusive locks. Perhaps the most common cases for the latter are `CREATE INDEX CONCURRENTLY` and `ALTER TABLE .. VALIDATE CONSTRAINT` (for a constraint that was previously quickly created in with the `NOT VALID` flag).
 
 ### Progress of \[re\]indexing
-For index creation and recreation, there is `pg_stat_progress_create_index`, implemented in Postgres 12. Some time ago, I created a [useful snippet to monitor the progress of index \[re\]creation](https://gitlab.com/-/snippets/2138417):
+For index creation and recreation, there is `pg_stat_progress_create_index`, implemented in Postgres 12. Some time ago, I created a [useful snippet to monitor the progress of index \[re\]creation](https://gitlab.com/-/snippets/2138417) (connect to the target database; filtering `p.datname = current_database()` ensures `relid::regclass`, `pg_relation_size()`, and `pg_stat_all_tables` resolve OIDs in the right database):
 ```sql
 select
   now(),
@@ -211,15 +326,21 @@ select
     select
       format(
         '%s (%s of %s)',
-        coalesce((round(100 * n_dead_tup::numeric / nullif(reltuples::numeric, 0), 2))::text || '%', 'N/A'),
+        coalesce(
+          case
+            when reltuples > 0 then round(100 * n_dead_tup::numeric / reltuples::numeric, 2)::text || '%'
+          end,
+          'N/A'
+        ),
         coalesce(n_dead_tup::text, '?'),
-        coalesce(reltuples::int8::text, '?')
+        case when reltuples >= 0 then reltuples::int8::text else '?' end
       )
     from pg_stat_all_tables t, pg_class tc
     where t.relid = p.relid and tc.oid = p.relid
   ) as table_dead_tuples
 from pg_stat_progress_create_index p
 left join pg_stat_activity a on a.pid = p.pid
+where p.datname = current_database()
 order by p.index_relid
 ; -- in psql, use "\watch 5" instead of semicolon
 ```
@@ -280,5 +401,7 @@ Of course, this approach is available only for self-managed Postgres installatio
 
 ## Summary
 Progress monitoring can be really useful and help avoid mistakes, especially when working with large databases under heavy load. Distinguishing production and non-production use, as well as SELECTs and INSERT and UPDATE/DELETE and DDL is important. In this article, I have provided a few recipes that, hopefully, will be useful to my readers—especially those who work with multi-terabyte databases and need to deal with billions of rows under load.
+
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a2540f-3b74-707b-9659-55788cb09823/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a2540f-3b74-707b-9659-55788cb09823)
 
 <BlogFooter author={nik} />

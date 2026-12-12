@@ -41,4 +41,6 @@ Achieving the lowest entry barrier for the new DLE users remains to be one of ou
 
 To start, please read the documentation: ["How to install DLE from the AWS Marketplace"](/docs/dblab-howtos/administration/install-dle-from-aws-marketplace).
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a25456-d585-7cea-b3af-26d795917fb3/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a25456-d585-7cea-b3af-26d795917fb3)
+
 <BlogFooter author={nik} />
