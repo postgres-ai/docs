@@ -17,9 +17,18 @@ The solution: replace `pg_basebackup` with pgBackRest and leverage parallel proc
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Fresh-report corrections on <time dateTime="2026-12-12">2026-12-12</time>: Restore safety and benchmark boundaries</summary>
+
+Addressed the fresh December 12 report: removed the direct repository-file move and cleanup shortcut because external tablespaces can be left behind; finalization now requires supported restore with explicit destination and tablespace mappings. Fixed INI comment syntax, separated SQL/replication access, documented backup-role settings visibility, validated an explicitly chosen slot name, and removed manual standby-checkpoint advice. Clarified repository versus spool I/O, effective checksum verification, backup-only timings, and link-speed limits.
+
+Earlier “Removed” excerpts remain historical records, not executable advice. No benchmark has been rerun and no new grade is claimed; the live radar/report below is unchanged.
+
+</details>
+
+<details open>
 <summary>Follow-up clarification on <time dateTime="2026-12-12">2026-12-12</time>: Current recipe versus historical audit excerpts</summary>
 
-The linked report quotes an October snapshot. The December 8 changes already corrected all nine reported claims: backup reads do not use PostgreSQL AIO workers; network LZ4 remains enabled by default; full backups do not omit zero-filled regions; SQL-role checks and temporary config selection are explicit; the slot is reserved before backup and selected by the standby; rates, speedup, and scaling arithmetic are corrected. This follow-up makes the execution prerequisites below explicit. Original elapsed times are historical observations, not rerun measurements.
+The report available during the earlier follow-up quoted an October snapshot; the fresh December 12 report is addressed above. The December 8 changes had already corrected those nine earlier claims: backup reads do not use PostgreSQL AIO workers; network LZ4 remains enabled by default; full backups do not omit zero-filled regions; SQL-role checks and temporary config selection are explicit; the slot is reserved before backup and selected by the standby; rates, speedup, and scaling arithmetic are corrected. This follow-up makes the execution prerequisites below explicit. Original elapsed times are historical observations, not rerun measurements.
 
 Earlier “Removed” excerpts are a historical correction record, not current advice or instructions to execute. These edits do not constitute a new benchmark or a new pgTrue grade; the live report remains linked below.
 
@@ -236,8 +245,8 @@ pgBackRest is primarily a backup and restore tool for Postgres, but nothing prev
 
 ### Prerequisites
 
-1. Passwordless SSH access to `postgres@$PRIMARY` via private key, with local PostgreSQL access on `$PRIMARY` as the `postgres` OS user (when `pg1-user` is not set in `pgbackrest.conf`, pgBackRest connects locally on `$PRIMARY` using the remote OS user or `PGUSER`; alternatively, configure `pg1-user` with a role permitted to run backup functions)
-2. Replication connectivity for `$REPLICATION_USER` to `$PRIMARY` (needed for streaming replication via `primary_conninfo`, creating the physical replication slot, and running the `pg_basebackup` baseline)
+1. Passwordless SSH access to `postgres@$PRIMARY` via private key, with local PostgreSQL access on `$PRIMARY` as the `postgres` OS user (when `pg1-user` is not set in `pgbackrest.conf`, pgBackRest connects locally on `$PRIMARY` using the remote OS user or `PGUSER`; alternatively, configure `pg1-user` with the required backup-function privileges **and** visibility of the settings pgBackRest checks: `server_version_num`, `data_directory`, `archive_mode`, `archive_command`, and `checkpoint_timeout`. For a non-superuser, an administrator must review and grant suitable settings visibility, such as `pg_read_all_settings`. Verify these rows as the actual backup role before `stanza-create`; backup-function privileges alone are insufficient)
+2. Physical replication connectivity for `$REPLICATION_USER` to `$PRIMARY` (streaming and `pg_basebackup`), **plus a separate ordinary SQL connection to database `postgres` from the destination for slot creation**. The role needs `LOGIN`, `REPLICATION` (or superuser), database `CONNECT`, and matching authentication rules for both connection types. A `pg_hba.conf` entry for physical `replication` alone does not authorize `psql -d postgres`. Verify SQL access before starting the backup; it is separate from pgBackRest's local backup-role connection
 3. pgBackRest installed on both primary and replica servers with the same version. Use a recent version (2.55+) to ensure PostgreSQL 18 support and optimal performance features
 
 All configuration is performed on the destination server, similar to `pg_basebackup`.
@@ -260,6 +269,9 @@ export PRIMARY=primary-db
 export REPLICATION_USER=replica
 export STANZA_TMP=replica_load
 export HOSTNAME=$(hostname)
+# Choose a unique, unused name for this standby; do not derive it from a hostname.
+# Standard PostgreSQL builds allow 1-63 lowercase ASCII letters, digits, or underscores.
+export SLOT_NAME=replica_bench_01
 
 export PG_DIR=/var/lib/postgresql/18
 export PG_DATA_DIR="$PG_DIR/main"
@@ -276,7 +288,7 @@ export N=16
 mkdir -p "$TMP_DIR" "$PG_DATA_DIR" && chmod 700 "$TMP_DIR" "$PG_DATA_DIR"
 ```
 
-**Critical:** Ensure `$TMP_DIR` (repo path) and pgBackRest's spool directory are on fast storage (same filesystem as PGDATA). Using `/tmp` on a slow EBS volume instead of NVMe RAID reduced throughput from 9+ GiB/s to 110 MiB/s — an 80x performance degradation. Always place the pgBackRest repo and spool directories on your fastest available storage (NVMe, not EBS).
+**Repository throughput matters:** `$TMP_DIR` is the destination repository for backup files, so measure its sustained write throughput. The reported change from NVMe RAID to a slower EBS-backed path reduced observed throughput from 9+ GiB/s to 110 MiB/s (roughly 80x); that is a result for those configurations, not a universal NVMe-versus-EBS rule. `spool-path` does not carry the full backup's data files: it is used for asynchronous archive operations and internal restore work. Size and place the spool separately for those uses; this experiment does not isolate a spool-performance effect. See [pgBackRest spool-path](https://pgbackrest.org/configuration.html#section-general/option-spool-path).
 
 Create a temporary configuration file to avoid overwriting /etc/pgbackrest.conf:
 
@@ -297,7 +309,8 @@ spool-path=$TMP_DIR/spool
 expire-auto=n
 start-fast=y
 log-level-console=info 
-compress-type=none  # disables repository compression only; compress-level-network still defaults to 1 (LZ4)
+# Disables repository compression only; network compression still defaults to 1 (LZ4).
+compress-type=none
 # Add compress-level-network=0 if you want to disable network compression too
 archive-check=n
 log-path=/var/log/postgresql/
@@ -310,16 +323,17 @@ EOS
 # Stop on a failed command, including slot creation; do not continue with an unprotected backup.
 set -euo pipefail
 
-# Setup error handling and cleanup
-trap cleanup EXIT
-cleanup() {
-    if [ $? -ne 0 ]; then
-        echo "Backup failed, cleaning up..."
-        rm -rf "$TMP_DIR"
-        # Log failure for monitoring
-        logger -t pgbackrest "Replica creation failed for $PRIMARY"
-    fi
-}
+# Keep the repository/config on failure for diagnosis or supported restore.
+# Never delete a repository automatically while it may hold required tablespaces or WAL.
+# Validate before inserting the name into SQL; reject empty, dotted, uppercase, or long names.
+if [[ ! "$SLOT_NAME" =~ ^[a-z0-9_]+$ ]] || (( ${#SLOT_NAME} > 63 )); then
+    echo "ERROR: choose an unused slot name of 1-63 lowercase ASCII letters, digits, or underscores"
+    exit 1
+fi
+
+# Ordinary SQL access is distinct from physical replication authentication.
+psql -X -v ON_ERROR_STOP=1 -h "$PRIMARY" -U "$REPLICATION_USER" -d postgres \
+  -c 'select current_user, current_database();'
 
 # Create stanza with error handling
 pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" stanza-create || {
@@ -335,13 +349,13 @@ pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" stanza-create || {
 # Passing `true` sets immediately_reserve=true so PostgreSQL retains WAL from this point onward
 # (without `true`, WAL is not reserved until a replica connects). If you abort replica creation,
 # drop this slot so the primary does not retain WAL indefinitely:
-export SLOT_NAME="replica_${HOSTNAME//-/_}"
 psql -X -v ON_ERROR_STOP=1 -h "$PRIMARY" -U "$REPLICATION_USER" -d postgres -c \
   "select pg_create_physical_replication_slot('$SLOT_NAME', true);"
 
 # If backing up from standby, add --backup-standby=y
-# When you see "INFO: wait for replay on the standby to reach", 
-# execute CHECKPOINT on that standby
+# If pgBackRest waits for standby replay, inspect replay progress and lag.
+# Let pgBackRest request its own checkpoint after the replay target is reached.
+# A manual CHECKPOINT cannot advance WAL replay; during recovery it requests a restartpoint.
 time pgbackrest \
   --config="$CONFIG_FILE" \
   --stanza="$STANZA_TMP" \
@@ -362,38 +376,20 @@ If CPU resources are constrained on the source server, reduce priority for pgBac
 * * * * * for pid in $(pgrep pgbackrest); do renice 19 -p "$pid"; done
 ```
 
-Before copying, verify the new physical slot has a non-null `restart_lsn` on the primary and that `$SLOT_NAME` names this standby's dedicated slot. Monitor retained WAL and free disk throughout the copy; a slot can lose required WAL under `max_slot_wal_keep_size`, and unrestricted retention can fill the primary's disk. If retention is lost, stop and take a new backup. On an aborted run, verify no standby uses the slot before removing it; the shell cleanup below does not remove primary slots.
+Before copying, verify the new physical slot has a non-null `restart_lsn` on the primary and that `$SLOT_NAME` names this standby's dedicated slot. Monitor retained WAL and free disk throughout the copy; a slot can lose required WAL under `max_slot_wal_keep_size`, and unrestricted retention can fill the primary's disk. If retention is lost, stop and take a new backup. On an aborted run, verify no standby uses the slot before removing it; the commands here do not remove primary slots or automatically delete the repository.
 
-### Finalization
+### Finalization: supported restore, not a repository-file move
 
-```bash
-# Safety check: ensure target directory is empty
-if [ "$(ls -A "$PG_DATA_DIR" 2>/dev/null)" ]; then
-    echo "ERROR: $PG_DATA_DIR is not empty. Clear it first or use a different directory"
-    exit 1
-fi
+**Do not move only `backup/.../pg_data` and then delete the repository.** External tablespace files can live outside that directory; moving their links does not move their targets, and deleting the temporary repository would remove those copies and leave an incomplete standby. Before copying, inventory source tablespaces (for example, inspect `pg_tablespace` for entries other than `pg_default` and `pg_global`) and plan destination mappings. Do not perform tablespace DDL during the backup/restore procedure.
 
-# Research shortcut: we copy files directly from the pgBackRest repo 
-# (no restore-time verification). Not recommended for production use.
-mv "$TMP_DIR/backup/$STANZA_TMP/latest/pg_data"/* "$PG_DATA_DIR/"
-rm -rf "$TMP_DIR"  # Also removes the temporary config file
+This article's measured command ends at **backup completion**, not at a ready replica. To provision a standby, follow the documented [pgBackRest restore workflow](https://pgbackrest.org/user-guide.html) and [restore command options](https://pgbackrest.org/command.html#command-restore):
 
-touch "$PG_DATA_DIR/standby.signal"
-cat <<EOS >> "$PG_DATA_DIR/postgresql.auto.conf"
-primary_conninfo = 'user=''$REPLICATION_USER'' host=''$PRIMARY'' application_name=''$HOSTNAME'' '
-primary_slot_name = '$SLOT_NAME'
-EOS
+1. Keep the repository and configuration intact. Stop the destination PostgreSQL instance and verify the intended destination data directory is empty. Do not clear an existing data directory to make this example work.
+2. Restore **on the destination**, explicitly selecting its local data directory rather than inheriting the backup configuration's primary `pg1-host`/`pg1-path`. Use supported standby restore and explicit destination tablespace mappings for every external tablespace; do not copy the raw repository layout. The restore command and paths must be reviewed for your topology before execution.
+3. Configure streaming from the primary with the intended `primary_conninfo` and the dedicated `primary_slot_name` (set to the actual value chosen for `$SLOT_NAME`). This benchmark disables archive checks; verify that the primary still retains every WAL segment needed for recovery and catch-up. Where WAL archiving is configured, use a tested archive recovery path as well.
+4. Start the destination, verify it is in recovery and streaming through the intended slot, check all tablespaces, and wait for WAL catch-up. Only after successful validation should an operator retire an unneeded temporary repository; retain it while any recovery configuration depends on it. A slot still used by the standby must remain in place.
 
-# Note: No restore_command needed for streaming replication as long as the primary
-# retains all WAL generated since the backup started (protected by the physical
-# replication slot created with immediately_reserve=true before the backup).
-
-# Start the replica Postgres instance as usual
-```
-
-**Important:** After replica creation, pgBackRest is no longer needed. The replica will use standard streaming replication via `primary_conninfo`. This technique is purely for accelerating the initial data copy — once the replica starts, it functions as a normal streaming replica.
-
-For production deployments with WAL archiving configured on the primary, you may want to add a `restore_command` to enable archive recovery as a fallback if the replica falls behind streaming replication. However, this is independent of the pgBackRest-based replica creation process described here.
+The earlier raw-file shortcut is intentionally no longer an executable recipe. Supported restore and readiness checks were **not timed** in the historical results below; they add work that must be included in an end-to-end provisioning measurement.
 
 ## Performance benchmarks
 
@@ -406,7 +402,7 @@ Testing environment:
 - **Testing:** no repository compression (`compress-type=none`); `compress-level-network` was left at its pgBackRest default of `1` (LZ4 compression over the network; set `compress-level-network=0` to benchmark uncompressed transport). Page checksum verification was not enabled in the config (note that pgBackRest validates page checksums automatically when a cluster has `data_checksums=on`)
 - **Cold cache:** between tests, we restarted PostgreSQL on the replica and flushed OS page cache on both servers (`sync; echo 3 > /proc/sys/vm/drop_caches`). This is imperfect but ensures reasonably cold conditions for each run
 
-The following are separate historical benchmark runs, **not** commands to execute after Finalization has deleted `$TMP_DIR`. For each new test, recreate the temporary directory/config and stanza from Configuration/Execution, use a fresh empty destination for `pg_basebackup`, and verify the dedicated slot and WAL-retention prerequisites before pgBackRest copying. Pass `--config="$CONFIG_FILE"` on every pgBackRest invocation. Do not run the sequence against an existing standby data directory.
+The following are separate historical benchmark runs, not a sequential provisioning script. For each new test, verify the temporary directory/config and stanza from Configuration/Execution still exist (recreate them if retired), use a fresh empty destination for `pg_basebackup`, and verify the dedicated slot and WAL-retention prerequisites before pgBackRest copying. Pass `--config="$CONFIG_FILE"` on every pgBackRest invocation. Do not run the sequence against an existing standby data directory.
 
 Results (historical cold-cache timings):
 
@@ -491,7 +487,7 @@ Key observations:
 - **Optimal configuration:** `--process-max=32` provides best performance (9.4x faster than `pg_basebackup`)
 - **Network compression default caveat:** `compress-type=none` does not disable network compression (`compress-level-network` defaults to `1`, LZ4). Passing `--compress-level-network=1` explicitly ran the same compression setting as the default runs, so the 5-6% difference (107s vs. 101s at 64 processes; 133s vs. 127s at 128 processes) reflects run-to-run variance rather than a compression speedup. To measure uncompressed transport, set `--compress-level-network=0`
 - **Diminishing returns beyond 32:** higher parallelism adds SSH overhead without throughput improvement
-- **For 1 TiB database:** replica creation time reduced from 15.8 minutes to 1.7 minutes (89% reduction in time)
+- **For the stated 1.023 TiB database:** the timed backup commands fell from 950s (15.8 minutes) to 101s (1.7 minutes), about an 89% reduction. This excludes subsequent restore/file placement, standby startup, and WAL catch-up; it is not an end-to-end replica readiness time
 
 ## Practical considerations
 
@@ -503,9 +499,9 @@ For production deployments:
 4. Consider using `renice` on the source server if CPU contention affects production workload
 5. Ensure sufficient I/O capacity on the destination to handle parallel writes
 6. For high parallelism (64+), increase SSH limits: `MaxStartups=200:30:300` and `MaxSessions=200` in `/etc/ssh/sshd_config`. Alternatively, SSH ControlMaster creates a single persistent connection that all subsequent SSH sessions multiplex through -- we haven't tested this approach yet, but it's worth exploring for reducing connection overhead at high parallelism levels
-7. Enable checksum verification in production (`--checksum-page=y`) for data integrity validation, though this will reduce throughput. Our benchmarks did not explicitly enable checksum verification (and pgBackRest validates page checksums automatically if `data_checksums=on`)
+7. Check `data_checksums` and the effective `checksum-page` setting. For online backups of checksummed clusters, pgBackRest enables page-checksum verification by default, so explicitly adding `--checksum-page=y` may not change the work or throughput. If the cluster has no page checksums, the flag cannot create them; pgBackRest warns and disables that verification. Do not infer a penalty from the flag alone; compare effective settings and measured runs. Our historical runs did not explicitly set the flag
 
-The performance gain is substantial for large databases: reducing replica creation time from 15.8 minutes to 1.7 minutes enables more aggressive disaster recovery testing, faster environment provisioning, and reduced operational risk during failover scenarios.
+The observed backup-stage speedup can shorten one part of replica provisioning. Measure from the start of backup through supported restore, standby startup, and WAL catch-up before setting a readiness or disaster-recovery target; those later stages were not measured here.
 
 ## When to use standard pg_basebackup instead
 
@@ -513,7 +509,7 @@ While pgBackRest provides significant performance benefits for large databases w
 
 - **Small databases (< 100 GiB):** setup overhead and complexity outweigh speed benefits. The time saved is minimal and not worth the additional configuration
 - **Slow storage (non-NVMe):** disk I/O becomes the bottleneck before network utilization. Parallel processing won't help if storage can't keep up
-- **Limited network (< 10 Gbps):** `pg_basebackup` can already saturate 1-8 Gbps networks. The single-threaded limitation isn't the bottleneck in these environments
+- **Limited network:** benchmark `pg_basebackup` on the intended host before adding parallel copying. The cited 300–500 MiB/s range is about 2.52–4.19 Gbps of payload, below 8 Gbps (about 954 MiB/s before protocol overhead). Faster hosts can do more, but the range does not justify assuming a 5–8 Gbps link is already saturated
 - **Resource-constrained primary:** limited CPU or memory makes parallel processing counterproductive. The overhead of managing multiple processes can degrade primary performance
 - **Simple environments:** when 15 minutes vs 2 minutes doesn't justify the additional complexity. Sometimes operational simplicity is more valuable than raw speed
 
@@ -553,10 +549,10 @@ These optimizations may help push throughput even higher and reduce the overhead
 - pgBackRest with parallel processing can utilize full network and disk bandwidth
 - it makes sense to expect much better throughput to start at `--process-max=8` or higher
 - optimal process count depends on available CPU cores, network bandwidth, and disk I/O capacity
-- for very large databases with fast infrastructure, pgBackRest can reduce replica creation time by 6-10x or even more
+- in this experiment, pgBackRest reduced the measured backup stage by up to 9.4x; a replica-readiness speedup needs a separate end-to-end measurement
 - the setup requires no special configuration on the source database
 - all operations are performed from the destination server, similar to `pg_basebackup` workflow
-- storage location matters critically -- always use fast storage (NVMe, not EBS) for pgBackRest's repo and spool directories to avoid 80x performance degradation
+- repository write throughput matters; the reported roughly 80x difference belongs to the tested storage configurations, not a universal spool or storage-brand rule
 
 ## Acknowledgments
 
