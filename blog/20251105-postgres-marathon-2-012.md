@@ -16,6 +16,15 @@ The solution: replace `pg_basebackup` with pgBackRest and leverage parallel proc
 
 <aside className="article-corrections" aria-label="Article corrections">
 
+<details open>
+<summary>Follow-up clarification on <time dateTime="2026-12-12">2026-12-12</time>: Current recipe versus historical audit excerpts</summary>
+
+The linked report quotes an October snapshot. The December 8 changes already corrected all nine reported claims: backup reads do not use PostgreSQL AIO workers; network LZ4 remains enabled by default; full backups do not omit zero-filled regions; SQL-role checks and temporary config selection are explicit; the slot is reserved before backup and selected by the standby; rates, speedup, and scaling arithmetic are corrected. This follow-up makes the execution prerequisites below explicit. Original elapsed times are historical observations, not rerun measurements.
+
+Earlier “Removed” excerpts are a historical correction record, not current advice or instructions to execute. These edits do not constitute a new benchmark or a new pgTrue grade; the live report remains linked below.
+
+</details>
+
 <details>
 <summary>9 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -298,6 +307,9 @@ EOS
 ### Execution
 
 ```bash
+# Stop on a failed command, including slot creation; do not continue with an unprotected backup.
+set -euo pipefail
+
 # Setup error handling and cleanup
 trap cleanup EXIT
 cleanup() {
@@ -324,7 +336,7 @@ pgbackrest --config="$CONFIG_FILE" --stanza="$STANZA_TMP" stanza-create || {
 # (without `true`, WAL is not reserved until a replica connects). If you abort replica creation,
 # drop this slot so the primary does not retain WAL indefinitely:
 export SLOT_NAME="replica_${HOSTNAME//-/_}"
-psql -h "$PRIMARY" -U "$REPLICATION_USER" -d postgres -c \
+psql -X -v ON_ERROR_STOP=1 -h "$PRIMARY" -U "$REPLICATION_USER" -d postgres -c \
   "select pg_create_physical_replication_slot('$SLOT_NAME', true);"
 
 # If backing up from standby, add --backup-standby=y
@@ -349,6 +361,8 @@ If CPU resources are constrained on the source server, reduce priority for pgBac
 # Add to primary server cron during backup window
 * * * * * for pid in $(pgrep pgbackrest); do renice 19 -p "$pid"; done
 ```
+
+Before copying, verify the new physical slot has a non-null `restart_lsn` on the primary and that `$SLOT_NAME` names this standby's dedicated slot. Monitor retained WAL and free disk throughout the copy; a slot can lose required WAL under `max_slot_wal_keep_size`, and unrestricted retention can fill the primary's disk. If retention is lost, stop and take a new backup. On an aborted run, verify no standby uses the slot before removing it; the shell cleanup below does not remove primary slots.
 
 ### Finalization
 
@@ -392,7 +406,9 @@ Testing environment:
 - **Testing:** no repository compression (`compress-type=none`); `compress-level-network` was left at its pgBackRest default of `1` (LZ4 compression over the network; set `compress-level-network=0` to benchmark uncompressed transport). Page checksum verification was not enabled in the config (note that pgBackRest validates page checksums automatically when a cluster has `data_checksums=on`)
 - **Cold cache:** between tests, we restarted PostgreSQL on the replica and flushed OS page cache on both servers (`sync; echo 3 > /proc/sys/vm/drop_caches`). This is imperfect but ensures reasonably cold conditions for each run
 
-Results (cold cache for each test; keep `$CONFIG_FILE` from the Configuration step intact and pass `--config="$CONFIG_FILE"` to each `pgbackrest` run):
+The following are separate historical benchmark runs, **not** commands to execute after Finalization has deleted `$TMP_DIR`. For each new test, recreate the temporary directory/config and stanza from Configuration/Execution, use a fresh empty destination for `pg_basebackup`, and verify the dedicated slot and WAL-retention prerequisites before pgBackRest copying. Pass `--config="$CONFIG_FILE"` on every pgBackRest invocation. Do not run the sequence against an existing standby data directory.
+
+Results (historical cold-cache timings):
 
 ```bash
 # pg_basebackup baseline (PostgreSQL 18.0)
