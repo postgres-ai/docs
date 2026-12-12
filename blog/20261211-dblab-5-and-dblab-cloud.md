@@ -3,7 +3,7 @@ title: "DBLab 5 beta and DBLab Cloud: git worktree for Postgres"
 date: 2026-12-11 14:00:00
 slug: 20261211-dblab-5-and-dblab-cloud
 authors: [nik, artem, denis]
-description: "DBLab 5 (beta) and DBLab Cloud ($49/mo + $0.15/GiB/mo provisioned storage) bring instant ZFS clones, Savepoints and Rewind, Postgres 18+ subclones, and continuous masked CDC to every developer and coding agent."
+description: "DBLab 5 (beta) and DBLab Cloud ($49/mo + $0.15/GiB/mo provisioned storage) bring regular DBLab clones, Savepoints and Rewind, Postgres 18+ subclones, and continuous CDC with in-flight masking to every developer and coding agent."
 image: /assets/blog/20261210-dblab-5-and-dblab-cloud-og.png
 hide_cover_image: true
 tags: [Postgres insights, database branching, thin cloning, DBLab, AI agents, testing]
@@ -15,18 +15,18 @@ import { BlogFigure } from '@site/src/components/BlogFigure'
 <Head>
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="DBLab 5 and DBLab Cloud: git worktree for Postgres, instant branching since 2019, 6.64 EiB branched, starting at $49/mo in beta." />
+  <meta property="og:image:alt" content="DBLab 5 and DBLab Cloud: git worktree for Postgres, thin clones since 2019, 6.64 EiB branched, starting at $49/mo in beta." />
 </Head>
 
 <div className="pgai-longread">
 
 <div className="pgai-hero">
-<p className="pgai-hero-deck">We built Postgres database branching and copy-on-write (CoW) clones in 2019. Today we are opening <strong>DBLab 5 (beta)</strong> and <strong>DBLab Cloud (beta)</strong> so every developer and parallel AI coding agent gets an isolated, production-like Postgres branch in seconds.</p>
+<p className="pgai-hero-deck">We started building thin Postgres clones on ZFS in 2019, and added named branches in DBLab 4.0. Today we are opening <strong>DBLab 5 (beta)</strong> and <strong>DBLab Cloud (beta)</strong> so each developer or coding agent can create an isolated, full-size Postgres clone in seconds.</p>
 </div>
 
 <p className="pgai-lede">Today is Day 5 of <a href="/launch-week">PostgresAI Launch Week 2</a>. Earlier this week we open-sourced our <a href="/blog/20261207-postgres-agent-skills">Postgres agent skills</a> and <a href="/blog/20261207-pg-ash-2-0">pg_ash 2.0</a>, shipped <a href="/blog/20261208-monitoring-v4">Monitoring v4</a>, launched <a href="/blog/20261209-cliffs-and-walls">Cliffs &amp; Walls</a> with our <a href="/blog/20261209-supabase-trusted-partner">Supabase Trusted Partner</a> integration, and shipped <a href="/blog/20261210-continuous-health-control">Continuous Health Control</a> alongside <a href="/clickhouse">ClickHouse Managed Postgres</a> support. Today we wrap up Launch Week with <strong>DBLab 5 (beta)</strong> and managed <strong>DBLab Cloud (beta)</strong>.</p>
 
-Start a DBLab Cloud instance in [PostgresAI Console](https://console.postgres.ai/addorg), run `npx pgai skills` to connect your coding agent, or check pricing at [/pricing#dblab-pricing](/pricing#dblab-pricing).
+Start a DBLab Cloud server in [PostgresAI Console](https://console.postgres.ai/addorg), run `npx pgai skills` to install the PostgresAI skills, or check pricing at [/pricing#dblab-pricing](/pricing#dblab-pricing).
 
 </div>
 
@@ -34,20 +34,20 @@ Start a DBLab Cloud instance in [PostgresAI Console](https://console.postgres.ai
 
 <div className="pgai-longread">
 
-## Database branching since 2019
+## Thin clones since 2019
 
-We started building Postgres database branching and CoW clones in 2019, before "database branching" was a common term. Back then, teams waited hours for multi-terabyte restores or tested schema changes against empty fixtures and hoped production would behave the same way.
+We started building thin Postgres clones on ZFS in 2019, before "database branching" was a common term, and added named branches in DBLab 4.0. Back then, teams waited hours for multi-terabyte restores or tested schema changes against empty fixtures and hoped production would behave the same way.
 
-Through December 10, 2026 (with 21 days left in the year), teams running DBLab have created more than **496k CoW clones and instant resets**. Multi-terabyte CI databases drive the total to an estimated **6.64 EiB** (`1 exbibyte = 1,048,576 TiB`), with a conservative floor of **5.38 EiB**.
+Through December 10, 2026 (with 21 days left in the year), teams running DBLab have created more than **496k clones and instant resets**. Multi-terabyte CI databases drive the total to an estimated **6.64 EiB** (`1 exbibyte = 1,048,576 TiB`), with a conservative floor of **5.38 EiB**.
 
 <BlogFigure
   n={1}
   src="/assets/blog/20261210-dblab-5-and-dblab-cloud-fig1-virtual-data.png"
   darkSrc="/assets/blog/20261210-dblab-5-and-dblab-cloud-fig1-virtual-data-dark.png"
-  alt="Cumulative global virtual Postgres data branched on DBLab from 2020 to 2026 (in progress, 21 days left), rising from 0.2 PiB in 2020 to an estimated 6.64 EiB in 2026 YTD on a linear 0-based Y-axis"
+  alt="Cumulative global virtual Postgres data branched on DBLab from 2020 to 2026 YTD, rising from 0.2 PiB in 2020 to an estimated 6.64 EiB in 2026 on a linear 0-based Y-axis"
 >
 
-**Estimated cumulative global virtual Postgres data branched (2020-2026*).** `*2026` covers YTD through Dec 10 (21 days left). Console-managed instances use reported logical `dataSize`; non-Console opt-in telemetry instances (`data_used`) are scaled using the audited `2.82x` median Console ZFS ratio (`5.38 EiB` floor at `1.60x`), excluding unmatched telemetry clones and air-gapped deployments.
+**Estimated cumulative virtual Postgres data branched, 2020-2026 (2026 through Dec 10).** Console servers report logical `dataSize`. For opt-in telemetry servers we scale `data_used` by the median Console ZFS ratio (`2.82x`). The floor of `5.38 EiB` uses `1.60x`. Unmatched telemetry clones and air-gapped deployments are excluded.
 
 </BlogFigure>
 
@@ -64,16 +64,18 @@ Most database setups still force those five agents onto one shared staging Postg
 git worktree add ../wt-feat-billing -b feat-billing
 npx pgai dblab branch create feat-billing --org "$ORG" --project "$PROJECT" --base-branch main
 
-# Create a clone with 3 Postgres 18 subclones and an initial savepoint in one command
+# Create a clone with 3 Postgres 18+ subclones and an initial Savepoint
 PGAI_CLONE_DB_PASSWORD="$CLONE_PASS" npx pgai dblab clone create \
   --org "$ORG" --project "$PROJECT" --db-user tester --id wt-feat-billing --branch feat-billing \
   --subclones 3 --savepoint before-migration
 
-# Rewind the clone back to the savepoint in place under the same DSN
+# Rewind the clone to the Savepoint under the same DSN (all 3 subclones rewind together)
 npx pgai dblab savepoint rewind wt-feat-billing --name before-migration --org "$ORG" --project "$PROJECT"
 ```
 
-DBLab gives each coding agent an isolated, full-size Postgres branch in seconds. A new branch takes almost no extra space: 10 parallel branches of a 1 TiB database share unchanged blocks via ZFS copy-on-write, so disk usage is 1 TiB plus the blocks each branch changes. A table rewrite costs that table's size, in that branch only. An agent can run a risky `ALTER TABLE`, check lock modes and `EXPLAIN (ANALYZE, BUFFERS)` plans on production-like data, rewind its clone to a previous savepoint, and iterate until the migration is safe.
+Savepoints and Postgres 18+ subclones are explained below.
+
+DBLab gives each coding agent its own full-size Postgres clone in seconds. Clones share unchanged blocks on the same ZFS pool, so additional storage depends on writes, WAL, and retained snapshots. A table rewrite costs the size of that table and its indexes, plus the WAL it generates, in that clone only. An agent can run a risky `ALTER TABLE`, check lock modes and query plans on full-size data, Rewind its clone to a Savepoint, and iterate until the migration is safe.
 
 <BlogFigure
   n={2}
@@ -81,33 +83,33 @@ DBLab gives each coding agent an isolated, full-size Postgres branch in seconds.
   alt="DBLab 5 Create clone form beside the live CLI and Agent preview panel showing copy-ready npx pgai dblab clone create, subclone create, and clone status commands"
 >
 
-**Create clone with live CLI & Agent preview.** Every core DBLab 5 screen generates copy-ready `npx pgai dblab` commands as you edit the form, so humans and coding agents move between UI and terminal without losing context.
+**Create clone with live CLI & Agent preview.** Every core DBLab 5 screen generates copy-ready `npx pgai dblab` commands as you edit the form. Copy the command to a terminal or pass it to an agent.
 
 </BlogFigure>
 
 ## DBLab vs. Aurora branching
 
-Aurora has offered fast storage cloning since 2017 and recently added Aurora PostgreSQL database branching in preview. If you run Postgres outside Aurora, or if you need fast in-place resets for CI and AI agents, the differences matter quickly:
+Aurora has offered fast storage cloning since 2017 and recently added Aurora PostgreSQL database branching in preview. The main differences:
 
-- **O(1) economics for both compute and storage:** In Aurora branching, every branch spins up a separate database instance (Serverless v2 scales to zero when idle, while active branches each consume their own compute). With [DBLab Engine](/products/dblab_engine), all clones share one server's fixed compute and ZFS storage pool ([O(1) economics](/blog/20250721-dblab-engine-4-0-released)), and Postgres 18+ **subclones** share one container and buffer pool too. That trades strict CPU/IOPS isolation for much lower fixed cost across many parallel agents (use `EXPLAIN (ANALYZE, BUFFERS)` for deterministic plan checks).
-- **Works with any Postgres:** DBLab runs against Amazon RDS, Aurora, Supabase, Google Cloud SQL, ClickHouse Managed Postgres, and self-hosted Postgres 14-19. You do not need to move to a proprietary storage engine to branch your database.
-- **In-place resets and savepoints:** Create, branch, take on-demand savepoints, and rewind CoW clones on a single server in seconds, keeping the same host and port for agent loops and CI jobs.
+- **Fixed cost for many clones:** In Aurora branching, every branch runs its own database instance (Serverless v2 scales an idle branch to zero, while each active branch consumes its own compute). With [DBLab Engine](/products/dblab_engine), all clones share one server's fixed compute and ZFS pool ([O(1) economics](/blog/20250721-dblab-engine-4-0-released)), and Postgres 18+ **subclones** share one Postgres instance too. That trades CPU and IOPS isolation for fixed cost across many parallel agents. Use `EXPLAIN` to compare plan shape (with matching `effective_cache_size` and planner settings), and run `EXPLAIN (ANALYZE, BUFFERS)` on a dedicated clone when measuring execution.
+- **Works with managed and self-hosted Postgres:** DBLab runs against Amazon RDS, Aurora, Supabase, Google Cloud SQL, ClickHouse Managed Postgres, and self-hosted Postgres 14-19. You do not need to move to a proprietary storage engine to branch your database.
+- **In-place reset and Rewind:** Reset a clone or Rewind it to a Savepoint in seconds. Host and port stay the same, which fits agent loops and CI jobs.
 - **Open-source core:** DBLab Engine is Apache 2.0. Run it managed in DBLab Cloud or self-host it inside your own infrastructure.
 
 For a deeper breakdown, see our [DBLab vs. Aurora cloning and branching comparison](/compare/dblab-vs-aurora-cloning).
 
 ## What is new in DBLab 5
 
-DBLab 5 (beta) packs Postgres branching, verification, and SQL optimization into a single Go binary (`dblab-server`), built for both engineers and AI coding agents:
+DBLab 5 (beta) ships as one Go binary, `dblab-server`. What is new:
 
-- **Savepoints and Rewind:** Snapshots on demand are now called **Savepoints**. Take a named savepoint before a risky step, diff schema and data, and **Rewind** the clone back in place under the same host, port, and credentials (Postgres restarts, so clients simply reconnect).
-- **Postgres 18+ subclones:** Create isolated databases inside a single running clone for parallel test workers or coding agents -- sharing one Postgres container and buffer pool to save RAM.
-- **Continuous CDC with DDL capture:** Stream live changes from RDS, Aurora, Supabase, Cloud SQL, or self-hosted Postgres over logical replication, capturing `ALTER TABLE` and `CREATE TABLE` via source event triggers with no C extensions required.
-- **Unified "green zone" PII masking:** One GitOps YAML policy masks data in flight during both initial sync and live CDC, keeping raw PII off the DBLab disk. Optional `fail_closed` quarantine holds newly added unmasked columns until approved (alongside the default `auto_obfuscate` mode).
-- **Git-like `push` and `pull` with macOS support:** Pull a masked `<100 GiB` database from a remote Linux server to Apple Silicon macOS (Colima), run parallel `git worktree` branches locally, and push snapshots back when ready.
-- **Built-in Joe and MCP:** Run cold and warm `EXPLAIN (ANALYZE, BUFFERS)` passes and `CREATE INDEX` experiments through 18 DBLab and Joe MCP tools.
-- **In-place major-version upgrades with version skip + full Postgres 19 support:** Upgrade an existing thin clone across up to 4 Postgres major versions in one step (for example, PG 15 to PG 19) with automatic rollback on failure. Test `pg_upgrade`, extensions, and query plans on production-sized data ([clone upgrade guide](/docs/dblab-howtos/cloning/clone-upgrade)), or pin exact minor versions for bug reproduction.
-- **Modernized UI, API, and CLI:** One clean top-level navigation in standalone CE and PostgresAI Console (DBLab `< 5.0` stays untouched), copy-ready Agent/CLI snippets beside every workflow, a 104-operation REST API ([API reference](/docs/reference-guides/database-lab-engine-api-reference)), and `dblab` / `npx pgai dblab` CLI ([CLI reference](/docs/reference-guides/dblab-client-cli-reference), [UI docs](/docs/database-lab/user-interface)).
+- **Savepoints and Rewind:** A Savepoint is a named ZFS snapshot of a clone taken on demand. It has no relation to SQL `SAVEPOINT`, and Rewind restores the clone snapshot rather than running `pg_rewind`. Take a Savepoint before a risky step, inspect schema and data changes, and Rewind the clone in place under the same host, port, and credentials (Postgres restarts, so clients reconnect).
+- **Postgres 18+ subclones:** Create several databases inside one regular DBLab clone for parallel test workers or coding agents. Because they run inside one Postgres instance, 10 subclones use less RAM than 10 regular clones.
+- **Continuous CDC with DDL capture:** Stream row changes over logical replication (`pgoutput`) and capture DDL via source event triggers (falling back to `catalog_diff` where managed providers restrict event triggers), with no additional C extension required.
+- **In-flight masking policy:** One YAML masking policy covers both the initial copy and live CDC, masking configured columns in memory before writing to the DBLab target. For newly added unmapped columns, `auto_obfuscate` generates a rule by default, while optional `fail_closed` blocks snapshot promotion until reviewed.
+- **Git-like `push` and `pull` with macOS support:** Pull a masked snapshot from a compatible ARM64 Linux DBLab server to an Apple Silicon Mac running Colima, run parallel `git worktree` clones locally, and push snapshots back when ready. Both servers must pass architecture, Postgres version, collation, and ZFS compatibility checks.
+- **Built-in Joe and MCP:** Run `EXPLAIN (ANALYZE, BUFFERS)` passes and `CREATE INDEX` experiments through 18 DBLab and Joe MCP tools.
+- **In-place major-version upgrades:** Upgrade a regular DBLab clone across up to 4 Postgres major versions in one step (for example, Postgres 14 to Postgres 18; Postgres 19 version detection is included in the beta, while shipped upgrade configs currently target up to Postgres 18). If an upgrade fails, DBLab restarts the original cluster when possible; otherwise it rebuilds the clone from its origin snapshot, discarding changes since clone creation. Rewind cannot cross a major-version upgrade. See the [clone upgrade guide](/docs/dblab-howtos/cloning/clone-upgrade).
+- **New UI, API, and CLI:** One navigation bar across standalone CE and PostgresAI Console (DBLab `< 5.0` stays untouched), copy-ready Agent/CLI snippets beside every workflow, a 104-operation REST API ([API reference](/docs/reference-guides/database-lab-engine-api-reference)), and `dblab` / `npx pgai dblab` CLI ([CLI reference](/docs/reference-guides/dblab-client-cli-reference), [UI docs](/docs/database-lab/user-interface)).
 
 <BlogFigure
   n={3}
@@ -121,50 +123,53 @@ DBLab 5 (beta) packs Postgres branching, verification, and SQL optimization into
 
 ## Regular DBLab clones vs. Postgres 18+ subclones
 
-Both regular DBLab clones and Postgres 18+ subclones are copy-on-write (CoW) clones, just at different layers. Postgres 18 added `file_copy_method = clone` (used with `CREATE DATABASE ... STRATEGY = FILE_COPY`), which copies a database fast using filesystem block cloning. As Radim Marek explains in [How PostgreSQL branching works](https://boringsql.com/posts/how-postgresql-branching/), it cannot branch a live database on its own because Postgres blocks `CREATE DATABASE ... TEMPLATE` if even one session is connected.
+Regular DBLab clones and Postgres 18+ subclones both rely on copy-on-write (CoW) on ZFS (when OpenZFS block cloning is enabled), at different layers. A regular DBLab clone is a ZFS clone of a snapshot covering the whole data directory. A subclone is a copy of one database inside a regular clone.
+
+Postgres 18 added `file_copy_method = clone`; with it, `CREATE DATABASE ... STRATEGY = FILE_COPY` asks the filesystem to clone file blocks instead of copying bytes. As Radim Marek explains in [How PostgreSQL branching works](https://boringsql.com/posts/how-postgresql-branching/), this feature alone cannot branch a live database because `CREATE DATABASE ... TEMPLATE` fails while any other session is connected to the template database.
 
 DBLab 5 combines both layers:
 
-- **Regular DBLab clones (ZFS):** Each clone is its own physical Postgres instance with its own `shared_buffers` (usually kept small -- fortunately, `shared_buffers` does not affect query planner behavior). That gives every clone an independent lifecycle, including its own Savepoints, Rewind, resets, and in-place major-version upgrades to check for plan flips.
-- **Postgres 18+ subclones:** Multiple logical databases created inside a single physical Postgres instance (one DBLab clone, where nothing is connected to the template database). Running 1 regular clone with 10 subclones inside uses far less RAM than running 10 regular clones. The tradeoff is shared lifecycle: a clone reset, Savepoint, or Rewind affects every subclone inside that clone together.
+- **Regular DBLab clones:** Each clone runs its own Postgres instance with its own `shared_buffers` and WAL. We usually keep `shared_buffers` small on clones; for index scan costing, the planner estimates cache capacity from `effective_cache_size`, so plans match production when `effective_cache_size`, other planner settings, and table statistics match. Each clone has an independent lifecycle: its own Savepoints, Rewind, resets, and in-place major-version upgrades.
+- **Postgres 18+ subclones:** Multiple databases created inside one regular DBLab clone from a dedicated template database with `ALLOW_CONNECTIONS = false`. Running 1 regular clone with 10 subclones saves RAM by running one Postgres instance (one `shared_buffers` allocation and one set of background processes; PostgreSQL's `BufferTag` includes `dbOid`, so cached pages are not shared across databases). Note that `STRATEGY = FILE_COPY` forces two checkpoints (before and after copying). You can reset individual subclones independently (`POST /clone/{id}/subclones/{db}/reset`), while a parent clone reset, Savepoint, or Rewind applies to all subclones in that clone together.
 
 **Rule of thumb:**
-- Use **separate DBLab clones** when different engineers work in parallel, when you need to upgrade a clone to compare major-version behavior, or when an agent needs independent Savepoints and Rewind.
-- Use **subclones** when one engineer runs multiple parallel agents or test workers that do not need independent Savepoints or resets.
+- Use **separate regular DBLab clones** when different engineers work in parallel, when you need an in-place major-version upgrade, or when an agent needs independent Savepoints and Rewind.
+- Use **subclones** for parallel workers that need independent databases and individual resets while sharing one Postgres instance and its Savepoints.
 
 <BlogFigure
   n={4}
-  src="/assets/blog/20261211-dblab-5-v4-fig4-savepoints-subclones.png"
-  alt="DBLab 5 inline Savepoints and Rewind panel above PG18 Subclones showing 3 ready databases (db_1, db_2, db_3) with Copy DSN, Reset, and Delete buttons"
+  src="/assets/blog/20261211-dblab-5-v7-clones-vs-subclones.png"
+  variants
+  alt="Two-panel architecture diagram comparing regular DBLab clones (separate Postgres instances on a shared ZFS pool) with Postgres 18+ subclones (databases db_1 to db_10 inside one clone container using file_copy_method = clone)"
 >
 
-**Savepoints and Postgres 18+ subclones in one view.** Save a clone state before a risky migration, rewind in place under the same DSN, or create isolated PG 18+ subclones (`db_1`, `db_2`, `db_3`) inside the same Postgres container.
+**Regular DBLab clones vs. Postgres 18+ subclones.** Each regular clone runs its own Postgres instance with its own `shared_buffers`, WAL, Savepoints, and Rewind. Subclones are separate databases (`db_1` through `db_10`) created inside one regular clone from a locked template database (`ALLOW_CONNECTIONS = false`). Individual subclones can reset independently, while parent clone Savepoints, Rewind, and resets apply to all subclones together.
 
 </BlogFigure>
 
-## Continuous CDC and PII-free DBLab
+## Continuous CDC with in-flight masking
 
-DBLab 5 streams live production changes over logical replication with event-trigger DDL capture, while applying one GitOps masking YAML policy in flight across both initial sync and ongoing CDC.
+DBLab 5 runs the initial copy from an exported consistent snapshot (writing masked rows via `COPY`) and streams ongoing row changes over logical replication (`pgoutput`). Because `pgoutput` does not carry DDL, source event triggers emit logical messages (`pg_logical_emit_message`) and DBLab reconciles schema changes (falling back to `catalog_diff` where managed providers restrict event triggers), with no additional C extension required.
+
+One YAML masking policy applies deterministic transforms (`format_preserving_email`, `redact`, `salted_hash`) in memory before writing configured columns to the DBLab target across both initial copy and live CDC. Check `provenance.masking_policy_sha` in `GET /cdc/status` for the active CDC policy. For newly added unmapped columns, `auto_obfuscate` generates a rule by default; optional `fail_closed` blocks snapshot promotion until reviewed. CDC updates the target database, while ZFS snapshots capture immutable point-in-time states for clones.
 
 <BlogFigure
   n={5}
-  src="/assets/blog/20261211-dblab-5-v4-fig5-cdc-ddl-quarantine.png"
-  alt="DBLab 5 Logical replication and slot health dashboard showing replicating state, sub-second lag, event_trigger DDL capture, and fail_closed PII quarantine approval queue"
+  src="/assets/blog/20261211-dblab-5-v7-cdc-masking.png"
+  variants
+  alt="Four-step pipeline diagram: source Postgres sends initial snapshot copy and pgoutput DML row data through YAML masking rules in dblab-server memory, while event-trigger or catalog_diff schema changes go through DDL reconciliation and the new-column policy (auto_obfuscate or fail_closed promotion hold) before writing to the masked DBLab target database and immutable ZFS snapshots for DBLab clones"
 >
 
-**Continuous CDC with DDL capture and PII quarantine.** Track sub-second logical replication lag, slot health, and `event_trigger` DDL capture, while optional `fail_closed` drift policy holds newly added unmasked columns before snapshot promotion.
+**Continuous CDC with in-flight masking.** Row data (initial copy and `pgoutput` DML) passes through YAML masking rules in `dblab-server` memory, while schema changes (event-trigger messages or `catalog_diff`) go through DDL reconciliation and the new-column policy (`auto_obfuscate` or `fail_closed` promotion hold). New ZFS snapshots capture immutable point-in-time states for regular clones.
 
 </BlogFigure>
 
-<BlogFigure
-  n={6}
-  src="/assets/blog/20261211-dblab-5-v4-fig6-masking-yaml.png"
-  alt="DBLab 5 Unified PII Masking and Subsetting panel showing GitOps masking YAML with fail_closed policy and format_preserving_email transform alongside Validate YAML, Discover PII columns, and Plan FK subset buttons"
->
+**Limits to keep in mind:**
 
-**Unified GitOps masking and subsetting.** Validate deterministic masking rules (`format_preserving_email`, `redact`, `salted_hash`), auto-discover unmasked PII columns, and compute FK-closed subsetting plans from one YAML policy.
-
-</BlogFigure>
+- Masking works per configured column: unmapped existing columns, free text, or `jsonb` values pass through unless covered by rules (validate coverage before sharing clones).
+- Deterministic transforms produce pseudonymized data: keep the salt out of git and keep access controls on clones.
+- Applies to logical mode (physical mode copies data files as they are). An initial logical copy omits source bloat (though ongoing CDC can accumulate dead tuples over time), and transforms like `redact` change column value distributions.
+- Adding a rule for an already-synced column requires a resync for new snapshots.
 
 ## DBLab Cloud (beta)
 
@@ -174,19 +179,20 @@ Every clone on a server shares one storage pool, so you pay for one base copy pl
 
 ## Beta notes and upgrade path
 
-DBLab Engine `v5.0.0-beta.1` and DBLab Cloud are in **public beta** today. Some experimental features, CLI flags, API endpoints, and UI labels may change before release candidates and final `v5.0.0`.
+DBLab Engine `v5.0.0-beta.0` and DBLab Cloud are in **public beta** today. Some experimental features, CLI flags, API endpoints, and UI labels may change before release candidates and final `v5.0.0`.
 
-- **Drop-in upgrade from ZFS-based DBLab 4.x:** Existing ZFS DBLab 4.x configurations continue to work in DBLab 5 (LVM support is removed in v5).
-- **Masking validation:** Validate masking YAML with `POST /masking/validate` and verify masked output on a test clone before pointing a policy at regulated production data.
-- **OpenZFS version for PG 18+ subclones:** Subclones are disabled automatically on hosts running OpenZFS `< 2.2.4` (upgrade OpenZFS to `>= 2.2.4` with block cloning enabled, or run Ubuntu 26.04 with `zfs-2.4.1`).
+- **Upgrade from ZFS-based DBLab 4.2.2:** We tested upgrading ZFS-based DBLab `4.2.2` servers to DBLab 5 (LVM support is removed in v5). Back up your configuration and metadata before upgrading.
+- **Masking validation:** Validate your masking policy with `POST /masking/validate` and verify masked output on a test clone before pointing a policy at regulated production data.
+- **CDC footprint on the source:** CDC requires `wal_level = logical`, a publication, and a logical replication slot. The slot retains WAL while DBLab is down or behind, so set `max_slot_wal_keep_size` and monitor slot lag. Tables need a primary key or replica identity for `UPDATE` and `DELETE`.
+- **OpenZFS for Postgres 18+ subclones:** DBLab requires OpenZFS `>= 2.2.4` and `feature@block_cloning` enabled or active on the pool. Check that `zfs_bclone_enabled=1` on Linux; if it is disabled, DBLab warns that subclones can fall back to full copies.
 - **Cloud `push` and `pull`:** `push` and `pull` sync is not supported in DBLab Cloud yet.
 
 ## Try it today
 
 1. Create your organization and launch a DBLab Cloud server at [console.postgres.ai/addorg](https://console.postgres.ai/addorg).
-2. Run `npx pgai skills` to equip your coding agent with Postgres guardrails and DBLab workflows.
+2. Run `npx pgai skills` to give your coding agent the Postgres skills and DBLab workflows.
 3. Compare tiers and storage options at [/pricing#dblab-pricing](/pricing#dblab-pricing).
 
-Have ideas, edge cases, or feedback on DBLab 5 beta or DBLab Cloud? Reach out to us at [contact@postgres.ai](mailto:contact@postgres.ai).
+Send feedback and bug reports on the beta to [contact@postgres.ai](mailto:contact@postgres.ai).
 
 </div>
