@@ -33,6 +33,15 @@ This article discusses what subtransactions are, how to create them, and how wid
 
 <aside className="article-corrections" aria-label="Article corrections">
 
+<details open>
+<summary>Follow-up clarification on <time dateTime="2026-12-12">2026-12-12</time>: Benchmark prerequisites and version boundaries</summary>
+
+Added the logical-WAL prerequisite for the three-savepoint standby scenario, distinguished wait samples from simultaneous sessions, and documented explicit top-level XID allocation. The 32-buffer calculation and watch timing are historical; PostgreSQL 17 cache sizing/row naming and newer POSIX psql timing need different checks. Transaction splitting must preserve application atomicity.
+
+Earlier “Removed” excerpts are a historical correction record, not current advice or instructions to execute. These edits do not constitute a new benchmark or a new pgTrue grade; the live report remains linked below.
+
+</details>
+
 <details>
 <summary>1 correction made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -232,7 +241,7 @@ One may assume that many applications that use PL/pgSQL or PL/Python functions u
 
 ## Problem 1: XID growth
 
-One of the basic issues with subtransactions is that they increment XID – the global transaction ID. As with regular transactions, this happens only if there is some modifying work – but if there are multiple nested subtransactions, all of them get their own XID assigned, even if a single modification happened inside the inneter-most of them.
+One of the basic issues with subtransactions is that they increment XID – the global transaction ID. Writes normally trigger assignment; when a write occurs in a nested subtransaction, its unassigned ancestors also receive XIDs. Explicit requests such as `pg_current_xact_id()` (or the older `txid_current()`) can assign a **top-level** XID without a write, but do not assign one to every open savepoint. Use `pg_current_xact_id_if_assigned()` for passive inspection on PostgreSQL 13+; requesting an XID changes consumption.
 
 Let's see, in a database where no activity is happening:
 
@@ -332,7 +341,7 @@ In the same GitLab issue, you can find the following additional information:
 
 - Does `RELEASE SAVEPOINT` prevent overflowing `PGPROC_MAX_CACHED_SUBXIDS`? No. Even though our earlier benchmark with `RELEASE SAVEPOINT` showed no measurable slowdown up to 100 savepoints, `RELEASE SAVEPOINT` does not free slots in the 64-entry `PGPROC` subxid cache for subtransactions that received an XID. Once a subtransaction gets an XID, `CommitSubTransaction()` passes that XID up to its parent (`AtSubCommit_childXids()` in `xact.c`), and the backend keeps advertising it as a non-aborted child until the top-level transaction ends. Assigning a 65th non-aborted child XID inside the same top-level transaction sets `overflowed = true` (`varsup.c`), even at nesting depth 1. Only subtransactions that never receive an XID (because they perform no writes) avoid using a cache slot.
 
-Verdict: when using subtransactions, avoid accumulating more than `PGPROC_MAX_CACHED_SUBXIDS` (64 by default) non-aborted subtransactions with assigned XIDs in a single top-level transaction, regardless of nesting depth or `RELEASE SAVEPOINT`. Instead of relying on `RELEASE SAVEPOINT`, split large transactions or remove subtransactions from hot paths. ORM users may want to log or monitor transactions that create many subtransactions.
+Verdict: when using subtransactions, avoid accumulating more than `PGPROC_MAX_CACHED_SUBXIDS` (64 by default) non-aborted subtransactions with assigned XIDs in a single top-level transaction, regardless of nesting depth or `RELEASE SAVEPOINT`. Instead of relying on `RELEASE SAVEPOINT`, consider splitting large transactions or removing subtransactions from hot paths **only after verifying that the change preserves required atomicity, rollback/error handling, and retry semantics**. If the work must commit atomically, do not split it merely to stay under this threshold; redesign and test the workload. Staying below 64 child XIDs is not a guarantee against the standby/SLRU problem discussed below. ORM users may want to log or monitor transactions that create many subtransactions.
 
 ## Problem 3: unexpected use of Multixact IDs
 
@@ -390,6 +399,8 @@ To reproduce the problem, we need at least two PostgreSQL servers working as pri
 
 The database for tests was a standard pgbench-generated database with scale factor 1 (`-s 1`).
 
+**Reproduction prerequisite (PostgreSQL 14beta3):** use isolated primary/standby test instances, not a production service. Record `SHOW wal_level` on the primary. The three-child workload below needs the logical-WAL assignment path (`wal_level = logical`, configured before starting the test instance) for the mechanism described here: it can emit an assignment record before 64 child XIDs when the top-level XID has not yet been logged. Under default `wal_level = replica`, three children alone do not meet the 64-unreported-child threshold. Verify `XLOG_XACT_ASSIGNMENT` records and their replay before attributing a slowdown to this path; replay can advance `lastOverflowedXid` only when the replayed maximum XID is newer. See PostgreSQL 14beta3 [`AssignTransactionId`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/access/transam/xact.c) and [`ProcArrayApplyXidAssignment`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/storage/ipc/procarray.c). This clarifies the mechanism, not proof that the historical run used a particular unrecorded setting; its configuration and performance have not been remeasured here.
+
 On the primary, I run two types of workload:
 
 1. a constant stream of transactions that include 3 SAVEPOINTs and a single UPDATE of one of 10,000 rows, executed using pgbench and a custom workload file:
@@ -410,10 +421,12 @@ On the primary, I run two types of workload:
      2>&1 | ts | tee -a updates_with_savepoints.log
    ```
 
-2. in a separate psql session, 5-minute transactions not doing anything except obtaining the next XID, with 5-minute breaks after it:
+2. in a separate **psql 14beta3** session, 5-minute transactions not doing anything except obtaining the next XID, with 5-minute breaks after it:
    ```sql
    select txid_current(), pg_sleep_for('5 minutes') \watch 300
    ```
+
+   This is historical client behavior: psql 14beta3 sleeps after the query. On POSIX psql 15 builds using the repeating timer, the query consumes the watch interval, so use `\watch 600` for roughly five minutes running and five minutes resting. Verify actual start/end timestamps and the **client** version; the server version does not determine `\watch` scheduling.
 
 On the standby, I used pgbench, selecting one of 10,000 rows (same that are being UPDATEd on the primary):
 
@@ -450,8 +463,8 @@ The following symptoms were observed:
 - performance degrades very fast, basically making the standby unusable
 - the degradation on the standby lasts until the end of the long-lasting transaction on the primary; once that transaction ends, the performance on standby recovers quickly
 - neither CPU nor disk IO is saturated during the problem; moreover, CPU utilization even drops
-- the `pg_stat_slru` (available in PostgreSQL 13 and newer) shows enormous numbers of block hits and reads in the `Subtrans` row)
-- the growing number of active sessions on standbys spending time on the `SubtransSLRU` wait event (in Postgres 12 and older: `SubtransControlLock`):
+- the historical `pg_stat_slru` output (view available in PostgreSQL 13+) shows many block hits and reads in the `Subtrans` row. PostgreSQL 17 names that row `subtransaction`; inspect the names on your release and compare counter deltas over equal windows, not lifetime totals
+- many collected wait samples on the standby fall under `SubtransSLRU` (in Postgres 12 and older: `SubtransControlLock`). The sums below are repeated samples across backends, **not counts of simultaneous sessions**. Measure concurrency separately from per-observation backend identities/timestamps (for example with `pg_stat_activity`); compare profiles over equal sampling windows:
 
   ```
   When primary has a long-running tx:   Without long-running tx:
@@ -515,7 +528,7 @@ What's happening here? The workload on the primary issues UPDATEs in transaction
 #define NUM_SUBTRANS_BUFFERS	32
 ```
 
-The default buffer size is 8 [KiB](https://en.wikipedia.org/wiki/Byte#Multiple-byte_units), and each XID is 4 bytes, so this gives us `32 * 8 * 1024 / 4 = 65536`. The mechanism of filling the Subtrans SLRU can be found in [`subtrans.c`](https://github.com/postgres/postgres/blob/a00c138b78521b9bc68b480490a8d601ecdeb816/src/backend/access/transam/subtrans.c#L51-L55):
+For the historical PostgreSQL 14beta3 build, the default buffer size is 8 [KiB](https://en.wikipedia.org/wiki/Byte#Multiple-byte_units), and each XID is 4 bytes, so this gives us `32 * 8 * 1024 / 4 = 65536`. This fixed 32-page sizing is not universal: PostgreSQL 17 introduces [`subtransaction_buffers`](https://www.postgresql.org/docs/17/runtime-config-resource.html#GUC-SUBTRANSACTION-BUFFERS). Its automatic size is `shared_buffers / 512`, bounded to 16–1,024 blocks. Check `SHOW subtransaction_buffers` and `SHOW block_size` on PostgreSQL 17+ before estimating capacity; this shared SLRU is separate from the 64-entry per-backend subxid cache. The mechanism of filling the Subtrans SLRU can be found in [`subtrans.c`](https://github.com/postgres/postgres/blob/a00c138b78521b9bc68b480490a8d601ecdeb816/src/backend/access/transam/subtrans.c#L51-L55):
 
 ```C
 /* We need four bytes per xact */

@@ -37,11 +37,20 @@ Learn more about the Database Lab Engine and sign up for an account at [https://
 
 ## Database Lab Engine 2.2.0
 
-Database Lab Engine (DLE) 2.2.0 further improves support for both types of PostgreSQL data directory initialization and synchronization: “physical” and “logical”. Particularly, for the “logical” type (which is useful for managed cloud PostgreSQL such as Amazon RDS users), it is now possible to set up multiple disks or disk arrays and automate data retrieval on a schedule. DLE rotates inactive pools without interrupting running clones -- note that DLE skips both the active pool and any inactive pool with running clones (logging a skip without returning an error if no eligible pool is free), so keep at least one inactive pool free of clones and monitor the timestamp of the latest successful refresh.
+Database Lab Engine (DLE) 2.2.0 further improves support for both types of PostgreSQL data directory initialization and synchronization: “physical” and “logical”. Particularly, for the “logical” type (which is useful for managed cloud PostgreSQL such as Amazon RDS users), it is now possible to set up multiple disks or disk arrays and automate data retrieval on a schedule. DLE skips the active pool and inactive pools whose storage manager **reports** running clones, logging a skip without returning an error if no eligible pool is free. This is not an unconditional guarantee for DLE 2.2.0 on LVM: its clone inventory can miss existing snapshots when the volume-group and origin logical-volume names differ. Before scheduling LVM pool rotation, independently verify snapshot origins and reconcile every existing clone with the inventory; do not refresh a pool whose occupancy is uncertain. Keep a verified-empty inactive pool available and monitor the latest successful refresh timestamp. See the version-pinned [LVM inventory implementation](https://github.com/postgres-ai/database-lab-engine/blob/e01f970c8becc62d9a52ffbcc99347b02ade855b/pkg/services/provision/thinclones/lvm/lvmanager.go) and [pool selection](https://github.com/postgres-ai/database-lab-engine/blob/e01f970c8becc62d9a52ffbcc99347b02ade855b/pkg/services/provision/pool/pool_manager.go).
 
 <!--truncate-->
 
 <aside className="article-corrections" aria-label="Article corrections">
+
+<details open>
+<summary>Follow-up clarification on <time dateTime="2026-12-12">2026-12-12</time>: LVM pool inventory and plan-comparison limits</summary>
+
+Qualified DLE 2.2.0 pool rotation by the storage manager's clone inventory; on LVM, independently verify snapshot origins before refresh. Added matching prepared-plan parameters/history to comparison prerequisites and the PostgreSQL 15+ `plpython3u` name. No refresh, clone mutation, or benchmark was run for this correction.
+
+Earlier “Removed” excerpts are a historical correction record, not current advice or instructions to execute. These edits do not constitute a new benchmark or a new pgTrue grade; the live report remains linked below.
+
+</details>
 
 <details open>
 <summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Apache license release boundary</summary>
@@ -87,7 +96,7 @@ Implied scheduled multi-pool refresh always cleans up the oldest data and produc
 
 **+ Added**
 
-Noted that DLE 2.2.0 skips the active pool and any pool with running clones, logging the skip and returning success without creating a new snapshot when no eligible pool is free. Keep an inactive pool free of clones and monitor the latest successful refresh timestamp.
+The earlier correction described the intended skip behavior. It depends on an accurate storage-manager inventory; the LVM qualification and independent occupancy check above supersede any unconditional claim that all running clones are detected. A skipped refresh can still return success, so monitor the latest successful snapshot timestamp.
 
 </div>
 </div>
@@ -210,17 +219,18 @@ Database Lab Engine links:
 - Execute the query on the clone
 - Return the resulting execution plan to the user
 
-The returned plan closely matches production in structure and data volumes when:
+For a meaningful comparison of plan structure and data volumes, verify all of the following; a matching plan is not guaranteed:
 
 - thin clones have the same data and statistics as production (at a specified point in time -- keep in mind that logical clones run `ANALYZE` after restore, where sampling differences can occasionally change plans),
-- the PostgreSQL planner configuration on clones matches production, and
+- the PostgreSQL version and planner configuration on clones match production,
+- parameter values, prepared-statement execution history, and generic/custom plan selection match the application (compare its `EXPLAIN EXECUTE` plan, not just an ad hoc literal query; see [PREPARE](https://www.postgresql.org/docs/13/sql-prepare.html)), and
 - the query is tested under a role with equivalent Row-Level Security (RLS) visibility (note that when DLE creates a restricted clone login, it transfers table ownership in that database, and PostgreSQL exempts table owners from RLS unless `FORCE ROW SECURITY` is enabled).
 
-Joe Bot users not only get reliable and risk-free information on how a query will be executed on production but also they can easily apply any changes to their own thin clones and see how query behavior is affected. For example, it is possible to add a new index and see if it actually helps to speed up the query.
+Joe Bot users can inspect how a query behaves on a clone without running it on production, and apply changes to that clone to compare behavior. The result is evidence for that clone and execution context, not a guarantee of production plans or timing. For example, it is possible to add a new index and see if it actually helps to speed up the query.
 
 One key aspect of Joe Bot, is the fact that users do not see the data directly, they only work with metadata. Therefore, teams without access to production data can be granted permissions to use this tool [1]
 
-The main change in Joe Bot 0.9.0 is improved security: in past versions, a DB superuser was used, and now a non-superuser role is used for all requests. Removing superuser status blocks creating untrusted language functions like `plpythonu` and removes default superuser bypasses, though non-superuser status alone does not guarantee blocking all outbound data paths: `COPY TO PROGRAM` depends on `pg_execute_server_program` membership, existing `plpythonu` functions depend on `EXECUTE` grants, `postgres_fdw` depends on local grants and user mappings, and `dblink` permits password-authenticated connections by non-superusers. Before granting bot access, review effective role memberships, callable functions, foreign mappings, and outbound firewall rules in addition to upgrading. All users are strongly recommended to upgrade as soon as possible.
+The main change in Joe Bot 0.9.0 is improved security: in past versions, a DB superuser was used, and now a non-superuser role is used for all requests. Removing superuser status blocks creating untrusted language functions like `plpythonu` (the historical name; PostgreSQL 15 removed it and `plpython2u`, leaving `plpython3u`) and removes default superuser bypasses, though non-superuser status alone does not guarantee blocking all outbound data paths: `COPY TO PROGRAM` depends on `pg_execute_server_program` membership, existing untrusted-language functions, including `plpython3u`, depend on `EXECUTE` grants, `postgres_fdw` depends on local grants and user mappings, and `dblink` permits password-authenticated connections by non-superusers. Before granting bot access, review effective role memberships, callable functions, foreign mappings, and outbound firewall rules in addition to upgrading. All users are strongly recommended to upgrade as soon as possible.
 
 Another major new feature is the production duration estimator, currently in an “experimental” state. This feature is intended to help users understand how long a specific operation - for example, an index creation operation - will actually take on the production database, which is likely to have a different physical infrastructure (for example a different filesystem, more RAM, and/or more CPU cores) than the thin clone running on the DLE. Read more: [“Query duration difference between Database Lab and production environments”](https://postgres.ai/docs/database-lab/timing-estimator). *(Update: this experimental feature was removed in DLE 3.4.0.)*
 
