@@ -546,4 +546,6 @@ These optimizations may help push throughput even higher and reduce the overhead
 
 Thanks to David Steele (pgBackRest creator) and Michael Christofides (pgMustard) for corrections and feedback on this article. Our discussion with David also inspired [PR #2693](https://github.com/pgbackrest/pgbackrest/pull/2693) adding native process priority support to pgBackRest.
 
+Further tool: for fast, writable full-size Postgres copies in development, CI, or migration testing without waiting for physical restores, see [DBLab Engine](/products/dblab_engine).
+
 [![pgTrue fact-check](https://pgtrue.postgres.ai/badge/9f32e744-4150-4ff0-a747-4aea251c27d2/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/9f32e744-4150-4ff0-a747-4aea251c27d2)

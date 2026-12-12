@@ -494,4 +494,6 @@ Socrates would be happy studying `max_locks_per_transaction`.
 
 If you know what's really going on here, please reach out -- I'd love to understand this fully!
 
+Further reading: see our published Postgres internals studies and empirical benchmark datasets in [PostgresAI Research Data & Benchmarks](/stats).
+
 [![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253e9-939a-7dc1-93c9-c19067851869/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253e9-939a-7dc1-93c9-c19067851869)

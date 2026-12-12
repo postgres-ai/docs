@@ -3,6 +3,7 @@ import Layout from '@theme/Layout'
 import { PageMetadata } from '@docusaurus/theme-common'
 import Link from '@docusaurus/Link'
 import useBaseUrl from '@docusaurus/useBaseUrl'
+import JsonLd, { SUPABASE_JSON_LD } from '@site/src/components/JsonLd'
 
 import {
   SupabaseMark,
@@ -308,6 +309,7 @@ export default function SupabaseLandingPage(): JSX.Element {
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
       </PageMetadata>
+      <JsonLd data={SUPABASE_JSON_LD} />
 
       <main className={styles.page}>
         {/* 1. Hero */}

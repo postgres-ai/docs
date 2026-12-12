@@ -47,7 +47,7 @@ Through December 10, 2026 (with 21 days left in the year), teams running DBLab h
   alt="Cumulative global virtual Postgres data branched on DBLab from 2020 to 2026 YTD, rising from 0.2 PiB in 2020 to an estimated 6.64 EiB in 2026 on a linear 0-based Y-axis"
 >
 
-**Estimated cumulative virtual Postgres data branched, 2020-2026 (through Dec 10, 2026).** Based on PostgresAI Console and DBLab telemetry; air-gapped deployments are excluded.
+**Estimated cumulative virtual Postgres data branched, 2020-2026 (through Dec 10, 2026).** Based on PostgresAI Console and DBLab telemetry (air-gapped deployments excluded); see the full dataset in [PostgresAI Research Data & Benchmarks](/stats).
 
 </BlogFigure>
 

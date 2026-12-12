@@ -244,4 +244,6 @@ If you have partitioned tables with indexes and see LWLock:LockManager waits, up
 
 Huge thanks to Tomas Vondra for implementing the optimization that landed in Postgres 18! He has an [excellent presentation about this work](https://youtube.com/watch?v=iCmUhS9XYI0) - highly recommend watching it.
 
+Further tool: track `LWLock:LockManager` waits and fast-path lock pressure continuously with [PostgresAI monitoring](/pricing).
+
 [![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253e9-1c2c-72b3-a252-6f280cb99d6d/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253e9-1c2c-72b3-a252-6f280cb99d6d)
