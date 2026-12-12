@@ -38,7 +38,7 @@ Start a DBLab Cloud server in [PostgresAI Console](https://console.postgres.ai/a
 
 We started building thin Postgres clones on ZFS in 2019, before "database branching" was a common term, and added named branches in DBLab 4.0. Back then, teams waited hours for multi-terabyte restores or tested schema changes against empty fixtures and hoped production would behave the same way.
 
-Through December 10, 2026 (with 21 days left in the year), teams running DBLab have created more than **496k clones and instant resets**. Multi-terabyte CI databases drive the total to an estimated **6.64 EiB** (`1 exbibyte = 1,048,576 TiB`), with a conservative floor of **5.38 EiB**.
+Through December 10, 2026 (with 21 days left in the year), teams running DBLab have created more than **496k clones and instant resets**, branching an estimated **6.64 EiB** of virtual Postgres data (`1 exbibyte = 1,048,576 TiB`).
 
 <BlogFigure
   n={1}
@@ -47,7 +47,7 @@ Through December 10, 2026 (with 21 days left in the year), teams running DBLab h
   alt="Cumulative global virtual Postgres data branched on DBLab from 2020 to 2026 YTD, rising from 0.2 PiB in 2020 to an estimated 6.64 EiB in 2026 on a linear 0-based Y-axis"
 >
 
-**Estimated cumulative virtual Postgres data branched, 2020-2026 (2026 through Dec 10).** Console servers report logical `dataSize`. For opt-in telemetry servers we scale `data_used` by the median Console ZFS ratio (`2.82x`). The floor of `5.38 EiB` uses `1.60x`. Unmatched telemetry clones and air-gapped deployments are excluded.
+**Estimated cumulative virtual Postgres data branched, 2020-2026 (through Dec 10, 2026).** Based on PostgresAI Console and DBLab telemetry; air-gapped deployments are excluded.
 
 </BlogFigure>
 
@@ -123,24 +123,26 @@ DBLab 5 (beta) ships as one Go binary, `dblab-server`. What is new:
 
 ## Regular DBLab clones vs. Postgres 18+ subclones
 
-Regular DBLab clones and Postgres 18+ subclones both rely on copy-on-write (CoW) on ZFS (when OpenZFS block cloning is enabled), at different layers. A regular DBLab clone is a ZFS clone of a snapshot covering the whole data directory. A subclone is a copy of one database inside a regular clone.
+By design, a regular DBLab clone is a [copy-on-write (CoW)](https://en.wikipedia.org/wiki/Copy-on-write) ZFS clone of a full database snapshot paired with a dedicated, properly configured Postgres container. Because all clones share one server, they have O(1) compute economics: creating an extra clone costs no extra money.
 
-Postgres 18 added `file_copy_method = clone`; with it, `CREATE DATABASE ... STRATEGY = FILE_COPY` asks the filesystem to clone file blocks instead of copying bytes. As Radim Marek explains in [How PostgreSQL branching works](https://boringsql.com/posts/how-postgresql-branching/), this feature alone cannot branch a live database because `CREATE DATABASE ... TEMPLATE` fails while any other session is connected to the template database.
+Each regular clone still runs its own Postgres instance and uses some memory, starting with its `shared_buffers`. That `shared_buffers` allocation is configurable and we usually keep it small by design (planner choices rely on `effective_cache_size` rather than `shared_buffers`), but server RAM is still finite. The big upside of a regular clone is full isolation: you can take on-demand snapshots (Savepoints), Rewind, or run an in-place major-version upgrade per clone -- unlike subclones, where snapshots and Rewind apply to the whole parent clone.
 
-DBLab 5 combines both layers:
+Postgres 18 added `file_copy_method = clone`, which lets `CREATE DATABASE ... STRATEGY = FILE_COPY` clone file blocks instead of copying bytes (when OpenZFS block cloning is enabled). As Radim Marek explains in [How PostgreSQL branching works](https://boringsql.com/posts/how-postgresql-branching/), this feature alone cannot branch a live database because `CREATE DATABASE ... TEMPLATE` fails while any session is connected to the template database.
 
-- **Regular DBLab clones:** Each clone runs its own Postgres instance with its own `shared_buffers` and WAL. We usually keep `shared_buffers` small on clones; for index scan costing, the planner estimates cache capacity from `effective_cache_size`, so plans match production when `effective_cache_size`, other planner settings, and table statistics match. Each clone has an independent lifecycle: its own Savepoints, Rewind, resets, and in-place major-version upgrades.
-- **Postgres 18+ subclones:** Multiple databases created inside one regular DBLab clone from a dedicated template database with `ALLOW_CONNECTIONS = false`. Running 1 regular clone with 10 subclones saves RAM by running one Postgres instance (one `shared_buffers` allocation and one set of background processes; PostgreSQL's `BufferTag` includes `dbOid`, so cached pages are not shared across databases). Note that `STRATEGY = FILE_COPY` forces two checkpoints (before and after copying). You can reset individual subclones independently (`POST /clone/{id}/subclones/{db}/reset`), while a parent clone reset, Savepoint, or Rewind applies to all subclones in that clone together.
+DBLab 5 combines both layers by letting you create **Postgres 18+ subclones** inside a regular DBLab clone from a locked template database (`ALLOW_CONNECTIONS = false`):
+
+- **Regular DBLab clones:** Separate Postgres instances on one ZFS pool. Each clone has its own `shared_buffers`, WAL, Savepoints, Rewind, resets, and in-place major-version upgrades.
+- **Postgres 18+ subclones:** Separate databases inside one regular clone. Running 1 regular clone with 10 subclones uses less RAM than 10 regular clones because they share one Postgres instance. You can reset an individual subclone on its own, while a parent clone Savepoint, Rewind, or reset applies to all subclones inside it together.
 
 **Rule of thumb:**
 - Use **separate regular DBLab clones** when different engineers work in parallel, when you need an in-place major-version upgrade, or when an agent needs independent Savepoints and Rewind.
-- Use **subclones** for parallel workers that need independent databases and individual resets while sharing one Postgres instance and its Savepoints.
+- Use **subclones** for parallel workers or agents that need separate databases and lower RAM overhead while sharing one Postgres instance and its Savepoints.
 
 <BlogFigure
   n={4}
-  src="/assets/blog/20261211-dblab-5-v7-clones-vs-subclones.png"
+  src="/assets/blog/20261211-dblab-5-v9-clones-vs-subclones.png"
   variants
-  alt="Two-panel architecture diagram comparing regular DBLab clones (separate Postgres instances on a shared ZFS pool) with Postgres 18+ subclones (databases db_1 to db_10 inside one clone container using file_copy_method = clone)"
+  alt="Two-panel architecture diagram comparing regular DBLab clones (separate Postgres instances with dedicated shared_buffers, WAL, Savepoints, and major upgrades over a shared ZFS base snapshot) with Postgres 18+ subclones (databases db_1 to db_10 created inside one clone from a locked template database using FILE_COPY and OpenZFS block cloning)"
 >
 
 **Regular DBLab clones vs. Postgres 18+ subclones.** Each regular clone runs its own Postgres instance with its own `shared_buffers`, WAL, Savepoints, and Rewind. Subclones are separate databases (`db_1` through `db_10`) created inside one regular clone from a locked template database (`ALLOW_CONNECTIONS = false`). Individual subclones can reset independently, while parent clone Savepoints, Rewind, and resets apply to all subclones together.
@@ -153,11 +155,13 @@ DBLab 5 runs the initial copy from an exported consistent snapshot (writing mask
 
 One YAML masking policy applies deterministic transforms (`format_preserving_email`, `redact`, `salted_hash`) in memory before writing configured columns to the DBLab target across both initial copy and live CDC. Check `provenance.masking_policy_sha` in `GET /cdc/status` for the active CDC policy. For newly added unmapped columns, `auto_obfuscate` generates a rule by default; optional `fail_closed` blocks snapshot promotion until reviewed. CDC updates the target database, while ZFS snapshots capture immutable point-in-time states for clones.
 
+In DBLab 3 and 4, snapshot-time masking (`queryPreprocessing`) ran SQL on the restored copy. Raw rows reached the DBLab disk first, and in-place `UPDATE` statements could leave original values in old row versions and WAL. With logical CDC in DBLab 5, `dblab-server` masks configured columns in memory before writing to the target Postgres database, so the target database, its WAL, ZFS snapshots, and clones receive only masked values for those columns. The transform runs in `dblab-server` because `pgoutput` cannot change column values and managed Postgres does not allow custom logical decoding output plugins. If raw data must stay inside your production network, run self-hosted DBLab inside that VPC over TLS and verify masking coverage before exporting snapshots or clones (in DBLab Cloud, rows pass through PostgresAI-hosted server memory during ingest).
+
 <BlogFigure
   n={5}
-  src="/assets/blog/20261211-dblab-5-v7-cdc-masking.png"
+  src="/assets/blog/20261211-dblab-5-v9-cdc-masking.png"
   variants
-  alt="Four-step pipeline diagram: source Postgres sends initial snapshot copy and pgoutput DML row data through YAML masking rules in dblab-server memory, while event-trigger or catalog_diff schema changes go through DDL reconciliation and the new-column policy (auto_obfuscate or fail_closed promotion hold) before writing to the masked DBLab target database and immutable ZFS snapshots for DBLab clones"
+  alt="Three-zone pipeline diagram comparing DBLab 3/4 disk preprocessing with DBLab 5 in-memory CDC masking: Source Postgres streams snapshot SELECT rows, pgoutput changes, and schema events into dblab-server for YAML row masking and new-column drift policy (auto_obfuscate or fail_closed promotion hold) before writing masked columns to the Target DB, immutable ZFS snapshots, and clones inside an optional self-hosted prod VPC boundary"
 >
 
 **Continuous CDC with in-flight masking.** Row data (initial copy and `pgoutput` DML) passes through YAML masking rules in `dblab-server` memory, while schema changes (event-trigger messages or `catalog_diff`) go through DDL reconciliation and the new-column policy (`auto_obfuscate` or `fail_closed` promotion hold). New ZFS snapshots capture immutable point-in-time states for regular clones.
