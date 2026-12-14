@@ -103,9 +103,9 @@ npx pgai@rc mcp install <client>
 
 In DBLab 5 pre-release, pass `--surface` to choose which tools the MCP client loads:
 
-- `--surface all`: all 35 tools (18 DBLab 5 and Joe tools plus 17 Console/monitoring tools).
+- `--surface all`: all 37 tools (18 DBLab 5 and Joe tools plus 19 Console/monitoring tools).
 - `--surface dblab`: only the 18 DBLab 5 and Joe tools (`dblab_*`, `joe_*`).
-- `--surface monitoring` (alias `pgai`, default when omitted): only the 17 Console and monitoring tools.
+- `--surface monitoring` (alias `pgai`, default when omitted): only the 19 Console and monitoring tools.
 
 ```bash
 npx pgai@beta mcp install claude-code --surface all
@@ -115,12 +115,13 @@ The installer writes `npx -y pgai mcp start --surface all`. No `pgai` build on n
 
 ## Verify installation
 
-After installation, restart your AI coding tool. The default PostgresAI MCP server exposes 17 Console and monitoring tools in five groups (and 18 additional DBLab 5 and Joe tools with `--surface dblab` or `--surface all`; see the [`mcp` section of the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-mcp) and the [PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference) for full details):
+After installation, restart your AI coding tool. The default PostgresAI MCP server exposes 19 Console and monitoring tools in six groups (and 18 additional DBLab 5 and Joe tools with `--surface dblab` or `--surface all`; see the [`mcp` section of the CLI reference](/docs/reference-guides/postgresai-cli-reference#command-mcp) and the [PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference) for full details):
 
+- **Organizations:** `orgs_list` -- list organizations the current API token can reach (useful first with a global token to discover `org_id` values).
 - **Issues:** `list_issues`, `view_issue`, `create_issue`, `update_issue`, `post_issue_comment`, `update_issue_comment` -- browse and manage issues and their comments in PostgresAI Console.
 - **Action items:** `list_action_items`, `view_action_item`, `create_action_item`, `update_action_item` -- manage action items on an issue (including the approval workflow).
 - **Reports:** `list_reports`, `list_report_files`, `get_report_data` -- list and read checkup reports stored in PostgresAI Console.
-- **Monitoring:** `deploy_monitoring`, `mon_sql` -- deploy PostgresAI Cloud monitoring for a database and run read-only DuckDB SQL over monitoring telemetry.
+- **Monitoring:** `deploy_monitoring`, `mon_sql`, `mon_dashboard` -- deploy PostgresAI Cloud monitoring for a database, run read-only DuckDB SQL over monitoring telemetry, and inspect Monitoring v4 dashboards or panels by Console URL or flags.
 - **Files:** `upload_file`, `download_file` -- upload local files to PostgresAI storage and download them back.
 - **DBLab 5 and Joe (beta, `--surface dblab` or `all`):** `dblab_probe`, `dblab_status`, `dblab_branch`, `dblab_clone`, `dblab_snapshot`, `dblab_subclone`, `dblab_checkpoint`, `dblab_verify_migration`, `dblab_diff`, `dblab_cdc`, `dblab_masking`, `dblab_pull`, `dblab_governance`, `dblab_supabase`, `joe_sessions`, `joe_explain`, `joe_exec`, `joe_optimize`.
 
@@ -132,7 +133,7 @@ cat ~/.cursor/mcp.json
 
 You should see a `postgresai` entry under `mcpServers` with `"command": "npx"` and `"args": ["-y", "pgai", "mcp", "start"]`.
 
-If you authenticated with a global token (**All my organizations**), every organization-scoped tool call needs an `org_id` argument; the server does not assume an organization. Run `npx pgai orgs` to list the IDs your token can reach.
+If you authenticated with a global token (**All my organizations**), every organization-scoped tool call needs an `org_id` argument; the server does not assume an organization (exception: `mon_dashboard` with a Console dashboard `url` does not need `org_id`; it uses `org_id`, then `PGAI_ORG` / `PGAI_ORG_ID`, then the organization alias in the URL). Call `orgs_list` or run `npx pgai orgs` to list the IDs your token can reach.
 
 ## Manual configuration
 

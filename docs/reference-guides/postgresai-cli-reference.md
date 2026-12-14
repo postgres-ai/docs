@@ -125,6 +125,7 @@ Rules:
 
 Commands that accept the options: `checkup`, `mon sql`, `mon dashboard`, `projects`, and
 every subcommand of `issues`, `reports`, `joe`, and `dblab`.
+For `mon dashboard`, when you pass a Console dashboard URL without `--org`, `--org-id`, `PGAI_ORG`, or `PGAI_ORG_ID`, the organization alias is inferred from the URL; explicit flags or environment variables override it.
 `mon local-install` accepts them too, but needs them only to register the
 monitoring instance with a global token; the running stack needs a
 per-organization token. Under a global token, `checkup`
@@ -511,22 +512,47 @@ Remote queries require a Console API token and the instance's outbound `instance
 
 ### Subcommand: `mon dashboard`
 
-Inspect a Monitoring v4 dashboard or panel, including cached time-series data and the filled DuckDB SQL. Pass a Console dashboard URL or select the instance and dashboard with flags.
+Inspect a Monitoring v4 dashboard or single panel from a PostgresAI Console URL or explicit flags. Hits the platform result cache when the same window was recently viewed in the Console, and returns a compact Markdown digest (or structured JSON with `--json`) with baseline (`p50`), peak with exact UTC timestamp, and server-filled DuckDB SQL ready for [`npx pgai mon sql`](/docs/monitoring/sql-reference) follow-ups. Single-panel views also include a downsampled timeline and sibling panel IDs.
+
+Requires a Console API token (`npx pgai auth login`).
+
+On any Monitoring v4 dashboard in PostgresAI Console, click **Work with AI** to open a dialog with a ready-to-paste prompt, then click **Copy**.
+
+**Usage**
 
 ```bash
-npx pgai mon dashboard --org acme --project main-db --uid f90500a0-a12e-4081-a2f0-07ed96f27915 --panel 14 --from now-1h --to now --json
-npx pgai mon dashboard "https://console.postgres.ai/acme/monitoring/instances/<uuid>/dashboards/f90500a0-a12e-4081-a2f0-07ed96f27915?from=now-6h&to=now&panel=14"
+npx pgai mon dashboard [url] [options]
 ```
 
-- `--project <id|alias>` or `--instance <uuid>` selects the monitoring instance.
-- `--uid <uid>` selects a dashboard; `--panel <id>` focuses on one panel.
-- `--from <time>` and `--to <time>` accept ISO UTC, epoch seconds/milliseconds, or relative times such as `now-6h`. Defaults: `now-6h` to `now`.
-- Repeat `--var <key=value>` for dashboard filters or multi-value variables.
-- `--no-sql` omits SQL. With `--json`, `--raw` includes all series, rows, and un-downsampled points. Markdown output still limits tables to 15 rows and the timeline to its top 3 series and at most 12 points.
-- `--timeout <duration>` sets the wait budget for uncached panels (default `90s`, maximum `1800s`).
-- `--json` prints structured JSON instead of Markdown.
+**Examples**
 
-Flags such as `--instance`, `--uid`, and `--panel` override values in the URL. `--project` applies only when no URL or `--instance` is supplied. A Console API token is required. Use `npx pgai mon dashboard --help` for the complete option list.
+```bash
+# Paste an organization-level Console dashboard or panel URL (org, instance, uid, time range, vars, and panel come from the URL)
+npx pgai mon dashboard "https://console.postgres.ai/acme/monitoring/instances/<uuid>/dashboards/lock-contention?from=now-6h&to=now&panel=1"
+
+# Target by org, project, dashboard UID, panel ID, and variable filter with JSON output
+npx pgai mon dashboard --org acme --project my-db --uid lock-contention --panel 1 --var db_name=app --json
+```
+
+**Arguments and options**
+
+- `[url]` — optional PostgresAI Console dashboard URL of the form `https://console.postgres.ai/<org>/monitoring/instances/<uuid>/dashboards/<uid>` (carries org, instance UUID, dashboard UID, `from`/`to`, `var-*` filters, and optional `panel=<id>`). The CLI rejects project-level URLs (`/<org>/projects/<project>/monitoring/...`). On a project page, use the URL from **Work with AI**. Explicit flags except `--project` override URL values. `--project` is ignored when a URL is passed; use `--instance` to override the URL's instance.
+- `--instance <uuid>` — monitoring instance UUID (overrides URL). Cannot be combined with `--project`.
+- `--project <id|alias>` — project ID, alias, or name (when no URL or `--instance` is passed). When URL, `--instance`, and `--project` are all omitted, falls back to `instance_id` in local `.pgwatch-config`.
+- `--uid <uid>` — dashboard UID (default: first dashboard; overrides URL).
+- `--panel <id>` — numeric panel ID (non-negative integer) to focus on (default: first 12 panels; overrides URL).
+- `--from <time>` — start time: ISO UTC, epoch ms/s, or relative like `now-6h` (default: `now-6h`; overrides URL).
+- `--to <time>` — end time: ISO UTC, epoch ms/s, or relative like `now` or `now-1h` (default: `now`; overrides URL).
+- `--var <key=value>` — dashboard filter variable (overrides URL `var-<key>`; repeatable for multi-value).
+- `--no-sql` — omit server-filled DuckDB SQL from output (SQL is included by default).
+- `--raw` — show all series (Markdown and JSON; default cap: 8 series). With `--json`, also show all table rows (default cap: 20) and un-downsampled points. Markdown still caps tables at 15 rows.
+- `--timeout <duration>` — wait budget for uncached panels (default: `90s`; max: `1800s`, e.g. `60s` or `2m`).
+- `--json` — output structured JSON instead of Markdown.
+- `--org <alias>` / `--org-id <id>` — organization selection (or `PGAI_ORG` / `PGAI_ORG_ID`). When a Console URL is passed without `--org`, `--org-id`, `PGAI_ORG`, or `PGAI_ORG_ID`, the organization alias is inferred from the URL; explicit flags or environment variables override it. See [Organization selection](#organization-selection).
+
+**Exit codes**
+
+Exits `0` when all requested panels return results, and `1` if any panel query fails or is unanswered (`incomplete: true` in `--json` output). If `--timeout` runs out before a live panel query finishes, the command prints an error with no digest, or a partial digest with `incomplete: true`; both exit `1`. Raise `--timeout` or pass `--panel`.
 
 ## Command: `promql`
 
@@ -1177,7 +1203,7 @@ npx pgai@beta mcp start --surface all [--debug]
 
 Starts an MCP server over stdio. Intended to be launched by an MCP
 client (Claude Code, Antigravity, Codex, Cursor, or OpenCode) rather
-than invoked directly. `--surface` defaults to `pgai` (alias `monitoring`, 17 Console and monitoring tools); in the DBLab 5 CLI (not on npm yet), pass `--surface dblab` for the 18 DBLab 5 and Joe tools or `--surface all` for all 35 tools.
+than invoked directly. `--surface` defaults to `pgai` (alias `monitoring`, 19 Console and monitoring tools); in the DBLab 5 CLI (not on npm yet), pass `--surface dblab` for the 18 DBLab 5 and Joe tools or `--surface all` for all 37 tools.
 
 ### `mcp serve` (DBLab 5 beta)
 
@@ -1275,7 +1301,11 @@ For OpenCode, use `environment` inside `mcp.postgresai` instead of `env`:
 
 **MCP tools exposed**
 
-The MCP server registers 17 tools in five groups (including read-only DuckDB SQL over Monitoring v4 telemetry via `mon_sql`).
+The MCP server registers 19 tools in six groups (including Monitoring v4 dashboard inspection via `mon_dashboard` and read-only DuckDB SQL over telemetry via `mon_sql`).
+
+*Organizations:*
+
+- `orgs_list`: list organizations the current API token can reach, matching `npx pgai orgs --json`. Call this first with a global token to discover valid `org_id` values.
 
 *Issues:*
 
@@ -1303,6 +1333,7 @@ The MCP server registers 17 tools in five groups (including read-only DuckDB SQL
 
 - `deploy_monitoring`: put a database under PostgresAI Cloud monitoring, the same as `npx pgai mon deploy`. A billed box is provisioned only with `yes: true`; without it the result is `action_required` with the price.
 - `mon_sql`: run read-only DuckDB SQL over PostgresAI Monitoring v4 Parquet telemetry (`wait_events`, locks, `pg_stat_statements`, host metrics), matching `npx pgai mon sql`.
+- `mon_dashboard`: inspect a Monitoring v4 dashboard or single panel by Console URL or flags (`url?`, `project?`, `instance_id?`, `org_id?`, `uid?`, `panel?`, `from?`, `to?`, `vars?`, `include_sql?`, `raw?`, `format?`, `timeout_seconds?`), matching [`npx pgai mon dashboard`](#subcommand-mon-dashboard). `url` must be an organization-level dashboard URL, as for the CLI. Parameters except `project` override URL values. `project` is ignored when `url` is passed; use `instance_id` to override the URL's instance. `raw: true` shows all series; with `format: "json"`, it also returns all table rows and un-downsampled points. Returns a Markdown digest (from the result cache when the window was recently viewed), or JSON with `format: "json"`, with `p50`, peak timestamp, and server-filled DuckDB SQL for `mon_sql` follow-ups; defaults match the CLI (`now-6h`..`now`, `include_sql: true`, `timeout_seconds: 90`).
 
 *Files:*
 
@@ -1311,16 +1342,18 @@ The MCP server registers 17 tools in five groups (including read-only DuckDB SQL
 
 *DBLab 5 and Joe (pre-release, `--surface dblab` or `--surface all`):*
 
-18 additional tools (`35` total with `--surface all`): `dblab_probe`, `dblab_status`, `dblab_branch`, `dblab_clone`, `dblab_snapshot`, `dblab_subclone`, `dblab_checkpoint`, `dblab_verify_migration`, `dblab_diff`, `dblab_cdc`, `dblab_masking`, `dblab_pull`, `dblab_governance`, `dblab_supabase`, `joe_sessions`, `joe_explain`, `joe_exec`, and `joe_optimize`. See the [PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference) for every parameter and safety hint.
+18 additional tools (`37` total with `--surface all`): `dblab_probe`, `dblab_status`, `dblab_branch`, `dblab_clone`, `dblab_snapshot`, `dblab_subclone`, `dblab_checkpoint`, `dblab_verify_migration`, `dblab_diff`, `dblab_cdc`, `dblab_masking`, `dblab_pull`, `dblab_governance`, `dblab_supabase`, `joe_sessions`, `joe_explain`, `joe_exec`, and `joe_optimize`. See the [PostgresAI MCP reference](/docs/reference-guides/postgresai-mcp-reference) for every parameter and safety hint.
 
 **Organization (`org_id`).** Every organization-scoped tool takes an optional numeric `org_id`
 argument. With a per-organization token it falls back to the stored
 organization ID; with a **global token it is required**: the server does not
-assume an organization. Run [`npx pgai orgs`](#command-orgs) to find the
-IDs. As in the CLI, `list_issues` and `view_issue` return `status` as
-`open` / `closed`; unlike the CLI, `list_issues` without `status` returns
-both open and closed issues (pass `status: "open"` to match the CLI
-default).
+assume an organization (exception: `mon_dashboard` with a Console `url` does
+not need `org_id`; it uses `org_id`, then `PGAI_ORG` / `PGAI_ORG_ID`, then the
+organization alias in the URL). Run
+[`npx pgai orgs`](#command-orgs) to find the IDs. As in the CLI, `list_issues`
+and `view_issue` return `status` as `open` / `closed`; unlike the CLI,
+`list_issues` without `status` returns both open and closed issues (pass
+`status: "open"` to match the CLI default).
 
 The issue / comment tools accept an optional `attachments: string[]` of
 local file paths. Each file is uploaded to PostgresAI storage and the
