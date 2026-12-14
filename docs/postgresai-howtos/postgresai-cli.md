@@ -59,6 +59,20 @@ npx pgai@rc mcp install
 
 See [How to install MCP](/docs/postgresai-howtos/how-to-install-mcp) for supported clients and manual configuration snippets.
 
+## Inspect Monitoring v4 dashboards
+
+Fetch a Monitoring v4 dashboard or single panel (time-series digest plus server-filled DuckDB SQL) by pasting an organization-level Console dashboard URL (`/<org>/monitoring/instances/<uuid>/dashboards/<uid>`) or passing explicit flags. The CLI rejects project-level URLs. On a project page, use the URL from **Work with AI**.
+
+```bash
+# Paste an organization-level Console dashboard or panel URL
+npx pgai mon dashboard "https://console.postgres.ai/acme/monitoring/instances/<uuid>/dashboards/lock-contention?from=now-6h&to=now&panel=1"
+
+# Or target by flags and output structured JSON
+npx pgai mon dashboard --org acme --project my-db --uid lock-contention --panel 1 --var db_name=app --json
+```
+
+On a Monitoring v4 dashboard in PostgresAI Console, click **Work with AI** to open a dialog with a ready-to-paste prompt, then click **Copy**. Paste the prompt into your AI coding tool. The tool runs `npx pgai mon dashboard` with the dashboard URL. Use the returned SQL for follow-ups with [`npx pgai mon sql`](/docs/monitoring/sql-reference). See [`mon dashboard` in the CLI reference](/docs/reference-guides/postgresai-cli-reference#subcommand-mon-dashboard) for all flags and MCP parameters.
+
 ## Query metrics with PromQL
 
 Run a PromQL query on a monitoring instance's metric store:
