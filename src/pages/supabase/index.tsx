@@ -1,3 +1,4 @@
+import { commandPrefix } from '@site/src/clientModules/umamiCtaTracking'
 import React, { useEffect, useState } from 'react'
 import Layout from '@theme/Layout'
 import { PageMetadata } from '@docusaurus/theme-common'
@@ -260,6 +261,8 @@ function CopyCommandButton({
     <button
       type="button"
       className={className ?? styles.copyButton}
+      data-pgai-cta={commandPrefix(text) ? "npx_copy" : undefined}
+      data-pgai-target={commandPrefix(text) || undefined}
       onClick={handleCopy}
       aria-live="polite"
     >

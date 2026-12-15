@@ -9,6 +9,8 @@ hide_cover_image: true
 tags: [Postgres insights, monitoring, wait events, performance]
 ---
 
+import ProductBridgeCard from '@site/src/components/ProductBridgeCard'
+
 import { TldrTabs } from '@site/src/components/TldrTabs'
 import ThemedImage from '@theme/ThemedImage'
 
@@ -211,5 +213,16 @@ Two things do, each with a price. One is a patch under review on pgsql-hackers, 
 Which waits, in which order, for this one request? Next: the patch that records them.
 
 If you prefer the talk version, this incident and four others were presented at PGConf.EU 2026: [Stop guessing: unlocking wait events at scale with existing and new tools](https://www.postgresql.eu/events/pgconfeu2026/schedule/session/7907-stop-guessing-unlocking-wait-events-at-scale-with-existing-and-new-tools/) ([slides](https://www.postgresql.eu/events/pgconfeu2026/sessions/session/7907/slides/952/PGConf2026_Dmitry_Fomin_Stop_%20Guessing_v4.pdf)).
+
+<ProductBridgeCard
+  title="Turn wait events into a diagnosis"
+  links={[
+    {"href": "/blog/20261207-pg-ash-2-0", "label": "pg_ash 2.0"},
+    {"href": "https://console.postgres.ai/addorg", "label": "14-day free trial, no card required"},
+    {"href": "/supabase", "label": "1-click Supabase OAuth"},
+  ]}
+>
+  Use pg_ash 2.0 and PostgresAI Monitoring to keep wait-event history and connect Supabase through 1-click OAuth.
+</ProductBridgeCard>
 
 [![pgTrue fact-check](https://pgtrue.postgres.ai/badge/22c04666-2b3e-46e2-8d9d-c19e197ffece/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/22c04666-2b3e-46e2-8d9d-c19e197ffece)

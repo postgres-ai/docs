@@ -9,6 +9,8 @@ hide_cover_image: true
 tags: [Postgres insights, performance, maintenance, pg_restore, Postgres.FM]
 ---
 
+import ProductBridgeCard from '@site/src/components/ProductBridgeCard'
+
 import { TldrTabs } from '@site/src/components/TldrTabs'
 
 Your `pg_restore` finished without errors. The data is there. The indexes are in place. Is it time to switch traffic? A successful restore can still leave you with painfully slow queries—and the first read can do more than just read. What is missing from the migration runbook?
@@ -1890,6 +1892,16 @@ Counts: 28 pages, 21 publishers, 8 recommend ANALYZE, 3 recommend VACUUM, 1 expl
 
 </details>
 
-[Connect your database to PostgresAI](https://console.postgres.ai) to get it in better shape quickly.
+<ProductBridgeCard
+  title="Test what changed after restore"
+  links={[
+    {"href": "/blog/20261211-dblab-5-and-dblab-cloud", "label": "DBLab 5 (beta)"},
+    {"href": "/products/dblab_engine", "label": "DBLab Engine"},
+    {"href": "/tools/explain", "label": "Analyze an EXPLAIN plan"},
+    {"href": "https://console.postgres.ai/addorg", "label": "14-day free trial, no card required"},
+  ]}
+>
+  Use DBLab 5 instant thin clones to test restored data, check heap-fetches and row-misestimate findings with EXPLAIN, and monitor the result.
+</ProductBridgeCard>
 
 [![pgTrue fact-check](https://pgtrue.postgres.ai/badge/ce0e6b53-02f9-4244-aa4a-87fe06e64fbb/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/ce0e6b53-02f9-4244-aa4a-87fe06e64fbb)

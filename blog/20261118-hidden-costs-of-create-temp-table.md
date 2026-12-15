@@ -9,6 +9,8 @@ hide_cover_image: true
 tags: [Postgres insights, performance, temporary tables, wait events, Postgres.FM]
 ---
 
+import ProductBridgeCard from '@site/src/components/ProductBridgeCard'
+
 import { BlogFigure } from '@site/src/components/BlogFigure'
 import QueueFigure from '@site/src/components/QueueFigure'
 import SessionsHero from '@site/src/components/SessionsHero'
@@ -273,7 +275,16 @@ If you want to work on this in Postgres itself:
 
 Global temporary tables would stop writing catalog rows for each temp table. A [patch by Dean Rasheed](https://commitfest.postgresql.org/patch/6918/) is in the November CommitFest for Postgres 20, "Needs review", last version from September. The study brief has five more ideas.
 
-To keep an eye on the health of your Postgres databases, temp-table churn included, start using PostgresAI: sign up at [console.postgres.ai](https://console.postgres.ai) and connect your databases to [PostgresAI Monitoring](/products/monitoring). It keeps the history of wait events, sessions and catalog activity, and your agent can read it with you.
+<ProductBridgeCard
+  title="Track the cost of temp-table churn"
+  links={[
+    {"href": "/docs/monitoring/cliffs-and-walls", "label": "Cliffs & Walls"},
+    {"href": "https://console.postgres.ai/addorg", "label": "14-day free trial, no card required"},
+    {"href": "/products/dblab-forge", "label": "DBLab Forge"},
+  ]}
+>
+  Track catalog bloat and LWLock:SInvalWrite / LockManager pressure with Cliffs & Walls, then test workload changes with DBLab Forge.
+</ProductBridgeCard>
 
 Have an idea to investigate with DBLab Forge, or a Postgres scaling problem in production we can help with? Leave a comment [under the episode on YouTube](https://www.youtube.com/watch?v=gAdhpYewLZ8), or reach me on [X](https://x.com/samokhvalov) or [LinkedIn](https://www.linkedin.com/in/samokhvalov).
 

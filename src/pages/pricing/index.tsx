@@ -407,7 +407,7 @@ const Pricing = () => {
                 {plan.trialNote && <p className={styles.planTrialNote}>{plan.trialNote}</p>}
                 <p className={styles.keyFeature}>{plan.keyFeature}</p>
                 <a
-                  href={plan.ctaLink}
+                  href={plan.ctaLink} data-pgai-cta="pricing_plan" data-pgai-target={plan.name.toLowerCase()}
                   className={`${styles.planCta} ${plan.highlight ? styles.planCtaHighlight : ''}`}
                   target={plan.ctaLink.startsWith('mailto') ? undefined : '_blank'}
                 >
@@ -490,7 +490,7 @@ const Pricing = () => {
               </div>
               <p className={styles.mobilePlanDescription}>{plans[selectedPlanIndex].description}</p>
               <a
-                href={plans[selectedPlanIndex].ctaLink}
+                href={plans[selectedPlanIndex].ctaLink} data-pgai-cta="pricing_plan" data-pgai-target={plans[selectedPlanIndex].name.toLowerCase()}
                 className={styles.mobilePlanCta}
                 target={plans[selectedPlanIndex].ctaLink.startsWith('mailto') ? undefined : '_blank'}
               >
@@ -567,7 +567,7 @@ const Pricing = () => {
                 </ul>
                 <a
                   className={styles.addonCta}
-                  href={tier.ctaLink}
+                  href={tier.ctaLink} data-pgai-cta="pricing_plan" data-pgai-target={`dblab-${tier.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -591,7 +591,7 @@ const Pricing = () => {
               </ul>
               <a
                 className={styles.addonCta}
-                href={dblabCloudPlans.enterprise.ctaLink}
+                href={dblabCloudPlans.enterprise.ctaLink} data-pgai-cta="pricing_plan" data-pgai-target={'dblab-enterprise'}
               >
                 {dblabCloudPlans.enterprise.cta}
               </a>

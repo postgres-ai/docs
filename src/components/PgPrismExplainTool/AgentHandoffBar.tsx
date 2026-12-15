@@ -203,6 +203,8 @@ export default function AgentHandoffBar({
             className={`${styles.btnPrimary} ${
               copiedMode === 'prompt' ? styles.btnPrimarySuccess : ''
             }`}
+            data-pgai-cta="explain"
+            data-pgai-target="copy_agent_prompt"
             onClick={handleCopyPrompt}
             disabled={disabled}
             title="Copy structured Markdown prompt (SQL, schema, pgprism diagnostics, and verification steps)"
