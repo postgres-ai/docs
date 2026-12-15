@@ -10,7 +10,7 @@
     "build": "bun run build:copy-md && bun run build:copy-rules && docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
-    "serve": "docusaurus serve",
+    "serve": "bun scripts/serve.js",
     "indexnow": "bun scripts/indexnow-ping.ts"
   },
   "dependencies": {
@@ -36,6 +36,7 @@
     "react-type-animation": "^3.2.0",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.0",
+    "serve-handler": "6.1.6",
     "shaders": "4.0.1"
   },
   "browserslist": {

@@ -508,6 +508,7 @@ module.exports = {
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          { from: "/tools", to: "/tools/explain" },
           // Partner landing page shortlinks
           { from: '/partner/supabase', to: '/supabase' },
           { from: '/partner/clickhouse', to: '/clickhouse' },
