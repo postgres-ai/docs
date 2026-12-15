@@ -9,6 +9,10 @@ module.exports = {
       "postgresai-howtos/how-to-work-with-issues",
       "postgresai-howtos/install-postgres-ai-monitoring-from-postgresai-console",
     ],
+    "Postgres reference": [
+      "reference/wait-events/lwlock-lockmanager",
+      "reference/errors/53200-out-of-shared-memory",
+    ],
     "Monitoring": [
       "monitoring/index",
       "monitoring/sql-reference",

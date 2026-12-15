@@ -1,0 +1,7142 @@
+{
+  "extracted_at_utc": "2026-12-01T04:47:27Z",
+  "source_repo": "https://github.com/postgres/postgres",
+  "versions_checked": [
+    "REL_14_0",
+    "REL_15_0",
+    "REL_16_0",
+    "REL_17_0",
+    "REL_18_0",
+    "REL_19_0"
+  ],
+  "summary": {
+    "wait_events_pg17_19_total": 289,
+    "wait_events_by_type": {
+      "Activity": 18,
+      "Buffer": 4,
+      "BufferPin": 1,
+      "Client": 9,
+      "Extension": 1,
+      "IO": 83,
+      "IPC": 62,
+      "LWLock": 88,
+      "Lock": 12,
+      "Timeout": 11
+    },
+    "wait_events_new_in_18": [
+      "Activity:CHECKPOINTER_SHUTDOWN",
+      "Activity:IO_WORKER_MAIN",
+      "IO:AIO_IO_COMPLETION",
+      "IO:AIO_IO_URING_EXECUTION",
+      "IO:AIO_IO_URING_SUBMIT",
+      "IO:COPY_FILE_COPY",
+      "LWLock:AioUringCompletion",
+      "LWLock:AioWorkerSubmissionQueue",
+      "LWLock:ParallelBtreeScan"
+    ],
+    "wait_events_new_in_19": [
+      "Buffer:BUFFER_CLEANUP",
+      "Buffer:BUFFER_EXCLUSIVE",
+      "Buffer:BUFFER_SHARED",
+      "Buffer:BUFFER_SHARE_EXCLUSIVE",
+      "IO:COPY_FROM_READ",
+      "IO:COPY_TO_WRITE",
+      "IPC:REPACK_WORKER_EXPORT",
+      "IPC:WAIT_FOR_WAL_FLUSH",
+      "IPC:WAIT_FOR_WAL_REPLAY",
+      "IPC:WAIT_FOR_WAL_WRITE",
+      "IPC:WAL_RECEIVER_UPSTREAM_CATCHUP",
+      "LWLock:AioWorkerControl",
+      "LWLock:LogicalDecodingControl",
+      "LWLock:NotifyChannelHash",
+      "LWLock:WaitLSN",
+      "Timeout:COMMIT_DELAY"
+    ],
+    "errcodes_pg14_19_total": 264,
+    "errcodes_new_in_18_or_19": [
+      "10608",
+      "22P07",
+      "58P03"
+    ]
+  },
+  "wait_events": [
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "ARCHIVER_MAIN",
+      "description": "Waiting in main loop of archiver process.",
+      "key": "Activity:ARCHIVER_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "AUTOVACUUM_MAIN",
+      "description": "Waiting in main loop of autovacuum launcher process.",
+      "key": "Activity:AUTOVACUUM_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "BGWRITER_HIBERNATE",
+      "description": "Waiting in background writer process, hibernating.",
+      "key": "Activity:BGWRITER_HIBERNATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "BGWRITER_MAIN",
+      "description": "Waiting in main loop of background writer process.",
+      "key": "Activity:BGWRITER_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "CHECKPOINTER_MAIN",
+      "description": "Waiting in main loop of checkpointer process.",
+      "key": "Activity:CHECKPOINTER_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "CHECKPOINTER_SHUTDOWN",
+      "description": "Waiting for checkpointer process to be terminated.",
+      "key": "Activity:CHECKPOINTER_SHUTDOWN",
+      "versions_with_table": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "IO_WORKER_MAIN",
+      "description": "Waiting in main loop of IO Worker process.",
+      "key": "Activity:IO_WORKER_MAIN",
+      "versions_with_table": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "LOGICAL_APPLY_MAIN",
+      "description": "Waiting in main loop of logical replication apply process.",
+      "key": "Activity:LOGICAL_APPLY_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "LOGICAL_LAUNCHER_MAIN",
+      "description": "Waiting in main loop of logical replication launcher process.",
+      "key": "Activity:LOGICAL_LAUNCHER_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "LOGICAL_PARALLEL_APPLY_MAIN",
+      "description": "Waiting in main loop of logical replication parallel apply process.",
+      "key": "Activity:LOGICAL_PARALLEL_APPLY_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "RECOVERY_WAL_STREAM",
+      "description": "Waiting in main loop of startup process for WAL to arrive, during streaming recovery.",
+      "key": "Activity:RECOVERY_WAL_STREAM",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "REPLICATION_SLOTSYNC_MAIN",
+      "description": "Waiting in main loop of slot synchronization.",
+      "key": "Activity:REPLICATION_SLOTSYNC_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "REPLICATION_SLOTSYNC_SHUTDOWN",
+      "description": "Waiting for slot sync worker to shut down.",
+      "key": "Activity:REPLICATION_SLOTSYNC_SHUTDOWN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "SYSLOGGER_MAIN",
+      "description": "Waiting in main loop of syslogger process.",
+      "key": "Activity:SYSLOGGER_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "WAL_RECEIVER_MAIN",
+      "description": "Waiting in main loop of WAL receiver process.",
+      "key": "Activity:WAL_RECEIVER_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "WAL_SENDER_MAIN",
+      "description": "Waiting in main loop of WAL sender process.",
+      "key": "Activity:WAL_SENDER_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "WAL_SUMMARIZER_WAL",
+      "description": "Waiting in WAL summarizer for more WAL to be generated.",
+      "key": "Activity:WAL_SUMMARIZER_WAL",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Activity",
+      "wait_event": "WAL_WRITER_MAIN",
+      "description": "Waiting in main loop of WAL writer process.",
+      "key": "Activity:WAL_WRITER_MAIN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Buffer",
+      "wait_event": "BUFFER_CLEANUP",
+      "description": "Waiting to acquire an exclusive pin on a buffer. Buffer pin waits can be protracted if another process holds an open cursor that last read data from the buffer in question.",
+      "key": "Buffer:BUFFER_CLEANUP",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Buffer",
+      "wait_event": "BUFFER_EXCLUSIVE",
+      "description": "Waiting to acquire an exclusive lock on a buffer.",
+      "key": "Buffer:BUFFER_EXCLUSIVE",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Buffer",
+      "wait_event": "BUFFER_SHARED",
+      "description": "Waiting to acquire a shared lock on a buffer.",
+      "key": "Buffer:BUFFER_SHARED",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Buffer",
+      "wait_event": "BUFFER_SHARE_EXCLUSIVE",
+      "description": "Waiting to acquire a share exclusive lock on a buffer.",
+      "key": "Buffer:BUFFER_SHARE_EXCLUSIVE",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "BufferPin",
+      "wait_event": "BUFFER_PIN",
+      "description": "Waiting to acquire an exclusive pin on a buffer.",
+      "key": "BufferPin:BUFFER_PIN",
+      "versions_with_table": [
+        "17",
+        "18"
+      ]
+    },
+    {
+      "wait_event_type": "Client",
+      "wait_event": "CLIENT_READ",
+      "description": "Waiting to read data from the client.",
+      "key": "Client:CLIENT_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Client",
+      "wait_event": "CLIENT_WRITE",
+      "description": "Waiting to write data to the client.",
+      "key": "Client:CLIENT_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Client",
+      "wait_event": "GSS_OPEN_SERVER",
+      "description": "Waiting to read data from the client while establishing a GSSAPI session.",
+      "key": "Client:GSS_OPEN_SERVER",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Client",
+      "wait_event": "LIBPQWALRECEIVER_CONNECT",
+      "description": "Waiting in WAL receiver to establish connection to remote server.",
+      "key": "Client:LIBPQWALRECEIVER_CONNECT",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Client",
+      "wait_event": "LIBPQWALRECEIVER_RECEIVE",
+      "description": "Waiting in WAL receiver to receive data from remote server.",
+      "key": "Client:LIBPQWALRECEIVER_RECEIVE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Client",
+      "wait_event": "SSL_OPEN_SERVER",
+      "description": "Waiting for SSL while attempting connection.",
+      "key": "Client:SSL_OPEN_SERVER",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Client",
+      "wait_event": "WAIT_FOR_STANDBY_CONFIRMATION",
+      "description": "Waiting for WAL to be received and flushed by the physical standby.",
+      "key": "Client:WAIT_FOR_STANDBY_CONFIRMATION",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Client",
+      "wait_event": "WAL_SENDER_WAIT_FOR_WAL",
+      "description": "Waiting for WAL to be flushed in WAL sender process.",
+      "key": "Client:WAL_SENDER_WAIT_FOR_WAL",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Client",
+      "wait_event": "WAL_SENDER_WRITE_DATA",
+      "description": "Waiting for any activity when processing replies from WAL receiver in WAL sender process.",
+      "key": "Client:WAL_SENDER_WRITE_DATA",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Extension",
+      "wait_event": "Extension",
+      "description": "Waiting in an extension.",
+      "key": "Extension:Extension",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "AIO_IO_COMPLETION",
+      "description": "Waiting for another process to complete IO.",
+      "key": "IO:AIO_IO_COMPLETION",
+      "versions_with_table": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "AIO_IO_URING_EXECUTION",
+      "description": "Waiting for IO execution via io_uring.",
+      "key": "IO:AIO_IO_URING_EXECUTION",
+      "versions_with_table": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "AIO_IO_URING_SUBMIT",
+      "description": "Waiting for IO submission via io_uring.",
+      "key": "IO:AIO_IO_URING_SUBMIT",
+      "versions_with_table": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "BASEBACKUP_READ",
+      "description": "Waiting for base backup to read from a file.",
+      "key": "IO:BASEBACKUP_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "BASEBACKUP_SYNC",
+      "description": "Waiting for data written by a base backup to reach durable storage.",
+      "key": "IO:BASEBACKUP_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "BASEBACKUP_WRITE",
+      "description": "Waiting for base backup to write to a file.",
+      "key": "IO:BASEBACKUP_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "BUFFILE_READ",
+      "description": "Waiting for a read from a buffered file.",
+      "key": "IO:BUFFILE_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "BUFFILE_TRUNCATE",
+      "description": "Waiting for a buffered file to be truncated.",
+      "key": "IO:BUFFILE_TRUNCATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "BUFFILE_WRITE",
+      "description": "Waiting for a write to a buffered file.",
+      "key": "IO:BUFFILE_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "CONTROL_FILE_READ",
+      "description": "Waiting for a read from the pg_control file.",
+      "key": "IO:CONTROL_FILE_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "CONTROL_FILE_SYNC",
+      "description": "Waiting for the pg_control file to reach durable storage.",
+      "key": "IO:CONTROL_FILE_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "CONTROL_FILE_SYNC_UPDATE",
+      "description": "Waiting for an update to the pg_control file to reach durable storage.",
+      "key": "IO:CONTROL_FILE_SYNC_UPDATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "CONTROL_FILE_WRITE",
+      "description": "Waiting for a write to the pg_control file.",
+      "key": "IO:CONTROL_FILE_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "CONTROL_FILE_WRITE_UPDATE",
+      "description": "Waiting for a write to update the pg_control file.",
+      "key": "IO:CONTROL_FILE_WRITE_UPDATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "COPY_FILE_COPY",
+      "description": "Waiting for a file copy operation.",
+      "key": "IO:COPY_FILE_COPY",
+      "versions_with_table": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "COPY_FILE_READ",
+      "description": "Waiting for a read during a file copy operation.",
+      "key": "IO:COPY_FILE_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "COPY_FILE_WRITE",
+      "description": "Waiting for a write during a file copy operation.",
+      "key": "IO:COPY_FILE_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "COPY_FROM_READ",
+      "description": "Waiting to read data from a pipe, a file or a program during COPY FROM.",
+      "key": "IO:COPY_FROM_READ",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "COPY_TO_WRITE",
+      "description": "Waiting to write data to a pipe, a file or a program during COPY TO.",
+      "key": "IO:COPY_TO_WRITE",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DATA_FILE_EXTEND",
+      "description": "Waiting for a relation data file to be extended.",
+      "key": "IO:DATA_FILE_EXTEND",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DATA_FILE_FLUSH",
+      "description": "Waiting for a relation data file to reach durable storage.",
+      "key": "IO:DATA_FILE_FLUSH",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DATA_FILE_IMMEDIATE_SYNC",
+      "description": "Waiting for an immediate synchronization of a relation data file to durable storage.",
+      "key": "IO:DATA_FILE_IMMEDIATE_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DATA_FILE_PREFETCH",
+      "description": "Waiting for an asynchronous prefetch from a relation data file.",
+      "key": "IO:DATA_FILE_PREFETCH",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DATA_FILE_READ",
+      "description": "Waiting for a read from a relation data file.",
+      "key": "IO:DATA_FILE_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DATA_FILE_SYNC",
+      "description": "Waiting for changes to a relation data file to reach durable storage.",
+      "key": "IO:DATA_FILE_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DATA_FILE_TRUNCATE",
+      "description": "Waiting for a relation data file to be truncated.",
+      "key": "IO:DATA_FILE_TRUNCATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DATA_FILE_WRITE",
+      "description": "Waiting for a write to a relation data file.",
+      "key": "IO:DATA_FILE_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DSM_ALLOCATE",
+      "description": "Waiting for a dynamic shared memory segment to be allocated.",
+      "key": "IO:DSM_ALLOCATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "DSM_FILL_ZERO_WRITE",
+      "description": "Waiting to fill a dynamic shared memory backing file with zeroes.",
+      "key": "IO:DSM_FILL_ZERO_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOCK_FILE_ADDTODATADIR_READ",
+      "description": "Waiting for a read while adding a line to the data directory lock file.",
+      "key": "IO:LOCK_FILE_ADDTODATADIR_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOCK_FILE_ADDTODATADIR_SYNC",
+      "description": "Waiting for data to reach durable storage while adding a line to the data directory lock file.",
+      "key": "IO:LOCK_FILE_ADDTODATADIR_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOCK_FILE_ADDTODATADIR_WRITE",
+      "description": "Waiting for a write while adding a line to the data directory lock file.",
+      "key": "IO:LOCK_FILE_ADDTODATADIR_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOCK_FILE_CREATE_READ",
+      "description": "Waiting to read while creating the data directory lock file.",
+      "key": "IO:LOCK_FILE_CREATE_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOCK_FILE_CREATE_SYNC",
+      "description": "Waiting for data to reach durable storage while creating the data directory lock file.",
+      "key": "IO:LOCK_FILE_CREATE_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOCK_FILE_CREATE_WRITE",
+      "description": "Waiting for a write while creating the data directory lock file.",
+      "key": "IO:LOCK_FILE_CREATE_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOCK_FILE_RECHECKDATADIR_READ",
+      "description": "Waiting for a read during recheck of the data directory lock file.",
+      "key": "IO:LOCK_FILE_RECHECKDATADIR_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOGICAL_REWRITE_CHECKPOINT_SYNC",
+      "description": "Waiting for logical rewrite mappings to reach durable storage during a checkpoint.",
+      "key": "IO:LOGICAL_REWRITE_CHECKPOINT_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOGICAL_REWRITE_MAPPING_SYNC",
+      "description": "Waiting for mapping data to reach durable storage during a logical rewrite.",
+      "key": "IO:LOGICAL_REWRITE_MAPPING_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOGICAL_REWRITE_MAPPING_WRITE",
+      "description": "Waiting for a write of mapping data during a logical rewrite.",
+      "key": "IO:LOGICAL_REWRITE_MAPPING_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOGICAL_REWRITE_SYNC",
+      "description": "Waiting for logical rewrite mappings to reach durable storage.",
+      "key": "IO:LOGICAL_REWRITE_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOGICAL_REWRITE_TRUNCATE",
+      "description": "Waiting for truncate of mapping data during a logical rewrite.",
+      "key": "IO:LOGICAL_REWRITE_TRUNCATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "LOGICAL_REWRITE_WRITE",
+      "description": "Waiting for a write of logical rewrite mappings.",
+      "key": "IO:LOGICAL_REWRITE_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "RELATION_MAP_READ",
+      "description": "Waiting for a read of the relation map file.",
+      "key": "IO:RELATION_MAP_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "RELATION_MAP_REPLACE",
+      "description": "Waiting for durable replacement of a relation map file.",
+      "key": "IO:RELATION_MAP_REPLACE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "RELATION_MAP_WRITE",
+      "description": "Waiting for a write to the relation map file.",
+      "key": "IO:RELATION_MAP_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "REORDER_BUFFER_READ",
+      "description": "Waiting for a read during reorder buffer management.",
+      "key": "IO:REORDER_BUFFER_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "REORDER_BUFFER_WRITE",
+      "description": "Waiting for a write during reorder buffer management.",
+      "key": "IO:REORDER_BUFFER_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "REORDER_LOGICAL_MAPPING_READ",
+      "description": "Waiting for a read of a logical mapping during reorder buffer management.",
+      "key": "IO:REORDER_LOGICAL_MAPPING_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "REPLICATION_SLOT_READ",
+      "description": "Waiting for a read from a replication slot control file.",
+      "key": "IO:REPLICATION_SLOT_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "REPLICATION_SLOT_RESTORE_SYNC",
+      "description": "Waiting for a replication slot control file to reach durable storage while restoring it to memory.",
+      "key": "IO:REPLICATION_SLOT_RESTORE_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "REPLICATION_SLOT_SYNC",
+      "description": "Waiting for a replication slot control file to reach durable storage.",
+      "key": "IO:REPLICATION_SLOT_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "REPLICATION_SLOT_WRITE",
+      "description": "Waiting for a write to a replication slot control file.",
+      "key": "IO:REPLICATION_SLOT_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "SLRU_FLUSH_SYNC",
+      "description": "Waiting for SLRU data to reach durable storage during a checkpoint or database shutdown.",
+      "key": "IO:SLRU_FLUSH_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "SLRU_READ",
+      "description": "Waiting for a read of an SLRU page.",
+      "key": "IO:SLRU_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "SLRU_SYNC",
+      "description": "Waiting for SLRU data to reach durable storage following a page write.",
+      "key": "IO:SLRU_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "SLRU_WRITE",
+      "description": "Waiting for a write of an SLRU page.",
+      "key": "IO:SLRU_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "SNAPBUILD_READ",
+      "description": "Waiting for a read of a serialized historical catalog snapshot.",
+      "key": "IO:SNAPBUILD_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "SNAPBUILD_SYNC",
+      "description": "Waiting for a serialized historical catalog snapshot to reach durable storage.",
+      "key": "IO:SNAPBUILD_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "SNAPBUILD_WRITE",
+      "description": "Waiting for a write of a serialized historical catalog snapshot.",
+      "key": "IO:SNAPBUILD_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "TIMELINE_HISTORY_FILE_SYNC",
+      "description": "Waiting for a timeline history file received via streaming replication to reach durable storage.",
+      "key": "IO:TIMELINE_HISTORY_FILE_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "TIMELINE_HISTORY_FILE_WRITE",
+      "description": "Waiting for a write of a timeline history file received via streaming replication.",
+      "key": "IO:TIMELINE_HISTORY_FILE_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "TIMELINE_HISTORY_READ",
+      "description": "Waiting for a read of a timeline history file.",
+      "key": "IO:TIMELINE_HISTORY_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "TIMELINE_HISTORY_SYNC",
+      "description": "Waiting for a newly created timeline history file to reach durable storage.",
+      "key": "IO:TIMELINE_HISTORY_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "TIMELINE_HISTORY_WRITE",
+      "description": "Waiting for a write of a newly created timeline history file.",
+      "key": "IO:TIMELINE_HISTORY_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "TWOPHASE_FILE_READ",
+      "description": "Waiting for a read of a two phase state file.",
+      "key": "IO:TWOPHASE_FILE_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "TWOPHASE_FILE_SYNC",
+      "description": "Waiting for a two phase state file to reach durable storage.",
+      "key": "IO:TWOPHASE_FILE_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "TWOPHASE_FILE_WRITE",
+      "description": "Waiting for a write of a two phase state file.",
+      "key": "IO:TWOPHASE_FILE_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "VERSION_FILE_SYNC",
+      "description": "Waiting for the version file to reach durable storage while creating a database.",
+      "key": "IO:VERSION_FILE_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "VERSION_FILE_WRITE",
+      "description": "Waiting for the version file to be written while creating a database.",
+      "key": "IO:VERSION_FILE_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WALSENDER_TIMELINE_HISTORY_READ",
+      "description": "Waiting for a read from a timeline history file during a walsender timeline command.",
+      "key": "IO:WALSENDER_TIMELINE_HISTORY_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_BOOTSTRAP_SYNC",
+      "description": "Waiting for WAL to reach durable storage during bootstrapping.",
+      "key": "IO:WAL_BOOTSTRAP_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_BOOTSTRAP_WRITE",
+      "description": "Waiting for a write of a WAL page during bootstrapping.",
+      "key": "IO:WAL_BOOTSTRAP_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_COPY_READ",
+      "description": "Waiting for a read when creating a new WAL segment by copying an existing one.",
+      "key": "IO:WAL_COPY_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_COPY_SYNC",
+      "description": "Waiting for a new WAL segment created by copying an existing one to reach durable storage.",
+      "key": "IO:WAL_COPY_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_COPY_WRITE",
+      "description": "Waiting for a write when creating a new WAL segment by copying an existing one.",
+      "key": "IO:WAL_COPY_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_INIT_SYNC",
+      "description": "Waiting for a newly initialized WAL file to reach durable storage.",
+      "key": "IO:WAL_INIT_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_INIT_WRITE",
+      "description": "Waiting for a write while initializing a new WAL file.",
+      "key": "IO:WAL_INIT_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_READ",
+      "description": "Waiting for a read from a WAL file.",
+      "key": "IO:WAL_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_SUMMARY_READ",
+      "description": "Waiting for a read from a WAL summary file.",
+      "key": "IO:WAL_SUMMARY_READ",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_SUMMARY_WRITE",
+      "description": "Waiting for a write to a WAL summary file.",
+      "key": "IO:WAL_SUMMARY_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_SYNC",
+      "description": "Waiting for a WAL file to reach durable storage.",
+      "key": "IO:WAL_SYNC",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_SYNC_METHOD_ASSIGN",
+      "description": "Waiting for data to reach durable storage while assigning a new WAL sync method.",
+      "key": "IO:WAL_SYNC_METHOD_ASSIGN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IO",
+      "wait_event": "WAL_WRITE",
+      "description": "Waiting for a write to a WAL file.",
+      "key": "IO:WAL_WRITE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "APPEND_READY",
+      "description": "Waiting for subplan nodes of an Append plan node to be ready.",
+      "key": "IPC:APPEND_READY",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "ARCHIVE_CLEANUP_COMMAND",
+      "description": "Waiting for  to complete.",
+      "key": "IPC:ARCHIVE_CLEANUP_COMMAND",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "ARCHIVE_COMMAND",
+      "description": "Waiting for  to complete.",
+      "key": "IPC:ARCHIVE_COMMAND",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "BACKEND_TERMINATION",
+      "description": "Waiting for the termination of another backend.",
+      "key": "IPC:BACKEND_TERMINATION",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "BACKUP_WAIT_WAL_ARCHIVE",
+      "description": "Waiting for WAL files required for a backup to be successfully archived.",
+      "key": "IPC:BACKUP_WAIT_WAL_ARCHIVE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "BGWORKER_SHUTDOWN",
+      "description": "Waiting for background worker to shut down.",
+      "key": "IPC:BGWORKER_SHUTDOWN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "BGWORKER_STARTUP",
+      "description": "Waiting for background worker to start up.",
+      "key": "IPC:BGWORKER_STARTUP",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "BTREE_PAGE",
+      "description": "Waiting for the page number needed to continue a parallel B-tree scan to become available.",
+      "key": "IPC:BTREE_PAGE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "BUFFER_IO",
+      "description": "Waiting for buffer I/O to complete.",
+      "key": "IPC:BUFFER_IO",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "CHECKPOINT_DELAY_COMPLETE",
+      "description": "Waiting for a backend that blocks a checkpoint from completing.",
+      "key": "IPC:CHECKPOINT_DELAY_COMPLETE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "CHECKPOINT_DELAY_START",
+      "description": "Waiting for a backend that blocks a checkpoint from starting.",
+      "key": "IPC:CHECKPOINT_DELAY_START",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "CHECKPOINT_DONE",
+      "description": "Waiting for a checkpoint to complete.",
+      "key": "IPC:CHECKPOINT_DONE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "CHECKPOINT_START",
+      "description": "Waiting for a checkpoint to start.",
+      "key": "IPC:CHECKPOINT_START",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "EXECUTE_GATHER",
+      "description": "Waiting for activity from a child process while executing a Gather plan node.",
+      "key": "IPC:EXECUTE_GATHER",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_BATCH_ALLOCATE",
+      "description": "Waiting for an elected Parallel Hash participant to allocate a hash table.",
+      "key": "IPC:HASH_BATCH_ALLOCATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_BATCH_ELECT",
+      "description": "Waiting to elect a Parallel Hash participant to allocate a hash table.",
+      "key": "IPC:HASH_BATCH_ELECT",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_BATCH_LOAD",
+      "description": "Waiting for other Parallel Hash participants to finish loading a hash table.",
+      "key": "IPC:HASH_BATCH_LOAD",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_BUILD_ALLOCATE",
+      "description": "Waiting for an elected Parallel Hash participant to allocate the initial hash table.",
+      "key": "IPC:HASH_BUILD_ALLOCATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_BUILD_ELECT",
+      "description": "Waiting to elect a Parallel Hash participant to allocate the initial hash table.",
+      "key": "IPC:HASH_BUILD_ELECT",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_BUILD_HASH_INNER",
+      "description": "Waiting for other Parallel Hash participants to finish hashing the inner relation.",
+      "key": "IPC:HASH_BUILD_HASH_INNER",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_BUILD_HASH_OUTER",
+      "description": "Waiting for other Parallel Hash participants to finish partitioning the outer relation.",
+      "key": "IPC:HASH_BUILD_HASH_OUTER",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_GROW_BATCHES_DECIDE",
+      "description": "Waiting to elect a Parallel Hash participant to decide on future batch growth.",
+      "key": "IPC:HASH_GROW_BATCHES_DECIDE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_GROW_BATCHES_ELECT",
+      "description": "Waiting to elect a Parallel Hash participant to allocate more batches.",
+      "key": "IPC:HASH_GROW_BATCHES_ELECT",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_GROW_BATCHES_FINISH",
+      "description": "Waiting for an elected Parallel Hash participant to decide on future batch growth.",
+      "key": "IPC:HASH_GROW_BATCHES_FINISH",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_GROW_BATCHES_REALLOCATE",
+      "description": "Waiting for an elected Parallel Hash participant to allocate more batches.",
+      "key": "IPC:HASH_GROW_BATCHES_REALLOCATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_GROW_BATCHES_REPARTITION",
+      "description": "Waiting for other Parallel Hash participants to finish repartitioning.",
+      "key": "IPC:HASH_GROW_BATCHES_REPARTITION",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_GROW_BUCKETS_ELECT",
+      "description": "Waiting to elect a Parallel Hash participant to allocate more buckets.",
+      "key": "IPC:HASH_GROW_BUCKETS_ELECT",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_GROW_BUCKETS_REALLOCATE",
+      "description": "Waiting for an elected Parallel Hash participant to finish allocating more buckets.",
+      "key": "IPC:HASH_GROW_BUCKETS_REALLOCATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "HASH_GROW_BUCKETS_REINSERT",
+      "description": "Waiting for other Parallel Hash participants to finish inserting tuples into new buckets.",
+      "key": "IPC:HASH_GROW_BUCKETS_REINSERT",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "LOGICAL_APPLY_SEND_DATA",
+      "description": "Waiting for a logical replication leader apply process to send data to a parallel apply process.",
+      "key": "IPC:LOGICAL_APPLY_SEND_DATA",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "LOGICAL_PARALLEL_APPLY_STATE_CHANGE",
+      "description": "Waiting for a logical replication parallel apply process to change state.",
+      "key": "IPC:LOGICAL_PARALLEL_APPLY_STATE_CHANGE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "LOGICAL_SYNC_DATA",
+      "description": "Waiting for a logical replication remote server to send data for initial table synchronization.",
+      "key": "IPC:LOGICAL_SYNC_DATA",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "LOGICAL_SYNC_STATE_CHANGE",
+      "description": "Waiting for a logical replication remote server to change state.",
+      "key": "IPC:LOGICAL_SYNC_STATE_CHANGE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "MESSAGE_QUEUE_INTERNAL",
+      "description": "Waiting for another process to be attached to a shared message queue.",
+      "key": "IPC:MESSAGE_QUEUE_INTERNAL",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "MESSAGE_QUEUE_PUT_MESSAGE",
+      "description": "Waiting to write a protocol message to a shared message queue.",
+      "key": "IPC:MESSAGE_QUEUE_PUT_MESSAGE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "MESSAGE_QUEUE_RECEIVE",
+      "description": "Waiting to receive bytes from a shared message queue.",
+      "key": "IPC:MESSAGE_QUEUE_RECEIVE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "MESSAGE_QUEUE_SEND",
+      "description": "Waiting to send bytes to a shared message queue.",
+      "key": "IPC:MESSAGE_QUEUE_SEND",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "MULTIXACT_CREATION",
+      "description": "Waiting for a multixact creation to complete.",
+      "key": "IPC:MULTIXACT_CREATION",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "PARALLEL_BITMAP_SCAN",
+      "description": "Waiting for parallel bitmap scan to become initialized.",
+      "key": "IPC:PARALLEL_BITMAP_SCAN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "PARALLEL_CREATE_INDEX_SCAN",
+      "description": "Waiting for parallel CREATE INDEX workers to finish heap scan.",
+      "key": "IPC:PARALLEL_CREATE_INDEX_SCAN",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "PARALLEL_FINISH",
+      "description": "Waiting for parallel workers to finish computing.",
+      "key": "IPC:PARALLEL_FINISH",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "PROCARRAY_GROUP_UPDATE",
+      "description": "Waiting for the group leader to clear the transaction ID at transaction end.",
+      "key": "IPC:PROCARRAY_GROUP_UPDATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "PROC_SIGNAL_BARRIER",
+      "description": "Waiting for a barrier event to be processed by all backends.",
+      "key": "IPC:PROC_SIGNAL_BARRIER",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "PROMOTE",
+      "description": "Waiting for standby promotion.",
+      "key": "IPC:PROMOTE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "RECOVERY_CONFLICT_SNAPSHOT",
+      "description": "Waiting for recovery conflict resolution for a vacuum cleanup.",
+      "key": "IPC:RECOVERY_CONFLICT_SNAPSHOT",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "RECOVERY_CONFLICT_TABLESPACE",
+      "description": "Waiting for recovery conflict resolution for dropping a tablespace.",
+      "key": "IPC:RECOVERY_CONFLICT_TABLESPACE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "RECOVERY_END_COMMAND",
+      "description": "Waiting for  to complete.",
+      "key": "IPC:RECOVERY_END_COMMAND",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "RECOVERY_PAUSE",
+      "description": "Waiting for recovery to be resumed.",
+      "key": "IPC:RECOVERY_PAUSE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "REPACK_WORKER_EXPORT",
+      "description": "Waiting for decoding worker to export a new output file.",
+      "key": "IPC:REPACK_WORKER_EXPORT",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "REPLICATION_ORIGIN_DROP",
+      "description": "Waiting for a replication origin to become inactive so it can be dropped.",
+      "key": "IPC:REPLICATION_ORIGIN_DROP",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "REPLICATION_SLOT_DROP",
+      "description": "Waiting for a replication slot to become inactive so it can be dropped.",
+      "key": "IPC:REPLICATION_SLOT_DROP",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "RESTORE_COMMAND",
+      "description": "Waiting for  to complete.",
+      "key": "IPC:RESTORE_COMMAND",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "SAFE_SNAPSHOT",
+      "description": "Waiting to obtain a valid snapshot for a READ ONLY DEFERRABLE transaction.",
+      "key": "IPC:SAFE_SNAPSHOT",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "SYNC_REP",
+      "description": "Waiting for confirmation from a remote server during synchronous replication.",
+      "key": "IPC:SYNC_REP",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "WAIT_FOR_WAL_FLUSH",
+      "description": "Waiting for WAL flush to reach a target LSN on a primary or standby.",
+      "key": "IPC:WAIT_FOR_WAL_FLUSH",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "WAIT_FOR_WAL_REPLAY",
+      "description": "Waiting for WAL replay to reach a target LSN on a standby.",
+      "key": "IPC:WAIT_FOR_WAL_REPLAY",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "WAIT_FOR_WAL_WRITE",
+      "description": "Waiting for WAL write to reach a target LSN on a standby.",
+      "key": "IPC:WAIT_FOR_WAL_WRITE",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "WAL_RECEIVER_EXIT",
+      "description": "Waiting for the WAL receiver to exit.",
+      "key": "IPC:WAL_RECEIVER_EXIT",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "WAL_RECEIVER_UPSTREAM_CATCHUP",
+      "description": "Waiting for upstream server WAL flush position to catch up to requested start point.",
+      "key": "IPC:WAL_RECEIVER_UPSTREAM_CATCHUP",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "WAL_RECEIVER_WAIT_START",
+      "description": "Waiting for startup process to send initial data for streaming replication.",
+      "key": "IPC:WAL_RECEIVER_WAIT_START",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "WAL_SUMMARY_READY",
+      "description": "Waiting for a new WAL summary to be generated.",
+      "key": "IPC:WAL_SUMMARY_READY",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "IPC",
+      "wait_event": "XACT_GROUP_UPDATE",
+      "description": "Waiting for the group leader to update transaction status at transaction end.",
+      "key": "IPC:XACT_GROUP_UPDATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "AddinShmemInit",
+      "description": "Waiting to manage an extension's space allocation in shared memory.",
+      "key": "LWLock:AddinShmemInit",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "AioUringCompletion",
+      "description": "Waiting for another process to complete IO via io_uring.",
+      "key": "LWLock:AioUringCompletion",
+      "versions_with_table": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "AioWorkerControl",
+      "description": "Waiting to update AIO worker information.",
+      "key": "LWLock:AioWorkerControl",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "AioWorkerSubmissionQueue",
+      "description": "Waiting to access AIO worker submission queue.",
+      "key": "LWLock:AioWorkerSubmissionQueue",
+      "versions_with_table": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "AutoFile",
+      "description": "Waiting to update the postgresql.auto.conf file.",
+      "key": "LWLock:AutoFile",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "Autovacuum",
+      "description": "Waiting to read or update the current state of autovacuum workers.",
+      "key": "LWLock:Autovacuum",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "AutovacuumSchedule",
+      "description": "Waiting to ensure that a table selected for autovacuum still needs vacuuming.",
+      "key": "LWLock:AutovacuumSchedule",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "BackgroundWorker",
+      "description": "Waiting to read or update background worker state.",
+      "key": "LWLock:BackgroundWorker",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "BtreeVacuum",
+      "description": "Waiting to read or update vacuum-related information for a B-tree index.",
+      "key": "LWLock:BtreeVacuum",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "BufferContent",
+      "description": "Waiting to access a data page in memory.",
+      "key": "LWLock:BufferContent",
+      "versions_with_table": [
+        "17",
+        "18"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "BufferMapping",
+      "description": "Waiting to associate a data block with a buffer in the buffer pool.",
+      "key": "LWLock:BufferMapping",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "CheckpointerComm",
+      "description": "Waiting to manage fsync requests.",
+      "key": "LWLock:CheckpointerComm",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "CommitTs",
+      "description": "Waiting to read or update the last value set for a transaction commit timestamp.",
+      "key": "LWLock:CommitTs",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "CommitTsBuffer",
+      "description": "Waiting for I/O on a commit timestamp SLRU buffer.",
+      "key": "LWLock:CommitTsBuffer",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "CommitTsSLRU",
+      "description": "Waiting to access the commit timestamp SLRU cache.",
+      "key": "LWLock:CommitTsSLRU",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ControlFile",
+      "description": "Waiting to read or update the pg_control file or create a new WAL file.",
+      "key": "LWLock:ControlFile",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "DSMRegistry",
+      "description": "Waiting to read or update the dynamic shared memory registry.",
+      "key": "LWLock:DSMRegistry",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "DSMRegistryDSA",
+      "description": "Waiting to access dynamic shared memory registry's dynamic shared memory allocator.",
+      "key": "LWLock:DSMRegistryDSA",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "DSMRegistryHash",
+      "description": "Waiting to access dynamic shared memory registry's shared hash table.",
+      "key": "LWLock:DSMRegistryHash",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "DynamicSharedMemoryControl",
+      "description": "Waiting to read or update dynamic shared memory allocation information.",
+      "key": "LWLock:DynamicSharedMemoryControl",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "InjectionPoint",
+      "description": "Waiting to read or update information related to injection points.",
+      "key": "LWLock:InjectionPoint",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "LockFastPath",
+      "description": "Waiting to read or update a process' fast-path lock information.",
+      "key": "LWLock:LockFastPath",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "LockManager",
+      "description": "Waiting to read or update information about heavyweight locks.",
+      "key": "LWLock:LockManager",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "LogicalDecodingControl",
+      "description": "Waiting to read or update logical decoding status information.",
+      "key": "LWLock:LogicalDecodingControl",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "LogicalRepLauncherDSA",
+      "description": "Waiting to access logical replication launcher's dynamic shared memory allocator.",
+      "key": "LWLock:LogicalRepLauncherDSA",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "LogicalRepLauncherHash",
+      "description": "Waiting to access logical replication launcher's shared hash table.",
+      "key": "LWLock:LogicalRepLauncherHash",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "LogicalRepWorker",
+      "description": "Waiting to read or update the state of logical replication workers.",
+      "key": "LWLock:LogicalRepWorker",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "MultiXactGen",
+      "description": "Waiting to read or update shared multixact state.",
+      "key": "LWLock:MultiXactGen",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "MultiXactMemberBuffer",
+      "description": "Waiting for I/O on a multixact member SLRU buffer.",
+      "key": "LWLock:MultiXactMemberBuffer",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "MultiXactMemberSLRU",
+      "description": "Waiting to access the multixact member SLRU cache.",
+      "key": "LWLock:MultiXactMemberSLRU",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "MultiXactOffsetBuffer",
+      "description": "Waiting for I/O on a multixact offset SLRU buffer.",
+      "key": "LWLock:MultiXactOffsetBuffer",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "MultiXactOffsetSLRU",
+      "description": "Waiting to access the multixact offset SLRU cache.",
+      "key": "LWLock:MultiXactOffsetSLRU",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "MultiXactTruncation",
+      "description": "Waiting to read or truncate multixact information.",
+      "key": "LWLock:MultiXactTruncation",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "NotifyBuffer",
+      "description": "Waiting for I/O on a NOTIFY message SLRU buffer.",
+      "key": "LWLock:NotifyBuffer",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "NotifyChannelHash",
+      "description": "Waiting to access the NOTIFY channel hash table.",
+      "key": "LWLock:NotifyChannelHash",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "NotifyQueue",
+      "description": "Waiting to read or update NOTIFY messages.",
+      "key": "LWLock:NotifyQueue",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "NotifyQueueTail",
+      "description": "Waiting to update limit on NOTIFY message storage.",
+      "key": "LWLock:NotifyQueueTail",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "NotifySLRU",
+      "description": "Waiting to access the NOTIFY message SLRU cache.",
+      "key": "LWLock:NotifySLRU",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "OidGen",
+      "description": "Waiting to allocate a new OID.",
+      "key": "LWLock:OidGen",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ParallelAppend",
+      "description": "Waiting to choose the next subplan during Parallel Append plan execution.",
+      "key": "LWLock:ParallelAppend",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ParallelBtreeScan",
+      "description": "Waiting to synchronize workers during Parallel B-tree scan plan execution.",
+      "key": "LWLock:ParallelBtreeScan",
+      "versions_with_table": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ParallelHashJoin",
+      "description": "Waiting to synchronize workers during Parallel Hash Join plan execution.",
+      "key": "LWLock:ParallelHashJoin",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ParallelQueryDSA",
+      "description": "Waiting for parallel query dynamic shared memory allocation.",
+      "key": "LWLock:ParallelQueryDSA",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ParallelVacuumDSA",
+      "description": "Waiting for parallel vacuum dynamic shared memory allocation.",
+      "key": "LWLock:ParallelVacuumDSA",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "PerSessionDSA",
+      "description": "Waiting for parallel query dynamic shared memory allocation.",
+      "key": "LWLock:PerSessionDSA",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "PerSessionRecordType",
+      "description": "Waiting to access a parallel query's information about composite types.",
+      "key": "LWLock:PerSessionRecordType",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "PerSessionRecordTypmod",
+      "description": "Waiting to access a parallel query's information about type modifiers that identify anonymous record types.",
+      "key": "LWLock:PerSessionRecordTypmod",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "PerXactPredicateList",
+      "description": "Waiting to access the list of predicate locks held by the current serializable transaction during a parallel query.",
+      "key": "LWLock:PerXactPredicateList",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "PgStatsDSA",
+      "description": "Waiting for stats dynamic shared memory allocator access.",
+      "key": "LWLock:PgStatsDSA",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "PgStatsData",
+      "description": "Waiting for shared memory stats data access.",
+      "key": "LWLock:PgStatsData",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "PgStatsHash",
+      "description": "Waiting for stats shared memory hash table access.",
+      "key": "LWLock:PgStatsHash",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "PredicateLockManager",
+      "description": "Waiting to access predicate lock information used by serializable transactions.",
+      "key": "LWLock:PredicateLockManager",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ProcArray",
+      "description": "Waiting to access the shared per-process data structures (typically, to get a snapshot or report a session's transaction ID).",
+      "key": "LWLock:ProcArray",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "RelCacheInit",
+      "description": "Waiting to read or update a pg_internal.init relation cache initialization file.",
+      "key": "LWLock:RelCacheInit",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "RelationMapping",
+      "description": "Waiting to read or update a pg_filenode.map file (used to track the filenode assignments of certain system catalogs).",
+      "key": "LWLock:RelationMapping",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ReplicationOrigin",
+      "description": "Waiting to create, drop or use a replication origin.",
+      "key": "LWLock:ReplicationOrigin",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ReplicationOriginState",
+      "description": "Waiting to read or update the progress of one replication origin.",
+      "key": "LWLock:ReplicationOriginState",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ReplicationSlotAllocation",
+      "description": "Waiting to allocate or free a replication slot.",
+      "key": "LWLock:ReplicationSlotAllocation",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ReplicationSlotControl",
+      "description": "Waiting to read or update replication slot state.",
+      "key": "LWLock:ReplicationSlotControl",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ReplicationSlotIO",
+      "description": "Waiting for I/O on a replication slot.",
+      "key": "LWLock:ReplicationSlotIO",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SInvalRead",
+      "description": "Waiting to retrieve messages from the shared catalog invalidation queue.",
+      "key": "LWLock:SInvalRead",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SInvalWrite",
+      "description": "Waiting to add a message to the shared catalog invalidation queue.",
+      "key": "LWLock:SInvalWrite",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SerialBuffer",
+      "description": "Waiting for I/O on a serializable transaction conflict SLRU buffer.",
+      "key": "LWLock:SerialBuffer",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SerialControl",
+      "description": "Waiting to read or update shared pg_serial state.",
+      "key": "LWLock:SerialControl",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SerialSLRU",
+      "description": "Waiting to access the serializable transaction conflict SLRU cache.",
+      "key": "LWLock:SerialSLRU",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SerializableFinishedList",
+      "description": "Waiting to access the list of finished serializable transactions.",
+      "key": "LWLock:SerializableFinishedList",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SerializablePredicateList",
+      "description": "Waiting to access the list of predicate locks held by serializable transactions.",
+      "key": "LWLock:SerializablePredicateList",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SerializableXactHash",
+      "description": "Waiting to read or update information about serializable transactions.",
+      "key": "LWLock:SerializableXactHash",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SharedTidBitmap",
+      "description": "Waiting to access a shared TID bitmap during a parallel bitmap index scan.",
+      "key": "LWLock:SharedTidBitmap",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SharedTupleStore",
+      "description": "Waiting to access a shared tuple store during parallel query.",
+      "key": "LWLock:SharedTupleStore",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "ShmemIndex",
+      "description": "Waiting to find or allocate space in shared memory.",
+      "key": "LWLock:ShmemIndex",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SubtransBuffer",
+      "description": "Waiting for I/O on a sub-transaction SLRU buffer.",
+      "key": "LWLock:SubtransBuffer",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SubtransSLRU",
+      "description": "Waiting to access the sub-transaction SLRU cache.",
+      "key": "LWLock:SubtransSLRU",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SyncRep",
+      "description": "Waiting to read or update information about the state of synchronous replication.",
+      "key": "LWLock:SyncRep",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "SyncScan",
+      "description": "Waiting to select the starting location of a synchronized table scan.",
+      "key": "LWLock:SyncScan",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "TablespaceCreate",
+      "description": "Waiting to create or drop a tablespace.",
+      "key": "LWLock:TablespaceCreate",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "TwoPhaseState",
+      "description": "Waiting to read or update the state of prepared transactions.",
+      "key": "LWLock:TwoPhaseState",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "WALBufMapping",
+      "description": "Waiting to replace a page in WAL buffers.",
+      "key": "LWLock:WALBufMapping",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "WALInsert",
+      "description": "Waiting to insert WAL data into a memory buffer.",
+      "key": "LWLock:WALInsert",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "WALSummarizer",
+      "description": "Waiting to read or update WAL summarization state.",
+      "key": "LWLock:WALSummarizer",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "WALWrite",
+      "description": "Waiting for WAL buffers to be written to disk.",
+      "key": "LWLock:WALWrite",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "WaitEventCustom",
+      "description": "Waiting to read or update custom wait events information.",
+      "key": "LWLock:WaitEventCustom",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "WaitLSN",
+      "description": "Waiting to read or update shared Wait-for-LSN state.",
+      "key": "LWLock:WaitLSN",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "WrapLimitsVacuum",
+      "description": "Waiting to update limits on transaction id and multixact consumption.",
+      "key": "LWLock:WrapLimitsVacuum",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "XactBuffer",
+      "description": "Waiting for I/O on a transaction status SLRU buffer.",
+      "key": "LWLock:XactBuffer",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "XactSLRU",
+      "description": "Waiting to access the transaction status SLRU cache.",
+      "key": "LWLock:XactSLRU",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "XactTruncation",
+      "description": "Waiting to execute pg_xact_status or update the oldest transaction ID available to it.",
+      "key": "LWLock:XactTruncation",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "LWLock",
+      "wait_event": "XidGen",
+      "description": "Waiting to allocate a new transaction ID.",
+      "key": "LWLock:XidGen",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "advisory",
+      "description": "Waiting to acquire an advisory user lock.",
+      "key": "Lock:advisory",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "applytransaction",
+      "description": "Waiting to acquire a lock on a remote transaction being applied by a logical replication subscriber.",
+      "key": "Lock:applytransaction",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "extend",
+      "description": "Waiting to extend a relation.",
+      "key": "Lock:extend",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "frozenid",
+      "description": "Waiting to update pg_database.datfrozenxid and pg_database.datminmxid.",
+      "key": "Lock:frozenid",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "object",
+      "description": "Waiting to acquire a lock on a non-relation database object.",
+      "key": "Lock:object",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "page",
+      "description": "Waiting to acquire a lock on a page of a relation.",
+      "key": "Lock:page",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "relation",
+      "description": "Waiting to acquire a lock on a relation.",
+      "key": "Lock:relation",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "spectoken",
+      "description": "Waiting to acquire a speculative insertion lock.",
+      "key": "Lock:spectoken",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "transactionid",
+      "description": "Waiting for a transaction to finish.",
+      "key": "Lock:transactionid",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "tuple",
+      "description": "Waiting to acquire a lock on a tuple.",
+      "key": "Lock:tuple",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "userlock",
+      "description": "Waiting to acquire a user lock.",
+      "key": "Lock:userlock",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Lock",
+      "wait_event": "virtualxid",
+      "description": "Waiting to acquire a virtual transaction ID lock; see .",
+      "key": "Lock:virtualxid",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "BASE_BACKUP_THROTTLE",
+      "description": "Waiting during base backup when throttling activity.",
+      "key": "Timeout:BASE_BACKUP_THROTTLE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "CHECKPOINT_WRITE_DELAY",
+      "description": "Waiting between writes while performing a checkpoint.",
+      "key": "Timeout:CHECKPOINT_WRITE_DELAY",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "COMMIT_DELAY",
+      "description": "Waiting for commit delay before WAL flush.",
+      "key": "Timeout:COMMIT_DELAY",
+      "versions_with_table": [
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "PG_SLEEP",
+      "description": "Waiting due to a call to pg_sleep or a sibling function.",
+      "key": "Timeout:PG_SLEEP",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "RECOVERY_APPLY_DELAY",
+      "description": "Waiting to apply WAL during recovery because of a delay setting.",
+      "key": "Timeout:RECOVERY_APPLY_DELAY",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "RECOVERY_RETRIEVE_RETRY_INTERVAL",
+      "description": "Waiting during recovery when WAL data is not available from any source (pg_wal, archive or stream).",
+      "key": "Timeout:RECOVERY_RETRIEVE_RETRY_INTERVAL",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "REGISTER_SYNC_REQUEST",
+      "description": "Waiting while sending synchronization requests to the checkpointer, because the request queue is full.",
+      "key": "Timeout:REGISTER_SYNC_REQUEST",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "SPIN_DELAY",
+      "description": "Waiting while acquiring a contended spinlock.",
+      "key": "Timeout:SPIN_DELAY",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "VACUUM_DELAY",
+      "description": "Waiting in a cost-based vacuum delay point.",
+      "key": "Timeout:VACUUM_DELAY",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "VACUUM_TRUNCATE",
+      "description": "Waiting to acquire an exclusive lock to truncate off any empty pages at the end of a table vacuumed.",
+      "key": "Timeout:VACUUM_TRUNCATE",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "wait_event_type": "Timeout",
+      "wait_event": "WAL_SUMMARIZER_ERROR",
+      "description": "Waiting after a WAL summarizer error.",
+      "key": "Timeout:WAL_SUMMARIZER_ERROR",
+      "versions_with_table": [
+        "17",
+        "18",
+        "19"
+      ]
+    }
+  ],
+  "errcodes": [
+    {
+      "sqlstate": "00000",
+      "level": "S",
+      "macro": "ERRCODE_SUCCESSFUL_COMPLETION",
+      "condition": "successful_completion",
+      "section": "Class 00 - Successful Completion",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "01000",
+      "level": "W",
+      "macro": "ERRCODE_WARNING",
+      "condition": "warning",
+      "section": "Class 01 - Warning",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "01003",
+      "level": "W",
+      "macro": "ERRCODE_WARNING_NULL_VALUE_ELIMINATED_IN_SET_FUNCTION",
+      "condition": "null_value_eliminated_in_set_function",
+      "section": "Class 01 - Warning",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "01004",
+      "level": "W",
+      "macro": "ERRCODE_WARNING_STRING_DATA_RIGHT_TRUNCATION",
+      "condition": "string_data_right_truncation",
+      "section": "Class 01 - Warning",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "01006",
+      "level": "W",
+      "macro": "ERRCODE_WARNING_PRIVILEGE_NOT_REVOKED",
+      "condition": "privilege_not_revoked",
+      "section": "Class 01 - Warning",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "01007",
+      "level": "W",
+      "macro": "ERRCODE_WARNING_PRIVILEGE_NOT_GRANTED",
+      "condition": "privilege_not_granted",
+      "section": "Class 01 - Warning",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "01008",
+      "level": "W",
+      "macro": "ERRCODE_WARNING_IMPLICIT_ZERO_BIT_PADDING",
+      "condition": "implicit_zero_bit_padding",
+      "section": "Class 01 - Warning",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0100C",
+      "level": "W",
+      "macro": "ERRCODE_WARNING_DYNAMIC_RESULT_SETS_RETURNED",
+      "condition": "dynamic_result_sets_returned",
+      "section": "Class 01 - Warning",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "01P01",
+      "level": "W",
+      "macro": "ERRCODE_WARNING_DEPRECATED_FEATURE",
+      "condition": "deprecated_feature",
+      "section": "Class 01 - Warning",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "02000",
+      "level": "W",
+      "macro": "ERRCODE_NO_DATA",
+      "condition": "no_data",
+      "section": "Class 02 - No Data (this is also a warning class per the SQL standard)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "02001",
+      "level": "W",
+      "macro": "ERRCODE_NO_ADDITIONAL_DYNAMIC_RESULT_SETS_RETURNED",
+      "condition": "no_additional_dynamic_result_sets_returned",
+      "section": "Class 02 - No Data (this is also a warning class per the SQL standard)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "03000",
+      "level": "E",
+      "macro": "ERRCODE_SQL_STATEMENT_NOT_YET_COMPLETE",
+      "condition": "sql_statement_not_yet_complete",
+      "section": "Class 03 - SQL Statement Not Yet Complete",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "08000",
+      "level": "E",
+      "macro": "ERRCODE_CONNECTION_EXCEPTION",
+      "condition": "connection_exception",
+      "section": "Class 08 - Connection Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "08001",
+      "level": "E",
+      "macro": "ERRCODE_SQLCLIENT_UNABLE_TO_ESTABLISH_SQLCONNECTION",
+      "condition": "sqlclient_unable_to_establish_sqlconnection",
+      "section": "Class 08 - Connection Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "08003",
+      "level": "E",
+      "macro": "ERRCODE_CONNECTION_DOES_NOT_EXIST",
+      "condition": "connection_does_not_exist",
+      "section": "Class 08 - Connection Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "08004",
+      "level": "E",
+      "macro": "ERRCODE_SQLSERVER_REJECTED_ESTABLISHMENT_OF_SQLCONNECTION",
+      "condition": "sqlserver_rejected_establishment_of_sqlconnection",
+      "section": "Class 08 - Connection Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "08006",
+      "level": "E",
+      "macro": "ERRCODE_CONNECTION_FAILURE",
+      "condition": "connection_failure",
+      "section": "Class 08 - Connection Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "08007",
+      "level": "E",
+      "macro": "ERRCODE_TRANSACTION_RESOLUTION_UNKNOWN",
+      "condition": "transaction_resolution_unknown",
+      "section": "Class 08 - Connection Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "08P01",
+      "level": "E",
+      "macro": "ERRCODE_PROTOCOL_VIOLATION",
+      "condition": "protocol_violation",
+      "section": "Class 08 - Connection Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "09000",
+      "level": "E",
+      "macro": "ERRCODE_TRIGGERED_ACTION_EXCEPTION",
+      "condition": "triggered_action_exception",
+      "section": "Class 09 - Triggered Action Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0A000",
+      "level": "E",
+      "macro": "ERRCODE_FEATURE_NOT_SUPPORTED",
+      "condition": "feature_not_supported",
+      "section": "Class 0A - Feature Not Supported",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0B000",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_TRANSACTION_INITIATION",
+      "condition": "invalid_transaction_initiation",
+      "section": "Class 0B - Invalid Transaction Initiation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0F000",
+      "level": "E",
+      "macro": "ERRCODE_LOCATOR_EXCEPTION",
+      "condition": "locator_exception",
+      "section": "Class 0F - Locator Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0F001",
+      "level": "E",
+      "macro": "ERRCODE_L_E_INVALID_SPECIFICATION",
+      "condition": "invalid_locator_specification",
+      "section": "Class 0F - Locator Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0L000",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_GRANTOR",
+      "condition": "invalid_grantor",
+      "section": "Class 0L - Invalid Grantor",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0LP01",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_GRANT_OPERATION",
+      "condition": "invalid_grant_operation",
+      "section": "Class 0L - Invalid Grantor",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0P000",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ROLE_SPECIFICATION",
+      "condition": "invalid_role_specification",
+      "section": "Class 0P - Invalid Role Specification",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0Z000",
+      "level": "E",
+      "macro": "ERRCODE_DIAGNOSTICS_EXCEPTION",
+      "condition": "diagnostics_exception",
+      "section": "Class 0Z - Diagnostics Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "0Z002",
+      "level": "E",
+      "macro": "ERRCODE_STACKED_DIAGNOSTICS_ACCESSED_WITHOUT_ACTIVE_HANDLER",
+      "condition": "stacked_diagnostics_accessed_without_active_handler",
+      "section": "Class 0Z - Diagnostics Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "10608",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_XQUERY",
+      "condition": "invalid_argument_for_xquery",
+      "section": "Class 10 - XQuery Error",
+      "versions": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "20000",
+      "level": "E",
+      "macro": "ERRCODE_CASE_NOT_FOUND",
+      "condition": "case_not_found",
+      "section": "Class 20 - Case Not Found",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "21000",
+      "level": "E",
+      "macro": "ERRCODE_CARDINALITY_VIOLATION",
+      "condition": "cardinality_violation",
+      "section": "Class 21 - Cardinality Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22000",
+      "level": "E",
+      "macro": "ERRCODE_DATA_EXCEPTION",
+      "condition": "data_exception",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22001",
+      "level": "E",
+      "macro": "ERRCODE_STRING_DATA_RIGHT_TRUNCATION",
+      "condition": "string_data_right_truncation",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22002",
+      "level": "E",
+      "macro": "ERRCODE_NULL_VALUE_NO_INDICATOR_PARAMETER",
+      "condition": "null_value_no_indicator_parameter",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22003",
+      "level": "E",
+      "macro": "ERRCODE_NUMERIC_VALUE_OUT_OF_RANGE",
+      "condition": "numeric_value_out_of_range",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22004",
+      "level": "E",
+      "macro": "ERRCODE_NULL_VALUE_NOT_ALLOWED",
+      "condition": "null_value_not_allowed",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22005",
+      "level": "E",
+      "macro": "ERRCODE_ERROR_IN_ASSIGNMENT",
+      "condition": "error_in_assignment",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22007",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_DATETIME_FORMAT",
+      "condition": "invalid_datetime_format",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22008",
+      "level": "E",
+      "macro": "ERRCODE_DATETIME_VALUE_OUT_OF_RANGE",
+      "condition": "",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22009",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_TIME_ZONE_DISPLACEMENT_VALUE",
+      "condition": "invalid_time_zone_displacement_value",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200B",
+      "level": "E",
+      "macro": "ERRCODE_ESCAPE_CHARACTER_CONFLICT",
+      "condition": "escape_character_conflict",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200C",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_USE_OF_ESCAPE_CHARACTER",
+      "condition": "invalid_use_of_escape_character",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200D",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ESCAPE_OCTET",
+      "condition": "invalid_escape_octet",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200F",
+      "level": "E",
+      "macro": "ERRCODE_ZERO_LENGTH_CHARACTER_STRING",
+      "condition": "zero_length_character_string",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200G",
+      "level": "E",
+      "macro": "ERRCODE_MOST_SPECIFIC_TYPE_MISMATCH",
+      "condition": "most_specific_type_mismatch",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200H",
+      "level": "E",
+      "macro": "ERRCODE_SEQUENCE_GENERATOR_LIMIT_EXCEEDED",
+      "condition": "sequence_generator_limit_exceeded",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200L",
+      "level": "E",
+      "macro": "ERRCODE_NOT_AN_XML_DOCUMENT",
+      "condition": "not_an_xml_document",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200M",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_XML_DOCUMENT",
+      "condition": "invalid_xml_document",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200N",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_XML_CONTENT",
+      "condition": "invalid_xml_content",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200S",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_XML_COMMENT",
+      "condition": "invalid_xml_comment",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2200T",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_XML_PROCESSING_INSTRUCTION",
+      "condition": "invalid_xml_processing_instruction",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22010",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_INDICATOR_PARAMETER_VALUE",
+      "condition": "invalid_indicator_parameter_value",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22011",
+      "level": "E",
+      "macro": "ERRCODE_SUBSTRING_ERROR",
+      "condition": "substring_error",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22012",
+      "level": "E",
+      "macro": "ERRCODE_DIVISION_BY_ZERO",
+      "condition": "division_by_zero",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22013",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_PRECEDING_OR_FOLLOWING_SIZE",
+      "condition": "invalid_preceding_or_following_size",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22014",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_NTILE",
+      "condition": "invalid_argument_for_ntile_function",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22015",
+      "level": "E",
+      "macro": "ERRCODE_INTERVAL_FIELD_OVERFLOW",
+      "condition": "interval_field_overflow",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22016",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_NTH_VALUE",
+      "condition": "invalid_argument_for_nth_value_function",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22018",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_CHARACTER_VALUE_FOR_CAST",
+      "condition": "invalid_character_value_for_cast",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22019",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ESCAPE_CHARACTER",
+      "condition": "invalid_escape_character",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2201B",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_REGULAR_EXPRESSION",
+      "condition": "invalid_regular_expression",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2201E",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_LOG",
+      "condition": "invalid_argument_for_logarithm",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2201F",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_POWER_FUNCTION",
+      "condition": "invalid_argument_for_power_function",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2201G",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_WIDTH_BUCKET_FUNCTION",
+      "condition": "invalid_argument_for_width_bucket_function",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2201W",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ROW_COUNT_IN_LIMIT_CLAUSE",
+      "condition": "invalid_row_count_in_limit_clause",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2201X",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ROW_COUNT_IN_RESULT_OFFSET_CLAUSE",
+      "condition": "invalid_row_count_in_result_offset_clause",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22021",
+      "level": "E",
+      "macro": "ERRCODE_CHARACTER_NOT_IN_REPERTOIRE",
+      "condition": "character_not_in_repertoire",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22022",
+      "level": "E",
+      "macro": "ERRCODE_INDICATOR_OVERFLOW",
+      "condition": "indicator_overflow",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22023",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_PARAMETER_VALUE",
+      "condition": "invalid_parameter_value",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22024",
+      "level": "E",
+      "macro": "ERRCODE_UNTERMINATED_C_STRING",
+      "condition": "unterminated_c_string",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22025",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ESCAPE_SEQUENCE",
+      "condition": "invalid_escape_sequence",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22026",
+      "level": "E",
+      "macro": "ERRCODE_STRING_DATA_LENGTH_MISMATCH",
+      "condition": "string_data_length_mismatch",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22027",
+      "level": "E",
+      "macro": "ERRCODE_TRIM_ERROR",
+      "condition": "trim_error",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2202E",
+      "level": "E",
+      "macro": "ERRCODE_ARRAY_SUBSCRIPT_ERROR",
+      "condition": "array_subscript_error",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2202G",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_TABLESAMPLE_REPEAT",
+      "condition": "invalid_tablesample_repeat",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2202H",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_TABLESAMPLE_ARGUMENT",
+      "condition": "invalid_tablesample_argument",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22030",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_JSON_OBJECT_KEY_VALUE",
+      "condition": "duplicate_json_object_key_value",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22031",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_ARGUMENT_FOR_SQL_JSON_DATETIME_FUNCTION",
+      "condition": "invalid_argument_for_sql_json_datetime_function",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22032",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_JSON_TEXT",
+      "condition": "invalid_json_text",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22033",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_SQL_JSON_SUBSCRIPT",
+      "condition": "invalid_sql_json_subscript",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22034",
+      "level": "E",
+      "macro": "ERRCODE_MORE_THAN_ONE_SQL_JSON_ITEM",
+      "condition": "more_than_one_sql_json_item",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22035",
+      "level": "E",
+      "macro": "ERRCODE_NO_SQL_JSON_ITEM",
+      "condition": "no_sql_json_item",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22036",
+      "level": "E",
+      "macro": "ERRCODE_NON_NUMERIC_SQL_JSON_ITEM",
+      "condition": "non_numeric_sql_json_item",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22037",
+      "level": "E",
+      "macro": "ERRCODE_NON_UNIQUE_KEYS_IN_A_JSON_OBJECT",
+      "condition": "non_unique_keys_in_a_json_object",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22038",
+      "level": "E",
+      "macro": "ERRCODE_SINGLETON_SQL_JSON_ITEM_REQUIRED",
+      "condition": "singleton_sql_json_item_required",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22039",
+      "level": "E",
+      "macro": "ERRCODE_SQL_JSON_ARRAY_NOT_FOUND",
+      "condition": "sql_json_array_not_found",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2203A",
+      "level": "E",
+      "macro": "ERRCODE_SQL_JSON_MEMBER_NOT_FOUND",
+      "condition": "sql_json_member_not_found",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2203B",
+      "level": "E",
+      "macro": "ERRCODE_SQL_JSON_NUMBER_NOT_FOUND",
+      "condition": "sql_json_number_not_found",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2203C",
+      "level": "E",
+      "macro": "ERRCODE_SQL_JSON_OBJECT_NOT_FOUND",
+      "condition": "sql_json_object_not_found",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2203D",
+      "level": "E",
+      "macro": "ERRCODE_TOO_MANY_JSON_ARRAY_ELEMENTS",
+      "condition": "too_many_json_array_elements",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2203E",
+      "level": "E",
+      "macro": "ERRCODE_TOO_MANY_JSON_OBJECT_MEMBERS",
+      "condition": "too_many_json_object_members",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2203F",
+      "level": "E",
+      "macro": "ERRCODE_SQL_JSON_SCALAR_REQUIRED",
+      "condition": "sql_json_scalar_required",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2203G",
+      "level": "E",
+      "macro": "ERRCODE_SQL_JSON_ITEM_CANNOT_BE_CAST_TO_TARGET_TYPE",
+      "condition": "sql_json_item_cannot_be_cast_to_target_type",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22P01",
+      "level": "E",
+      "macro": "ERRCODE_FLOATING_POINT_EXCEPTION",
+      "condition": "floating_point_exception",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22P02",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_TEXT_REPRESENTATION",
+      "condition": "invalid_text_representation",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22P03",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_BINARY_REPRESENTATION",
+      "condition": "invalid_binary_representation",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22P04",
+      "level": "E",
+      "macro": "ERRCODE_BAD_COPY_FILE_FORMAT",
+      "condition": "bad_copy_file_format",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22P05",
+      "level": "E",
+      "macro": "ERRCODE_UNTRANSLATABLE_CHARACTER",
+      "condition": "untranslatable_character",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22P06",
+      "level": "E",
+      "macro": "ERRCODE_NONSTANDARD_USE_OF_ESCAPE_CHARACTER",
+      "condition": "nonstandard_use_of_escape_character",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "22P07",
+      "level": "E",
+      "macro": "ERRCODE_DATUM_VERSION_MISMATCH",
+      "condition": "datum_version_mismatch",
+      "section": "Class 22 - Data Exception",
+      "versions": [
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "23000",
+      "level": "E",
+      "macro": "ERRCODE_INTEGRITY_CONSTRAINT_VIOLATION",
+      "condition": "integrity_constraint_violation",
+      "section": "Class 23 - Integrity Constraint Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "23001",
+      "level": "E",
+      "macro": "ERRCODE_RESTRICT_VIOLATION",
+      "condition": "restrict_violation",
+      "section": "Class 23 - Integrity Constraint Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "23502",
+      "level": "E",
+      "macro": "ERRCODE_NOT_NULL_VIOLATION",
+      "condition": "not_null_violation",
+      "section": "Class 23 - Integrity Constraint Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "23503",
+      "level": "E",
+      "macro": "ERRCODE_FOREIGN_KEY_VIOLATION",
+      "condition": "foreign_key_violation",
+      "section": "Class 23 - Integrity Constraint Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "23505",
+      "level": "E",
+      "macro": "ERRCODE_UNIQUE_VIOLATION",
+      "condition": "unique_violation",
+      "section": "Class 23 - Integrity Constraint Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "23514",
+      "level": "E",
+      "macro": "ERRCODE_CHECK_VIOLATION",
+      "condition": "check_violation",
+      "section": "Class 23 - Integrity Constraint Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "23P01",
+      "level": "E",
+      "macro": "ERRCODE_EXCLUSION_VIOLATION",
+      "condition": "exclusion_violation",
+      "section": "Class 23 - Integrity Constraint Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "24000",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_CURSOR_STATE",
+      "condition": "invalid_cursor_state",
+      "section": "Class 24 - Invalid Cursor State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25000",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_TRANSACTION_STATE",
+      "condition": "invalid_transaction_state",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25001",
+      "level": "E",
+      "macro": "ERRCODE_ACTIVE_SQL_TRANSACTION",
+      "condition": "active_sql_transaction",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25002",
+      "level": "E",
+      "macro": "ERRCODE_BRANCH_TRANSACTION_ALREADY_ACTIVE",
+      "condition": "branch_transaction_already_active",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25003",
+      "level": "E",
+      "macro": "ERRCODE_INAPPROPRIATE_ACCESS_MODE_FOR_BRANCH_TRANSACTION",
+      "condition": "inappropriate_access_mode_for_branch_transaction",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25004",
+      "level": "E",
+      "macro": "ERRCODE_INAPPROPRIATE_ISOLATION_LEVEL_FOR_BRANCH_TRANSACTION",
+      "condition": "inappropriate_isolation_level_for_branch_transaction",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25005",
+      "level": "E",
+      "macro": "ERRCODE_NO_ACTIVE_SQL_TRANSACTION_FOR_BRANCH_TRANSACTION",
+      "condition": "no_active_sql_transaction_for_branch_transaction",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25006",
+      "level": "E",
+      "macro": "ERRCODE_READ_ONLY_SQL_TRANSACTION",
+      "condition": "read_only_sql_transaction",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25007",
+      "level": "E",
+      "macro": "ERRCODE_SCHEMA_AND_DATA_STATEMENT_MIXING_NOT_SUPPORTED",
+      "condition": "schema_and_data_statement_mixing_not_supported",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25008",
+      "level": "E",
+      "macro": "ERRCODE_HELD_CURSOR_REQUIRES_SAME_ISOLATION_LEVEL",
+      "condition": "held_cursor_requires_same_isolation_level",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25P01",
+      "level": "E",
+      "macro": "ERRCODE_NO_ACTIVE_SQL_TRANSACTION",
+      "condition": "no_active_sql_transaction",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25P02",
+      "level": "E",
+      "macro": "ERRCODE_IN_FAILED_SQL_TRANSACTION",
+      "condition": "in_failed_sql_transaction",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25P03",
+      "level": "E",
+      "macro": "ERRCODE_IDLE_IN_TRANSACTION_SESSION_TIMEOUT",
+      "condition": "idle_in_transaction_session_timeout",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "25P04",
+      "level": "E",
+      "macro": "ERRCODE_TRANSACTION_TIMEOUT",
+      "condition": "transaction_timeout",
+      "section": "Class 25 - Invalid Transaction State",
+      "versions": [
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "26000",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_PSTATEMENT",
+      "condition": "",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "27000",
+      "level": "E",
+      "macro": "ERRCODE_TRIGGERED_DATA_CHANGE_VIOLATION",
+      "condition": "triggered_data_change_violation",
+      "section": "Class 27 - Triggered Data Change Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "28000",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_AUTHORIZATION_SPECIFICATION",
+      "condition": "invalid_authorization_specification",
+      "section": "Class 28 - Invalid Authorization Specification",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "28P01",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_PASSWORD",
+      "condition": "invalid_password",
+      "section": "Class 28 - Invalid Authorization Specification",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2B000",
+      "level": "E",
+      "macro": "ERRCODE_DEPENDENT_PRIVILEGE_DESCRIPTORS_STILL_EXIST",
+      "condition": "dependent_privilege_descriptors_still_exist",
+      "section": "Class 2B - Dependent Privilege Descriptors Still Exist",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2BP01",
+      "level": "E",
+      "macro": "ERRCODE_DEPENDENT_OBJECTS_STILL_EXIST",
+      "condition": "dependent_objects_still_exist",
+      "section": "Class 2B - Dependent Privilege Descriptors Still Exist",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2D000",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_TRANSACTION_TERMINATION",
+      "condition": "invalid_transaction_termination",
+      "section": "Class 2D - Invalid Transaction Termination",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2F000",
+      "level": "E",
+      "macro": "ERRCODE_SQL_ROUTINE_EXCEPTION",
+      "condition": "sql_routine_exception",
+      "section": "Class 2F - SQL Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2F002",
+      "level": "E",
+      "macro": "ERRCODE_S_R_E_MODIFYING_SQL_DATA_NOT_PERMITTED",
+      "condition": "modifying_sql_data_not_permitted",
+      "section": "Class 2F - SQL Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2F003",
+      "level": "E",
+      "macro": "ERRCODE_S_R_E_PROHIBITED_SQL_STATEMENT_ATTEMPTED",
+      "condition": "prohibited_sql_statement_attempted",
+      "section": "Class 2F - SQL Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2F004",
+      "level": "E",
+      "macro": "ERRCODE_S_R_E_READING_SQL_DATA_NOT_PERMITTED",
+      "condition": "reading_sql_data_not_permitted",
+      "section": "Class 2F - SQL Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "2F005",
+      "level": "E",
+      "macro": "ERRCODE_S_R_E_FUNCTION_EXECUTED_NO_RETURN_STATEMENT",
+      "condition": "function_executed_no_return_statement",
+      "section": "Class 2F - SQL Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "34000",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_CURSOR",
+      "condition": "",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "38000",
+      "level": "E",
+      "macro": "ERRCODE_EXTERNAL_ROUTINE_EXCEPTION",
+      "condition": "external_routine_exception",
+      "section": "Class 38 - External Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "38001",
+      "level": "E",
+      "macro": "ERRCODE_E_R_E_CONTAINING_SQL_NOT_PERMITTED",
+      "condition": "containing_sql_not_permitted",
+      "section": "Class 38 - External Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "38002",
+      "level": "E",
+      "macro": "ERRCODE_E_R_E_MODIFYING_SQL_DATA_NOT_PERMITTED",
+      "condition": "modifying_sql_data_not_permitted",
+      "section": "Class 38 - External Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "38003",
+      "level": "E",
+      "macro": "ERRCODE_E_R_E_PROHIBITED_SQL_STATEMENT_ATTEMPTED",
+      "condition": "prohibited_sql_statement_attempted",
+      "section": "Class 38 - External Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "38004",
+      "level": "E",
+      "macro": "ERRCODE_E_R_E_READING_SQL_DATA_NOT_PERMITTED",
+      "condition": "reading_sql_data_not_permitted",
+      "section": "Class 38 - External Routine Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "39000",
+      "level": "E",
+      "macro": "ERRCODE_EXTERNAL_ROUTINE_INVOCATION_EXCEPTION",
+      "condition": "external_routine_invocation_exception",
+      "section": "Class 39 - External Routine Invocation Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "39001",
+      "level": "E",
+      "macro": "ERRCODE_E_R_I_E_INVALID_SQLSTATE_RETURNED",
+      "condition": "invalid_sqlstate_returned",
+      "section": "Class 39 - External Routine Invocation Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "39004",
+      "level": "E",
+      "macro": "ERRCODE_E_R_I_E_NULL_VALUE_NOT_ALLOWED",
+      "condition": "null_value_not_allowed",
+      "section": "Class 39 - External Routine Invocation Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "39P01",
+      "level": "E",
+      "macro": "ERRCODE_E_R_I_E_TRIGGER_PROTOCOL_VIOLATED",
+      "condition": "trigger_protocol_violated",
+      "section": "Class 39 - External Routine Invocation Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "39P02",
+      "level": "E",
+      "macro": "ERRCODE_E_R_I_E_SRF_PROTOCOL_VIOLATED",
+      "condition": "srf_protocol_violated",
+      "section": "Class 39 - External Routine Invocation Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "39P03",
+      "level": "E",
+      "macro": "ERRCODE_E_R_I_E_EVENT_TRIGGER_PROTOCOL_VIOLATED",
+      "condition": "event_trigger_protocol_violated",
+      "section": "Class 39 - External Routine Invocation Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "3B000",
+      "level": "E",
+      "macro": "ERRCODE_SAVEPOINT_EXCEPTION",
+      "condition": "savepoint_exception",
+      "section": "Class 3B - Savepoint Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "3B001",
+      "level": "E",
+      "macro": "ERRCODE_S_E_INVALID_SPECIFICATION",
+      "condition": "invalid_savepoint_specification",
+      "section": "Class 3B - Savepoint Exception",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "3D000",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_DATABASE",
+      "condition": "",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "3F000",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_SCHEMA",
+      "condition": "",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "40000",
+      "level": "E",
+      "macro": "ERRCODE_TRANSACTION_ROLLBACK",
+      "condition": "transaction_rollback",
+      "section": "Class 40 - Transaction Rollback",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "40001",
+      "level": "E",
+      "macro": "ERRCODE_T_R_SERIALIZATION_FAILURE",
+      "condition": "serialization_failure",
+      "section": "Class 40 - Transaction Rollback",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "40002",
+      "level": "E",
+      "macro": "ERRCODE_T_R_INTEGRITY_CONSTRAINT_VIOLATION",
+      "condition": "transaction_integrity_constraint_violation",
+      "section": "Class 40 - Transaction Rollback",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "40003",
+      "level": "E",
+      "macro": "ERRCODE_T_R_STATEMENT_COMPLETION_UNKNOWN",
+      "condition": "statement_completion_unknown",
+      "section": "Class 40 - Transaction Rollback",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "40P01",
+      "level": "E",
+      "macro": "ERRCODE_T_R_DEADLOCK_DETECTED",
+      "condition": "deadlock_detected",
+      "section": "Class 40 - Transaction Rollback",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42000",
+      "level": "E",
+      "macro": "ERRCODE_SYNTAX_ERROR_OR_ACCESS_RULE_VIOLATION",
+      "condition": "syntax_error_or_access_rule_violation",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42501",
+      "level": "E",
+      "macro": "ERRCODE_INSUFFICIENT_PRIVILEGE",
+      "condition": "insufficient_privilege",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42601",
+      "level": "E",
+      "macro": "ERRCODE_SYNTAX_ERROR",
+      "condition": "syntax_error",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42602",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_NAME",
+      "condition": "invalid_name",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42611",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_COLUMN_DEFINITION",
+      "condition": "invalid_column_definition",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42622",
+      "level": "E",
+      "macro": "ERRCODE_NAME_TOO_LONG",
+      "condition": "name_too_long",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42701",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_COLUMN",
+      "condition": "duplicate_column",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42702",
+      "level": "E",
+      "macro": "ERRCODE_AMBIGUOUS_COLUMN",
+      "condition": "ambiguous_column",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42703",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_COLUMN",
+      "condition": "undefined_column",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42704",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_OBJECT",
+      "condition": "undefined_object",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42710",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_OBJECT",
+      "condition": "duplicate_object",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42712",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_ALIAS",
+      "condition": "duplicate_alias",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42723",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_FUNCTION",
+      "condition": "duplicate_function",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42725",
+      "level": "E",
+      "macro": "ERRCODE_AMBIGUOUS_FUNCTION",
+      "condition": "ambiguous_function",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42803",
+      "level": "E",
+      "macro": "ERRCODE_GROUPING_ERROR",
+      "condition": "grouping_error",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42804",
+      "level": "E",
+      "macro": "ERRCODE_DATATYPE_MISMATCH",
+      "condition": "datatype_mismatch",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42809",
+      "level": "E",
+      "macro": "ERRCODE_WRONG_OBJECT_TYPE",
+      "condition": "wrong_object_type",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42830",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_FOREIGN_KEY",
+      "condition": "invalid_foreign_key",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42846",
+      "level": "E",
+      "macro": "ERRCODE_CANNOT_COERCE",
+      "condition": "cannot_coerce",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42883",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_FUNCTION",
+      "condition": "undefined_function",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "428C9",
+      "level": "E",
+      "macro": "ERRCODE_GENERATED_ALWAYS",
+      "condition": "generated_always",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42939",
+      "level": "E",
+      "macro": "ERRCODE_RESERVED_NAME",
+      "condition": "reserved_name",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P01",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_TABLE",
+      "condition": "undefined_table",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P02",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_PARAMETER",
+      "condition": "undefined_parameter",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P03",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_CURSOR",
+      "condition": "duplicate_cursor",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P04",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_DATABASE",
+      "condition": "duplicate_database",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P05",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_PSTATEMENT",
+      "condition": "duplicate_prepared_statement",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P06",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_SCHEMA",
+      "condition": "duplicate_schema",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P07",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_TABLE",
+      "condition": "duplicate_table",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P08",
+      "level": "E",
+      "macro": "ERRCODE_AMBIGUOUS_PARAMETER",
+      "condition": "ambiguous_parameter",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P09",
+      "level": "E",
+      "macro": "ERRCODE_AMBIGUOUS_ALIAS",
+      "condition": "ambiguous_alias",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P10",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_COLUMN_REFERENCE",
+      "condition": "invalid_column_reference",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P11",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_CURSOR_DEFINITION",
+      "condition": "invalid_cursor_definition",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P12",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_DATABASE_DEFINITION",
+      "condition": "invalid_database_definition",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P13",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_FUNCTION_DEFINITION",
+      "condition": "invalid_function_definition",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P14",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_PSTATEMENT_DEFINITION",
+      "condition": "invalid_prepared_statement_definition",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P15",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_SCHEMA_DEFINITION",
+      "condition": "invalid_schema_definition",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P16",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_TABLE_DEFINITION",
+      "condition": "invalid_table_definition",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P17",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_OBJECT_DEFINITION",
+      "condition": "invalid_object_definition",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P18",
+      "level": "E",
+      "macro": "ERRCODE_INDETERMINATE_DATATYPE",
+      "condition": "indeterminate_datatype",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P19",
+      "level": "E",
+      "macro": "ERRCODE_INVALID_RECURSION",
+      "condition": "invalid_recursion",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P20",
+      "level": "E",
+      "macro": "ERRCODE_WINDOWING_ERROR",
+      "condition": "windowing_error",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P21",
+      "level": "E",
+      "macro": "ERRCODE_COLLATION_MISMATCH",
+      "condition": "collation_mismatch",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "42P22",
+      "level": "E",
+      "macro": "ERRCODE_INDETERMINATE_COLLATION",
+      "condition": "indeterminate_collation",
+      "section": "Class 42 - Syntax Error or Access Rule Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "44000",
+      "level": "E",
+      "macro": "ERRCODE_WITH_CHECK_OPTION_VIOLATION",
+      "condition": "with_check_option_violation",
+      "section": "Class 44 - WITH CHECK OPTION Violation",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "53000",
+      "level": "E",
+      "macro": "ERRCODE_INSUFFICIENT_RESOURCES",
+      "condition": "insufficient_resources",
+      "section": "Class 53 - Insufficient Resources",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "53100",
+      "level": "E",
+      "macro": "ERRCODE_DISK_FULL",
+      "condition": "disk_full",
+      "section": "Class 53 - Insufficient Resources",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "53200",
+      "level": "E",
+      "macro": "ERRCODE_OUT_OF_MEMORY",
+      "condition": "out_of_memory",
+      "section": "Class 53 - Insufficient Resources",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "53300",
+      "level": "E",
+      "macro": "ERRCODE_TOO_MANY_CONNECTIONS",
+      "condition": "too_many_connections",
+      "section": "Class 53 - Insufficient Resources",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "53400",
+      "level": "E",
+      "macro": "ERRCODE_CONFIGURATION_LIMIT_EXCEEDED",
+      "condition": "configuration_limit_exceeded",
+      "section": "Class 53 - Insufficient Resources",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "54000",
+      "level": "E",
+      "macro": "ERRCODE_PROGRAM_LIMIT_EXCEEDED",
+      "condition": "program_limit_exceeded",
+      "section": "Class 54 - Program Limit Exceeded",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "54001",
+      "level": "E",
+      "macro": "ERRCODE_STATEMENT_TOO_COMPLEX",
+      "condition": "statement_too_complex",
+      "section": "Class 54 - Program Limit Exceeded",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "54011",
+      "level": "E",
+      "macro": "ERRCODE_TOO_MANY_COLUMNS",
+      "condition": "too_many_columns",
+      "section": "Class 54 - Program Limit Exceeded",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "54023",
+      "level": "E",
+      "macro": "ERRCODE_TOO_MANY_ARGUMENTS",
+      "condition": "too_many_arguments",
+      "section": "Class 54 - Program Limit Exceeded",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "55000",
+      "level": "E",
+      "macro": "ERRCODE_OBJECT_NOT_IN_PREREQUISITE_STATE",
+      "condition": "object_not_in_prerequisite_state",
+      "section": "Class 55 - Object Not In Prerequisite State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "55006",
+      "level": "E",
+      "macro": "ERRCODE_OBJECT_IN_USE",
+      "condition": "object_in_use",
+      "section": "Class 55 - Object Not In Prerequisite State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "55P02",
+      "level": "E",
+      "macro": "ERRCODE_CANT_CHANGE_RUNTIME_PARAM",
+      "condition": "cant_change_runtime_param",
+      "section": "Class 55 - Object Not In Prerequisite State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "55P03",
+      "level": "E",
+      "macro": "ERRCODE_LOCK_NOT_AVAILABLE",
+      "condition": "lock_not_available",
+      "section": "Class 55 - Object Not In Prerequisite State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "55P04",
+      "level": "E",
+      "macro": "ERRCODE_UNSAFE_NEW_ENUM_VALUE_USAGE",
+      "condition": "unsafe_new_enum_value_usage",
+      "section": "Class 55 - Object Not In Prerequisite State",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "57000",
+      "level": "E",
+      "macro": "ERRCODE_OPERATOR_INTERVENTION",
+      "condition": "operator_intervention",
+      "section": "Class 57 - Operator Intervention",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "57014",
+      "level": "E",
+      "macro": "ERRCODE_QUERY_CANCELED",
+      "condition": "query_canceled",
+      "section": "Class 57 - Operator Intervention",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "57P01",
+      "level": "E",
+      "macro": "ERRCODE_ADMIN_SHUTDOWN",
+      "condition": "admin_shutdown",
+      "section": "Class 57 - Operator Intervention",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "57P02",
+      "level": "E",
+      "macro": "ERRCODE_CRASH_SHUTDOWN",
+      "condition": "crash_shutdown",
+      "section": "Class 57 - Operator Intervention",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "57P03",
+      "level": "E",
+      "macro": "ERRCODE_CANNOT_CONNECT_NOW",
+      "condition": "cannot_connect_now",
+      "section": "Class 57 - Operator Intervention",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "57P04",
+      "level": "E",
+      "macro": "ERRCODE_DATABASE_DROPPED",
+      "condition": "database_dropped",
+      "section": "Class 57 - Operator Intervention",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "57P05",
+      "level": "E",
+      "macro": "ERRCODE_IDLE_SESSION_TIMEOUT",
+      "condition": "idle_session_timeout",
+      "section": "Class 57 - Operator Intervention",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "58000",
+      "level": "E",
+      "macro": "ERRCODE_SYSTEM_ERROR",
+      "condition": "system_error",
+      "section": "Class 58 - System Error (errors external to PostgreSQL itself)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "58030",
+      "level": "E",
+      "macro": "ERRCODE_IO_ERROR",
+      "condition": "io_error",
+      "section": "Class 58 - System Error (errors external to PostgreSQL itself)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "58P01",
+      "level": "E",
+      "macro": "ERRCODE_UNDEFINED_FILE",
+      "condition": "undefined_file",
+      "section": "Class 58 - System Error (errors external to PostgreSQL itself)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "58P02",
+      "level": "E",
+      "macro": "ERRCODE_DUPLICATE_FILE",
+      "condition": "duplicate_file",
+      "section": "Class 58 - System Error (errors external to PostgreSQL itself)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "58P03",
+      "level": "E",
+      "macro": "ERRCODE_FILE_NAME_TOO_LONG",
+      "condition": "file_name_too_long",
+      "section": "Class 58 - System Error (errors external to PostgreSQL itself)",
+      "versions": [
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "72000",
+      "level": "E",
+      "macro": "ERRCODE_SNAPSHOT_TOO_OLD",
+      "condition": "snapshot_too_old",
+      "section": "Class 72 - Snapshot Failure",
+      "versions": [
+        "14",
+        "15",
+        "16"
+      ]
+    },
+    {
+      "sqlstate": "F0000",
+      "level": "E",
+      "macro": "ERRCODE_CONFIG_FILE_ERROR",
+      "condition": "config_file_error",
+      "section": "Class F0 - Configuration File Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "F0001",
+      "level": "E",
+      "macro": "ERRCODE_LOCK_FILE_EXISTS",
+      "condition": "lock_file_exists",
+      "section": "Class F0 - Configuration File Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV000",
+      "level": "E",
+      "macro": "ERRCODE_FDW_ERROR",
+      "condition": "fdw_error",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV001",
+      "level": "E",
+      "macro": "ERRCODE_FDW_OUT_OF_MEMORY",
+      "condition": "fdw_out_of_memory",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV002",
+      "level": "E",
+      "macro": "ERRCODE_FDW_DYNAMIC_PARAMETER_VALUE_NEEDED",
+      "condition": "fdw_dynamic_parameter_value_needed",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV004",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_DATA_TYPE",
+      "condition": "fdw_invalid_data_type",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV005",
+      "level": "E",
+      "macro": "ERRCODE_FDW_COLUMN_NAME_NOT_FOUND",
+      "condition": "fdw_column_name_not_found",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV006",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_DATA_TYPE_DESCRIPTORS",
+      "condition": "fdw_invalid_data_type_descriptors",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV007",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_COLUMN_NAME",
+      "condition": "fdw_invalid_column_name",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV008",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_COLUMN_NUMBER",
+      "condition": "fdw_invalid_column_number",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV009",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_USE_OF_NULL_POINTER",
+      "condition": "fdw_invalid_use_of_null_pointer",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00A",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_STRING_FORMAT",
+      "condition": "fdw_invalid_string_format",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00B",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_HANDLE",
+      "condition": "fdw_invalid_handle",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00C",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_OPTION_INDEX",
+      "condition": "fdw_invalid_option_index",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00D",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_OPTION_NAME",
+      "condition": "fdw_invalid_option_name",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00J",
+      "level": "E",
+      "macro": "ERRCODE_FDW_OPTION_NAME_NOT_FOUND",
+      "condition": "fdw_option_name_not_found",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00K",
+      "level": "E",
+      "macro": "ERRCODE_FDW_REPLY_HANDLE",
+      "condition": "fdw_reply_handle",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00L",
+      "level": "E",
+      "macro": "ERRCODE_FDW_UNABLE_TO_CREATE_EXECUTION",
+      "condition": "fdw_unable_to_create_execution",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00M",
+      "level": "E",
+      "macro": "ERRCODE_FDW_UNABLE_TO_CREATE_REPLY",
+      "condition": "fdw_unable_to_create_reply",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00N",
+      "level": "E",
+      "macro": "ERRCODE_FDW_UNABLE_TO_ESTABLISH_CONNECTION",
+      "condition": "fdw_unable_to_establish_connection",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00P",
+      "level": "E",
+      "macro": "ERRCODE_FDW_NO_SCHEMAS",
+      "condition": "fdw_no_schemas",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00Q",
+      "level": "E",
+      "macro": "ERRCODE_FDW_SCHEMA_NOT_FOUND",
+      "condition": "fdw_schema_not_found",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV00R",
+      "level": "E",
+      "macro": "ERRCODE_FDW_TABLE_NOT_FOUND",
+      "condition": "fdw_table_not_found",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV010",
+      "level": "E",
+      "macro": "ERRCODE_FDW_FUNCTION_SEQUENCE_ERROR",
+      "condition": "fdw_function_sequence_error",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV014",
+      "level": "E",
+      "macro": "ERRCODE_FDW_TOO_MANY_HANDLES",
+      "condition": "fdw_too_many_handles",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV021",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INCONSISTENT_DESCRIPTOR_INFORMATION",
+      "condition": "fdw_inconsistent_descriptor_information",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV024",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_ATTRIBUTE_VALUE",
+      "condition": "fdw_invalid_attribute_value",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV090",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_STRING_LENGTH_OR_BUFFER_LENGTH",
+      "condition": "fdw_invalid_string_length_or_buffer_length",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "HV091",
+      "level": "E",
+      "macro": "ERRCODE_FDW_INVALID_DESCRIPTOR_FIELD_IDENTIFIER",
+      "condition": "fdw_invalid_descriptor_field_identifier",
+      "section": "Class HV - Foreign Data Wrapper Error (SQL/MED)",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "P0000",
+      "level": "E",
+      "macro": "ERRCODE_PLPGSQL_ERROR",
+      "condition": "plpgsql_error",
+      "section": "Class P0 - PL/pgSQL Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "P0001",
+      "level": "E",
+      "macro": "ERRCODE_RAISE_EXCEPTION",
+      "condition": "raise_exception",
+      "section": "Class P0 - PL/pgSQL Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "P0002",
+      "level": "E",
+      "macro": "ERRCODE_NO_DATA_FOUND",
+      "condition": "no_data_found",
+      "section": "Class P0 - PL/pgSQL Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "P0003",
+      "level": "E",
+      "macro": "ERRCODE_TOO_MANY_ROWS",
+      "condition": "too_many_rows",
+      "section": "Class P0 - PL/pgSQL Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "P0004",
+      "level": "E",
+      "macro": "ERRCODE_ASSERT_FAILURE",
+      "condition": "assert_failure",
+      "section": "Class P0 - PL/pgSQL Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "XX000",
+      "level": "E",
+      "macro": "ERRCODE_INTERNAL_ERROR",
+      "condition": "internal_error",
+      "section": "Class XX - Internal Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "XX001",
+      "level": "E",
+      "macro": "ERRCODE_DATA_CORRUPTED",
+      "condition": "data_corrupted",
+      "section": "Class XX - Internal Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    },
+    {
+      "sqlstate": "XX002",
+      "level": "E",
+      "macro": "ERRCODE_INDEX_CORRUPTED",
+      "condition": "index_corrupted",
+      "section": "Class XX - Internal Error",
+      "versions": [
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ]
+    }
+  ]
+}
