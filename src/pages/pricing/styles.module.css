@@ -1,5 +1,7 @@
 /* Main container */
 .mainContainer {
+  width: 100%;
+  min-width: 0;
   padding: 3rem 1rem;
   max-width: 1200px;
   margin: 0 auto;
@@ -635,6 +637,71 @@
   color: var(--ifm-font-color-base);
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+/* Supabase engineering quote card (uniform 4-sided border) */
+.partnerQuoteCard {
+  margin: 0 0 32px;
+  padding: 24px clamp(16px, 4vw, 28px);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 12px;
+  background: var(--ifm-background-surface-color);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.partnerQuoteText {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ifm-font-color-base);
+  font-weight: 450;
+}
+
+.partnerQuoteFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.partnerQuoteAuthor {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.partnerQuoteName {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.partnerQuoteRole {
+  font-size: 14px;
+  color: var(--ifm-font-color-secondary);
+}
+
+/* Customer logo from static/img/customers, painted in the ink colour through a mask */
+.partnerQuoteLogoMask {
+  display: block;
+  height: 22px;
+  max-width: 100%;
+  background: var(--ifm-font-color-base);
+  opacity: 0.9;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
 }
 
 /* FAQ Section */

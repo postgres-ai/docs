@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import Link from '@docusaurus/Link'
 import Layout from '@theme/Layout'
+import useBaseUrl from '@docusaurus/useBaseUrl'
 
 import styles from './styles.module.css'
 import monitoringPlans from '../../data/monitoringPlans.json'
@@ -371,6 +372,7 @@ const features: FeatureRow[] = monitoringPlans.flatMap(group => [
 ])
 
 const Pricing = () => {
+  const outtakeLogoUrl = useBaseUrl('/img/customers/outtake.svg')
   const [selectedPlanIndex, setSelectedPlanIndex] = useState(2) // Default to Scale
 
   return (
@@ -681,6 +683,31 @@ const Pricing = () => {
             ))}
           </div>
         </section>
+
+          <figure className={styles.partnerQuoteCard}>
+            <blockquote className={styles.partnerQuoteText}>
+              &ldquo;PostgresAI gave our team immediate visibility into lock contention, index
+              waste, and autovacuum issues on Supabase before they turned into outages. Instead of
+              guessing what will break as we grow, we get concrete SQL fixes and clear capacity
+              forecasts.&rdquo;
+            </blockquote>
+            <figcaption className={styles.partnerQuoteFooter}>
+              <div className={styles.partnerQuoteAuthor}>
+                <span className={styles.partnerQuoteName}>Jiahui J.</span>
+                <span className={styles.partnerQuoteRole}>Head of Platform Engineering at Outtake</span>
+              </div>
+              <span
+                role="img"
+                aria-label="Outtake"
+                className={styles.partnerQuoteLogoMask}
+                style={{
+                  width: `${Math.round(22 * (137 / 25))}px`,
+                  WebkitMaskImage: `url(${outtakeLogoUrl})`,
+                  maskImage: `url(${outtakeLogoUrl})`,
+                }}
+              />
+            </figcaption>
+          </figure>
 
         {/* FAQ Section */}
         <section className={styles.faqSection}>
