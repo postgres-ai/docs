@@ -239,6 +239,7 @@ module.exports = {
           items: [
             { label: 'EXPLAIN analyzer', to: '/tools/explain' },
             { label: 'Research stats', to: '/stats' },
+            { label: 'Postgres reference', to: '/pg-reference' },
             { label: 'Podcast', href: 'https://postgres.fm' },
             { label: 'YouTube', href: 'https://www.youtube.com/PostgresTV' },
             { label: 'Case studies', to: '/resources/' },
@@ -424,6 +425,10 @@ module.exports = {
             {
               label: 'Research stats',
               to: '/stats',
+            },
+            {
+              label: 'Postgres reference',
+              to: '/pg-reference',
             },
             {
               label: 'Questions & answers',

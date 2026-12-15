@@ -90,6 +90,8 @@ docs_sql_snippets:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - .ci/test-sql-snippets.sh
+        - docs/reference/**/*
+        - src/pages/pg-reference/**/*
         - docs/postgres-howtos/performance-optimization/monitoring/how-to-monitor-xmin-horizon.md
     - if: $CI_COMMIT_BRANCH == "master"
   script:

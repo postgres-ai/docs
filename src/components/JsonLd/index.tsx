@@ -93,6 +93,30 @@ export const STATS_DATASET_JSON_LD: Record<string, unknown> = {
   ],
 }
 
+// The source-linked PostgreSQL reference hub (src/pages/pg-reference/index.tsx).
+export const PG_REFERENCE_JSON_LD: Record<string, unknown> = {
+  '@type': 'CollectionPage',
+  '@id': 'https://postgres.ai/pg-reference#webpage',
+  name: 'PostgreSQL 14-19 reference hub',
+  url: 'https://postgres.ai/pg-reference',
+  description:
+    'Compare PostgreSQL 14-19 configuration defaults, explore PG 17-19 wait events, and decode SQLSTATE errors. Includes source-linked diagnostic guides and downloadable JSON catalogs.',
+  isAccessibleForFree: true,
+  publisher: ORGANIZATION,
+  hasPart: [
+    {
+      '@type': 'TechArticle',
+      name: 'LWLock:LockManager',
+      url: 'https://postgres.ai/docs/reference/wait-events/lwlock-lockmanager',
+    },
+    {
+      '@type': 'TechArticle',
+      name: 'SQLSTATE 53200: out of shared memory',
+      url: 'https://postgres.ai/docs/reference/errors/53200-out-of-shared-memory',
+    },
+  ],
+}
+
 // Product docs pages that get a SoftwareApplication block, keyed by doc id.
 // Kept here rather than in the markdown so /raw/docs/ stays clean.
 export const DOC_JSON_LD: Record<string, Record<string, unknown>> = {}

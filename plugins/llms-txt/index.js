@@ -56,6 +56,12 @@ const PRODUCTS = [
       'Published PostgresAI datasets with JSON (/data/postgresai-stats.json) and BibTeX: DBLab branching (6.64 EiB estimated, >496k clones/resets), pg_ash 2.0 overhead, PG 19 REPACK benchmarks, PGAIBench/AAA safety, and Postgres internals.',
   },
   {
+    page: '/pg-reference',
+    title: 'PostgreSQL 14-19 reference hub',
+    description:
+      'Compare PostgreSQL 14-19 configuration defaults, explore PG 17-19 wait events, and decode SQLSTATE errors. Includes source-linked diagnostic guides and downloadable JSON catalogs.',
+  },
+  {
     page: '/blog/20261207-postgres-agent-skills',
     title: 'Postgres 17-19 AI agent skills (npx pgai skills)',
     description: 'Six Apache-2.0 PostgreSQL engineering skills (five by default, postgres-hacking opt-in) plus the scoped postgresai platform skill for coding agents.',
@@ -173,6 +179,7 @@ const DOC_SECTIONS = [
   ['data-recovery', 'Docs: data recovery'],
   ['joe-bot', 'Docs: Joe Bot'],
   ['reference-guides', 'Docs: reference guides'],
+  ['reference', 'Docs: Postgres reference'],
   ['postgres-howtos', 'Postgres how-tos'],
 ]
 
