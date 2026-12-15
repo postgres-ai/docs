@@ -26,7 +26,7 @@ export default function AgentOneLiner({hideLocalDemo: _hideLocalDemo = false}: {
       <div className={styles.subline}>Install the open-source Postgres skill pack for Claude Code, Codex, Cursor, OpenCode, or Google Antigravity.</div>
       <div className={styles.commandRow}>
         <code className={styles.command}>{COMMAND.split(' ').map((word, i) => <React.Fragment key={i}>{i > 0 && ' '}<span>{word}</span></React.Fragment>)}</code>
-        <button type="button" className={styles.copy} onClick={copyCommand} aria-label="Copy agent setup command">
+        <button data-pgai-cta="npx_copy" data-pgai-target="npx pgai skills" type="button" className={styles.copy} onClick={copyCommand} aria-label="Copy agent setup command">
           {status === 'copied' ? 'Copied' : 'Copy'}
         </button>
         <span className={styles.status} role="status">

@@ -9,6 +9,8 @@ hide_cover_image: true
 tags: [Postgres insights, performance, UUID, WAL, Postgres.FM]
 ---
 
+import ProductBridgeCard from '@site/src/components/ProductBridgeCard'
+
 import { TldrTabs } from '@site/src/components/TldrTabs'
 import { BlogFigure } from '@site/src/components/BlogFigure'
 import { StatRow } from '@site/src/components/StatRow'
@@ -388,6 +390,17 @@ We tested none of these.
 The [brief](https://console.postgres.ai/shared/brief/9fffe2da-00c1-470b-a79d-a210ae2306bc) gives the source table for every number in this post, the preregistration results, the corrections, and the prior work with their numbers. The Forge harness and analysis code are not open source.
 
 </details>
+
+<ProductBridgeCard
+  title="Find index and WAL cliffs"
+  links={[
+    {"href": "/docs/monitoring/cliffs-and-walls", "label": "Cliffs & Walls"},
+    {"href": "https://console.postgres.ai/addorg", "label": "14-day free trial, no card required"},
+    {"href": "/products/dblab-forge", "label": "DBLab Forge"},
+  ]}
+>
+  Track index and WAL pressure with Cliffs & Walls before throughput drops, then test changes with DBLab Forge.
+</ProductBridgeCard>
 
 ## References
 

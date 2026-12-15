@@ -22,6 +22,8 @@ estimated_time: 8 min
 description: "Speed up PostgreSQL pg_dump for large databases using parallel jobs (-j), compression tuning, direct piping without disk I/O, and large-table strategies."
 ---
 
+import ProductBridgeCard from '@site/src/components/ProductBridgeCard'
+
 <img src="/img/postgres-howtos/0008_cover.png" width="600" />
 
 After a series of rather hefty posts, let's take a breather with some lighter material.
@@ -169,3 +171,14 @@ A good post about dealing with snapshots when making database dumps: ["Postgres 
 ---
 
 That's it for today. Good dumping speeds in production (2+ TiB/h) to everyone!
+
+<ProductBridgeCard
+  title="Use thin clones for repeated tests"
+  links={[
+    {"href": "/products/dblab_engine", "label": "DBLab Engine"},
+    {"href": "/pricing#dblab-pricing", "label": "DBLab Cloud pricing"},
+    {"href": "https://console.postgres.ai/addorg", "label": "14-day free trial, no card required"},
+  ]}
+>
+  After initial seeding, use DBLab 5 instant thin clones instead of repeated dumps, with DBLab Cloud from $49/mo + $0.15/GiB/mo of provisioned storage.
+</ProductBridgeCard>

@@ -482,7 +482,7 @@ module.exports = {
     },
   },
 
-  clientModules: [require.resolve('./src/clientModules/footnotePopover.js')],
+  clientModules: [require.resolve('./src/clientModules/footnotePopover.js'), require.resolve('./src/clientModules/umamiCtaTracking.js')],
   
   plugins: [
     // Fix cytoscape module resolution for mermaid

@@ -166,7 +166,7 @@ function CopyButton({ text }: { text: string }): JSX.Element | null {
     })
   }
   return (
-    <button type="button" className={styles.copy} onClick={copy} aria-live="polite">
+    <button data-pgai-cta="npx_copy" data-pgai-target="npx pgai skills" type="button" className={styles.copy} onClick={copy} aria-live="polite">
       {copied ? 'Copied' : 'Copy prompt'}
     </button>
   )

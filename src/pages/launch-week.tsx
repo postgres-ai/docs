@@ -1,3 +1,4 @@
+import { commandPrefix } from '@site/src/clientModules/umamiCtaTracking'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Head from '@docusaurus/Head'
 import Layout from '@theme/Layout'
@@ -702,6 +703,8 @@ function LaunchWeekPage() {
                     <button
                       type="button"
                       className={styles.promptAction}
+                      data-pgai-cta={commandPrefix(currentTab.command) ? "npx_copy" : undefined}
+                      data-pgai-target={commandPrefix(currentTab.command) || undefined}
                       onClick={() => handleCopy(currentTab.id, currentTab.command)}
                       aria-label={`Copy ${currentTab.command}`}
                     >

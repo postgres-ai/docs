@@ -1,0 +1,14 @@
+.card {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  color: var(--ifm-font-color-base);
+}
+.title { font-size: 1.05rem; margin: 0 0 0.5rem; }
+.description { margin: 0 0 0.75rem; }
+.description > p { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+.actions li { margin: 0; }
+.actions a { overflow-wrap: anywhere; }

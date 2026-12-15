@@ -3,6 +3,8 @@ title: How Database Lab works
 description: Basics of the DBLab Platform
 ---
 
+import ProductBridgeCard from '@site/src/components/ProductBridgeCard'
+
 # How it works
 The DBLab Engine is an open-source experimentation platform for Postgres databases. After initial data seeding, create writable thin clones of your database in seconds to test migrations, optimize SQL, or run staging environments on representative data.
 
@@ -53,10 +55,20 @@ Here's what you can expect when setting up the DBLab Engine:
 * The DBLab Engine host instance should have a disk 30% larger than the production DB
 * [Sensitive data masking](/products/data-masking) can be achieved with a set of declarative rules
 
+<ProductBridgeCard
+  title="DBLab 5 (beta) and DBLab Cloud"
+  links={[
+    {"href": "https://console.postgres.ai/", "label": "Deploy in Console"},
+    {"href": "/pricing#dblab-pricing", "label": "DBLab Cloud pricing"},
+    {"href": "/blog/20261211-dblab-5-and-dblab-cloud", "label": "DBLab 5 (beta)"},
+    {"href": "/supabase", "label": "1-click Supabase OAuth"},
+    {"href": "/products/monitoring", "label": "PostgresAI Monitoring"},
+  ]}
+>
+  DBLab Cloud starts at $49/mo + $0.15/GiB/mo of provisioned storage, with zero-copy branching, Savepoints & Rewind, and continuous CDC with in-flight masking.
+</ProductBridgeCard>
+
 <div className="products-btn-container">
-  <a className="btn btn1" href="https://console.postgres.ai/" target="_blank">
-    Get started in 3 minutes
-  </a>
   <a className="btn btn4" href="https://aws.amazon.com/marketplace/pp/prodview-wlmm2satykuec" target="_blank">
     AWS Marketplace
   </a>

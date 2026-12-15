@@ -1,3 +1,4 @@
+import { commandPrefix } from '@site/src/clientModules/umamiCtaTracking';
 import React, { useState } from 'react';
 import Link from '@docusaurus/Link';
 import { CheckIcon, CopyIcon } from '../CopyPageMenu/icons';
@@ -112,6 +113,8 @@ export default function CliMcpPanel(): JSX.Element {
                     className={`${styles.snippetCopyBtn} ${
                       isCopied ? styles.snippetCopyBtnDone : ''
                     }`}
+                    data-pgai-cta="npx_copy"
+                    data-pgai-target={item.id === "cli-pipe" ? "npx pgai@latest plan analyze" : commandPrefix(item.command)}
                     onClick={() => handleCopy(item)}
                     aria-label={`Copy ${item.label} command`}
                   >
