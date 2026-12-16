@@ -81,3 +81,34 @@ test("src/pages/products/how-it-works.md has one topic-matched bridge with expec
  assert(cards[0].includes("/products/monitoring"));
  const links=JSON.parse(cards[0].match(/links=\{(\[[\s\S]*?\])\}/)[1].replace(/,\s*]/, ']')); const html=renderToStaticMarkup(React.createElement(Card,{title:"DBLab 5 (beta) and DBLab Cloud",links},"DBLab Cloud starts at $49/mo + $0.15/GiB/mo of provisioned storage, with zero-copy branching, Savepoints & Rewind, and continuous CDC with in-flight masking.")); assert(html.includes("<aside"));
 });
+
+test('PGAIBench has one Launch Week 2 bridge before its unchanged footer and no duplicate agent CTA', () => {
+ const source=read('blog/20261123-pgaibench.md');
+ const cards=source.match(/<ProductBridgeCard[\s\S]*?<\/ProductBridgeCard>/g);
+ assert.equal(cards?.length,1);
+ const card=cards[0];
+ assert(!card.includes('\u2014'));
+ assert(source.indexOf(card)>source.indexOf('## Key takeaways'));
+ assert(source.indexOf(card)<source.indexOf('*Thanks to David Ventimiglia'));
+ assert(source.indexOf(card)<source.indexOf('*Correction (2026-11-27)'));
+ assert(!source.includes('AgentOneLiner'));
+ assert(!/hide_agent_cta:\s*true/.test(source));
+ const page=read('src/theme/BlogPostPage/index.tsx');
+ assert.equal((page.match(/<AgentOneLiner\s*\/>/g)||[]).length,1);
+ const links=JSON.parse(card.match(/links=\{(\[[\s\S]*?\])\}/)[1].replace(/,\s*]/, ']'));
+ assert.deepEqual(links.map(link=>link.href),[
+  '/blog/20261207-postgres-agent-skills',
+  '/docs/monitoring/cliffs-and-walls',
+  'https://console.postgres.ai/addorg',
+  '/supabase',
+ ]);
+ const title=card.match(/title="([^"]+)"/)[1];
+ const body=card.slice(card.indexOf(']}>')+3,card.indexOf('</ProductBridgeCard>')).trim();
+ const html=renderToStaticMarkup(React.createElement(Card,{title,links},body));
+ assert.match(html, /<aside[^>]*aria-label="Update: what shipped in Launch Week 2"/);
+ assert.equal((html.match(/<a href=/g)||[]).length,4);
+ assert.equal((html.match(/<li>/g)||[]).length,4);
+ assert(!/<p[^>]*>\s*<(?:p|aside|div)/.test(html));
+ assert(!html.includes('<button'));
+ assert(!card.includes('data-umami-event'));
+});
