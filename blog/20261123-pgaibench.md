@@ -11,6 +11,7 @@ tags: [Postgres insights, AI, benchmarks, LLM, PGAIBench, AI agents, safety]
 
 import { BlogFigure } from '@site/src/components/BlogFigure'
 import AaaPipeline3D from '@site/src/components/AaaPipeline3D'
+import ProductBridgeCard from '@site/src/components/ProductBridgeCard'
 
 <div className="pgai-longread">
 
@@ -357,6 +358,17 @@ Flawless models may never arrive. Even experienced human DBREs make mistakes, wh
 Across 408 scored primary changes in our live Postgres 18 replay, that stack blocked `12` of `13` measured harms (**-92.3%**) while letting **377 of 378 safe or unclassified changes (`99.7%`)** through.
 
 Self-driving Postgres will not come from one smarter agent with direct production access. It needs verifiable engineering: CoW branching (**DBLab Engine**), primary-and-standby clones (**DBLab Forge**), primary-and-replica observability (**postgres_ai monitoring**), and open live-load benchmarks. All public v0.2 code, traces, decisions, and aggregate held-out results are open under Apache 2.0 on [GitHub](https://github.com/NikolayS/pgaibench) and [pgaibench.dev](https://pgaibench.dev/). Explore the replays, challenge our results, and follow us for v0.3.
+
+<ProductBridgeCard
+  title="Update: what shipped in Launch Week 2"
+  links={[
+    {"href": "/blog/20261207-postgres-agent-skills", "label": "Postgres agent skills (npx pgai skills)"},
+    {"href": "/docs/monitoring/cliffs-and-walls", "label": "Gen4 Observability & Cliffs & Walls"},
+    {"href": "https://console.postgres.ai/addorg", "label": "14-day free trial, no card required"},
+    {"href": "/supabase", "label": "Supabase 1-click OAuth"},
+  ]}>
+  Put PGAIBench's safety lessons into practice with Apache 2.0 PostgreSQL 17-19 agent skills (`npx pgai skills`). Track production risks with Gen4 Observability and Cliffs & Walls forecasting, start a 14-day free trial, or connect Supabase with 1-click OAuth.
+</ProductBridgeCard>
 
 *Thanks to David Ventimiglia (Supabase) for sharp feedback on this post.*
 
