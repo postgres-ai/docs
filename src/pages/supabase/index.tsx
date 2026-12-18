@@ -103,7 +103,7 @@ const AGENT_TOOLS = [
     badge: 'Apache 2.0',
     title: 'npx pgai skills',
     description:
-      'Install five PostgreSQL 17-19 engineering skills plus the scoped postgresai skill for Antigravity, Claude Code, Codex, Cursor, and OpenCode. Free guardrails for migrations, query tuning, schema design, and operations.',
+      'Install six Apache 2.0 PostgreSQL 17-19 engineering skills (five default production skills and the opt-in postgres-hacking core development skill) plus the scoped postgresai skill for Antigravity, Claude Code, Codex, Cursor, and OpenCode. Free guardrails for migrations, query tuning, schema design, and operations.',
   },
   {
     badge: '19-tool MCP',
@@ -139,7 +139,7 @@ const SECURITY_FACTS = [
   {
     title: 'Scoped OAuth permissions',
     description:
-      'Setup requests Projects:read, Database:write (to provision the monitoring role), and Secrets:read (read on demand for host metrics, never stored, audit-logged on every use).',
+      'Read-only setup requests Organizations, Projects, Database management, and Direct database access (all read only), plus Analytics:read for host metrics on every plan, including Starter and Growth trials. Full-access setup requests Projects:read, Database:write (to create the postgres_ai_mon role), and Secrets:read (host-metrics fallback only, read on demand, never stored).',
   },
   {
     title: 'Low observer overhead and open-source SQL',
@@ -217,9 +217,9 @@ const FAQ_ITEMS = [
       'No. Monitoring connects as the least-privilege postgres_ai_mon role with pg_monitor. It reads system catalogs, statistics views, wait events, and normalized query texts from pg_stat_statements, never your table rows. By default, checkups capture up to 500 characters of a query pinning the xmin horizon; set postgresai.capture_query_preview=off to disable that exception.',
   },
   {
-    question: 'Why does Supabase OAuth ask for Database:write and Secrets:read?',
+    question: 'Why does Supabase OAuth ask for Analytics:read, Database:write, or Secrets:read?',
     answer:
-      'Database:write is used once through the Supabase Management API to create the dedicated postgres_ai_mon monitoring role so you do not have to copy or rotate static DB passwords. Secrets:read is used on demand to fetch host-level stats, is never stored, and is audit-logged on every call.',
+      'PostgresAI uses two Supabase OAuth apps. The read-only app asks for Analytics:read. It lets PostgresAI fetch host metrics (CPU, memory, disk) from the Supabase Management API on every plan, including Starter and Growth trials. SQL monitoring cannot see these metrics. The full-access app asks for Database:write and Secrets:read. Database:write is used once through the Supabase Management API to create the dedicated postgres_ai_mon monitoring role, so you do not have to copy or rotate static DB passwords. Secrets:read is a host-metrics fallback. PostgresAI reads the secret key only when the Analytics:read path returns no host metrics, for example with no Analytics:read grant, a Supabase API error, or a timeout. Each token fetch is audit-logged.',
   },
   {
     question: 'How do free non-prod clusters work on Supabase?',
