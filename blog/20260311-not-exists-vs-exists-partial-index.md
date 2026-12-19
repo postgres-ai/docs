@@ -54,6 +54,15 @@ Read on to find out. This pattern was first spotted by Maxim Boguk on a 400 GiB 
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Complete benchmark configuration, runnable EXPLAIN queries, and PG 17/18/19 notes</summary>
+
+Added the full PostgreSQL configuration block (`ALTER SYSTEM` settings and default-GUC notes matching the `EXPLAIN` `Settings:` line), a `setseed()` option for deterministic reruns, and the runnable `EXPLAIN (ANALYZE, BUFFERS)` SQL for Q1 and Q2 (matching the `InitPlan 1` / `ProjectSet` benchmark plans) under Reproduce it. Structured the Environment and configuration section with explicit disclosure of unlogged March 2026 beta details (exact PG 18 beta build, OS/kernel, SSD model, and random seed) and added a PostgreSQL 17/18/19 applicability note.
+
+No benchmarks were rerun; all reported timings remain historical March 2026 observations.
+
+</details>
+
+<details>
 <summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Dirty-buffer attribution and measurement limits</summary>
 
 Hint updates are conditional; pruning can also dirty buffers. The plan does not identify the cause of each dirtying event.
@@ -495,7 +504,32 @@ Related benchmark script, plan excerpts, and configs (a different measurement se
 https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/74
 :::
 
+**PostgreSQL configuration** (apply on a dedicated test instance and restart PostgreSQL before loading data):
+
 ```sql
+alter system set shared_buffers = '8GB';
+alter system set effective_cache_size = '24GB';
+alter system set work_mem = '64MB';
+alter system set random_page_cost = '1.1';
+alter system set track_io_timing = 'on';
+-- Leave remaining planner and parallel GUCs at PostgreSQL 18 defaults
+-- (e.g., max_parallel_workers_per_gather = 2, seq_page_cost = 1.0),
+-- matching the EXPLAIN Settings line below. After restarting, verify:
+show shared_buffers;
+show effective_cache_size;
+show work_mem;
+show random_page_cost;
+show track_io_timing;
+show max_parallel_workers_per_gather;
+show server_version;
+```
+
+**Schema, data load, and benchmark queries:**
+
+```sql
+-- optional: fix the RNG seed for deterministic reruns (not set in the original run)
+select setseed(0.42);
+
 -- setup (~3-5 min for 50M rows on modern hardware)
 create table posts (
     post_id  bigint primary key,
@@ -526,7 +560,7 @@ on conflict do nothing;
 vacuum analyze posts;
 vacuum analyze post_tags;
 
--- step 2: controlled dirty — simulate active production table
+-- step 2: controlled dirty -- simulate active production table
 -- autovacuum_enabled=false ensures VM state stays dirty until benchmark
 update posts
 set content = repeat('y', 200)
@@ -543,16 +577,43 @@ where relname = 'posts';
 -- and dropping OS caches affects every workload on the host. Never run this on production.
 -- systemctl stop postgresql && echo 3 > /proc/sys/vm/drop_caches && systemctl start postgresql
 
--- run both queries with EXPLAIN (ANALYZE, BUFFERS)
--- compare: Execution Time, Heap Fetches, Buffers: shared read
+-- step 3: run both queries with EXPLAIN (ANALYZE, BUFFERS) (substitute 50, 250, or 1000)
+-- This inline array subquery produces the InitPlan 1 / ProjectSet plan shape shown below.
+-- Compare: Execution Time, Heap Fetches, Buffers: shared read, I/O Timings.
+
+-- Q1: EXISTS (NOT deleted)
+explain (analyze, buffers, settings)
+select pt.*
+from post_tags pt
+where pt.tag_id = any(array(select g from generate_series(1, 250) g))
+  and exists (
+      select
+      from posts
+      where posts.post_id = pt.post_id
+        and not deleted
+  );
+
+-- Q2: NOT EXISTS (deleted)
+explain (analyze, buffers, settings)
+select pt.*
+from post_tags pt
+where pt.tag_id = any(array(select g from generate_series(1, 250) g))
+  and not exists (
+      select
+      from posts
+      where posts.post_id = pt.post_id
+        and deleted
+  );
 ```
 
 ## Benchmark results
 
-Environment: PostgreSQL 18 (beta), 8 dedicated cores, 32 GiB RAM, SSD storage,
-`shared_buffers=8GB`, `effective_cache_size=24GB`, `work_mem=64MB`, `random_page_cost=1.1` (appropriate for SSD), `track_io_timing=on`.
-Cold OS page cache before each run (`drop_caches` + PG restart).
-Dirty visibility map: `vacuum analyze` after load, then 10% of rows updated.
+**Environment and configuration (historical March 2026 run, not rerun):**
+- **PostgreSQL:** 18 (beta). The exact beta build/commit, OS/kernel, filesystem, SSD device model, and `random()` seed were not archived in the original write-up.
+- **Hardware:** 8 dedicated CPU cores, 32 GiB RAM, SSD storage.
+- **Configuration (`postgresql.conf`):** `shared_buffers = '8GB'`, `effective_cache_size = '24GB'`, `work_mem = '64MB'`, `random_page_cost = '1.1'` (appropriate for SSD), `track_io_timing = 'on'`. All other planner settings remained at PostgreSQL 18 defaults (as shown in the `Settings:` line of the `EXPLAIN` plans below). Both tables used `autovacuum_enabled = false` for deterministic visibility-map state during the test.
+- **Cache & visibility-map state:** Cold OS page cache before each run (`drop_caches` + PostgreSQL restart). Dirty visibility map: `VACUUM ANALYZE` after load, then 10% of rows updated (`post_id % 10 = 0`).
+- **PostgreSQL 17, 18, and 19 applicability:** The `Index Only Scan` visibility-map check (`VM_ALL_VISIBLE`) and `EXISTS` vs. `NOT EXISTS` semi-join/anti-join planning work the same across PostgreSQL 17, 18, and 19. Absolute timings depend on your hardware, I/O subsystem, and cache state; re-measure on your target version.
 
 **Measurement provenance (clarified 2026-12-12):** The charts, table, and 250-tag plans below are the article's originally published measurements. [Issue 74](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/74) contains a different measurement set: its cold summary reports Q1/Q2 times of 5,587/385 ms, 23,016/758 ms, and 63,928/2,183 ms at 50, 250, and 1,000 tags (rounded speedups 15x, 30x, and 29x). Its read and heap-fetch counts also differ. The issue supports the same trend, but is **not the matching raw evidence for this article's 14x/31x/32x series**. Only the original 250-tag plans are included here; matching original 50- and 1,000-tag plans and the original warm-run plans are not supplied. Treat those original figures as reported observations, not a verified reproducible baseline; rerun and retain timings and counters from the same trial before making a performance comparison.
 

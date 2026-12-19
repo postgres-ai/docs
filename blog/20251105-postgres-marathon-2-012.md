@@ -17,6 +17,15 @@ The solution: replace `pg_basebackup` with pgBackRest and leverage parallel proc
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Clamping process-max to valid range and documenting benchmark workload</summary>
+
+Fixed the production `--process-max` shell formula (`$(($(nproc)/2))` evaluates to `0` on a 1-vCPU host, which pgBackRest rejects because valid values are `1..999`); it now clamps to at least `1` (and the draft bandwidth formula in Ideas for next iteration is clamped as well). Added explicit benchmark workload details (idle primary with no concurrent queries/WAL generation, reproducible 70-database `pgbench -i -s 1000` corpus setup, full `i4i.32xlarge` memory spec, and honest disclosure of unlogged November 2025 OS/pgBackRest minor version details) plus a PostgreSQL 17/18/19 note.
+
+No benchmarks were rerun; all reported timings remain historical November 2025 observations.
+
+</details>
+
+<details>
 <summary>Fresh-report corrections on <time dateTime="2026-12-12">2026-12-12</time>: Restore safety and benchmark boundaries</summary>
 
 Addressed the fresh December 12 report: removed the direct repository-file move and cleanup shortcut because external tablespaces can be left behind; finalization now requires supported restore with explicit destination and tablespace mappings. Fixed INI comment syntax, separated SQL/replication access, documented backup-role settings visibility, validated an explicitly chosen slot name, and removed manual standby-checkpoint advice. Clarified repository versus spool I/O, effective checksum verification, backup-only timings, and link-speed limits.
@@ -25,7 +34,7 @@ Earlier “Removed” excerpts remain historical records, not executable advice.
 
 </details>
 
-<details open>
+<details>
 <summary>Follow-up clarification on <time dateTime="2026-12-12">2026-12-12</time>: Current recipe versus historical audit excerpts</summary>
 
 The report available during the earlier follow-up quoted an October snapshot; the fresh December 12 report is addressed above. The December 8 changes had already corrected those nine earlier claims: backup reads do not use PostgreSQL AIO workers; network LZ4 remains enabled by default; full backups do not omit zero-filled regions; SQL-role checks and temporary config selection are explicit; the slot is reserved before backup and selected by the standby; rates, speedup, and scaling arithmetic are corrected. This follow-up makes the execution prerequisites below explicit. Original elapsed times are historical observations, not rerun measurements.
@@ -393,14 +402,20 @@ The earlier raw-file shortcut is intentionally no longer an executable recipe. S
 
 ## Performance benchmarks
 
-Testing environment:
-- **Database:** 1.023 TiB (70 pgbench databases, ~7 billion rows)
-- **Storage:** 8x 3,750 GB NVMe SSD in RAID0 (AWS `i4i.32xlarge`)
-- **Network:** 75 Gbps = 9.375 GB/s (decimal) = 8.73 GiB/s (binary). We report GiB/s below
-- **CPUs:** 128 vCPUs
-- **PostgreSQL:** 18.0 (default `io_method=worker`, `io_workers=3`; note that `pg_basebackup`'s `basebackup_read_file()` reads synchronously via `pg_pread` and does not use AIO workers)
-- **Testing:** no repository compression (`compress-type=none`); `compress-level-network` was left at its pgBackRest default of `1` (LZ4 compression over the network; set `compress-level-network=0` to benchmark uncompressed transport). Page checksum verification was not enabled in the config (note that pgBackRest validates page checksums automatically when a cluster has `data_checksums=on`)
-- **Cold cache:** between tests, we restarted PostgreSQL on the replica and flushed OS page cache on both servers (`sync; echo 3 > /proc/sys/vm/drop_caches`). This is imperfect but ensures reasonably cold conditions for each run
+Testing environment (historical November 2025 run, not rerun):
+- **Database & dataset:** 1.023 TiB across 70 `pgbench` databases (~100 million rows each, ~7 billion rows total). To reproduce an equivalent ~1 TiB dataset on a test host, initialize 70 databases at scale factor 1000 (`pgbench -i -s 1000` creates 100M rows and ~14.9 GiB per database):
+  ```bash
+  for i in $(seq -w 1 70); do
+    createdb "bench_$i"
+    pgbench -i -s 1000 "bench_$i"
+  done
+  ```
+- **Concurrent workload during runs:** Idle primary and destination hosts (no concurrent client read/write queries or WAL generation during the timed copies). A busy production primary will add CPU, storage, and WAL overhead.
+- **Hardware:** 2x AWS `i4i.32xlarge` (128 vCPUs, 1,024 GiB RAM, 8x 3,750 GB local NVMe SSDs in RAID0 per host).
+- **Network:** 75 Gbps = 9.375 GB/s (decimal) = 8.73 GiB/s (binary). We report GiB/s below.
+- **Software & configuration:** PostgreSQL 18.0 (default `io_method=worker`, `io_workers=3`; note that `pg_basebackup`'s `basebackup_read_file()` reads synchronously via `pg_pread` and does not use AIO workers -- this remains true across PostgreSQL 17, 18, and 19) and pgBackRest 2.55+ (exact pgBackRest minor version, OS/kernel version, and `data_checksums` state were not archived in the original November 2025 notes; note that PostgreSQL 18 `initdb` enables `data_checksums` by default unless `--no-data-checksums` is passed).
+- **Compression & checksums:** no repository compression (`compress-type=none`); `compress-level-network` was left at its pgBackRest default of `1` (LZ4 compression over the network; set `compress-level-network=0` to benchmark uncompressed transport). Page checksum verification was not explicitly set in the config (pgBackRest validates page checksums automatically when a cluster has `data_checksums=on`).
+- **Cold cache:** between tests, we restarted PostgreSQL on the replica and flushed OS page cache on both servers (`sync; echo 3 > /proc/sys/vm/drop_caches`). This is imperfect but ensures reasonably cold conditions for each run.
 
 The following are separate historical benchmark runs, not a sequential provisioning script. For each new test, verify the temporary directory/config and stanza from Configuration/Execution still exist (recreate them if retired), use a fresh empty destination for `pg_basebackup`, and verify the dedicated slot and WAL-retention prerequisites before pgBackRest copying. Pass `--config="$CONFIG_FILE"` on every pgBackRest invocation. Do not run the sequence against an existing standby data directory.
 
@@ -493,10 +508,10 @@ Key observations:
 
 For production deployments:
 
-1. Start with `--process-max=$(($(nproc)/2))` to balance performance with system load
+1. Start with `--process-max=$(( $(nproc) > 1 ? $(nproc) / 2 : 1 ))` to balance performance with system load (pgBackRest accepts `1..999` processes and rejects `0`, so clamp `$(nproc)/2` to at least `1` on 1-vCPU hosts and at most `999`)
 2. Monitor CPU usage on both source and destination during backup
 3. Remember that `compress-type=none` still leaves network LZ4 compression enabled at `--compress-level-network=1`. Benchmark `--compress-level-network=0` vs. `1` on your actual data and link speed before changing it
-4. Consider using `renice` on the source server if CPU contention affects production workload
+4. Consider using `renice` on the source server (or native `--priority` in pgBackRest 2.58.0+, range `-20..19`) if CPU contention affects production workload
 5. Ensure sufficient I/O capacity on the destination to handle parallel writes
 6. For high parallelism (64+), increase SSH limits: `MaxStartups=200:30:300` and `MaxSessions=200` in `/etc/ssh/sshd_config`. Alternatively, SSH ControlMaster creates a single persistent connection that all subsequent SSH sessions multiplex through -- we haven't tested this approach yet, but it's worth exploring for reducing connection overhead at high parallelism levels
 7. Check `data_checksums` and the effective `checksum-page` setting. For online backups of checksummed clusters, pgBackRest enables page-checksum verification by default, so explicitly adding `--checksum-page=y` may not change the work or throughput. If the cluster has no page checksums, the flag cannot create them; pgBackRest warns and disables that verification. Do not infer a penalty from the flag alone; compare effective settings and measured runs. Our historical runs did not explicitly set the flag
@@ -528,7 +543,9 @@ While these benchmarks demonstrate significant performance improvements, there's
     # Our tests: 32 processes saturated 75 Gbps (≈2.5 Gbps per process)
     NETWORK_GBPS=75
     BASELINE=$(( NETWORK_GBPS / 3 ))  # Conservative starting point
+    (( BASELINE < 1 )) && BASELINE=1  # Clamp to pgBackRest minimum (1..999)
     PROCESS_COUNT=$(( BASELINE < $(nproc) ? BASELINE : $(nproc) ))
+    (( PROCESS_COUNT > 999 )) && PROCESS_COUNT=999
     
     # For 75 Gbps and 128 cores: baseline = 25 processes
     # In practice, add 20-30% overhead: 25 × 1.3 ≈ 32 processes (matches our optimal)

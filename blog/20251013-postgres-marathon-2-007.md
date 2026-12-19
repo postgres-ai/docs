@@ -17,6 +17,13 @@ This led me to `pg_blocking_pids()` and analysis described in ["Useful queries t
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Complete setup code, recorded results table, and PG 17-19 version scope</summary>
+
+Added the missing benchmark initialization and 100-index setup SQL/commands, a structured table of the recorded October 2025 latency and TPS metrics, explicit disclosure of preserved vs. unarchived raw artifacts, and a PostgreSQL 17/18/19 fast-path lock-slot version note. No benchmark was rerun.
+
+</details>
+
+<details>
 <summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Wait reporting and causal limits</summary>
 
 A lock acquisition can succeed on retry before reporting a wait. The combined monitoring trial does not isolate blocker-lookup cost.
@@ -135,13 +142,31 @@ Let's do a simple benchmark. Adding a hundred extra indexes to `pgbench_accounts
 
 I'm going to run it on my macbook m1 this time – partially because I'm curious to see `LWLock:LockManager` contention on a smaller machine. Last time we checked 16 vCPUs (Intel), this time it will be 8 (ARM).
 
-pgbench initialized with `-s10`, and we'll be calling it twice, 10 minutes each, first without the "monitoring" part, and then with it. Here is pgbench call:
+pgbench initialized with `-s10` (1,000,000 rows in `pgbench_accounts` with 1 primary-key index), plus 100 extra indexes to reach 101 indexes total (102 locked relations per query, exceeding PostgreSQL 18's default 64 fast-path slots per backend):
+
+```bash
+pgbench -i -s10 -U postgres postgres
+```
+
+```sql
+do $$
+declare
+  i int;
+begin
+  for i in 1..100 loop
+    execute format('create index idx_pgbench_accounts_aid_%s on pgbench_accounts (aid)', i);
+  end loop;
+end $$;
+analyze pgbench_accounts;
+```
+
+Then we run `pgbench` twice, 10 minutes each: Phase 1 without the monitoring loop, and Phase 2 with the monitoring `DO` block running concurrently in a second `psql` session. Here is the `pgbench` call:
 
 ```bash
 pgbench -r -n -T600 -P10 --select-only -j8 -c8 -U postgres postgres
 ```
 
-The "monitoring" part:
+The "monitoring" part (launched in a second `psql` session at the start of Phase 2):
 
 ```sql
 do $$
@@ -155,7 +180,9 @@ begin
 end $$;
 ```
 
-I used Cursor to run Postgres 18 in container, with all settings default (doesn't matter here), so `max_locks_per_transaction` is default, 64. Having 101 indexes is enough to cause contention.
+(To isolate `pg_blocking_pids()` from `pg_stat_activity` scanning in a follow-up test, add a third alternating control phase that runs `perform pid from pg_stat_activity;` with the same 10 ms sleep.)
+
+I used Cursor to run Postgres 18 in container, with all settings default (doesn't matter here), so `max_locks_per_transaction` is default, 64. Having 101 indexes is enough to cause contention on PostgreSQL 18 and 19 (where fast-path lock slots scale with `max_locks_per_transaction`, giving 64 slots across 4 groups of 16; on PostgreSQL 17, fast-path locking is fixed at 16 slots per backend, so overflow begins much earlier).
 
 Using new Browser feature I also asked Cursor to install [postgres_ai monitoring](https://gitlab.com/postgres-ai/postgres_ai) – it was fun to see how it looks at the browser, troubleshooting various issues but successfully having monitoring for our experiment.
 
@@ -173,6 +200,17 @@ Comparing main SELECT's latencies from the pgbench output:
     ```
          0.505           0 SELECT abalance FROM pgbench_accounts WHERE aid = :aid;
     ```
+
+### Recorded results and environment notes (October 2025)
+
+| Phase (600 s, `-c8 -j8`) | Mean `SELECT` latency (ms) | Throughput (TPS) |
+|---|---:|---:|
+| Phase 1: baseline (`pgbench` only) | `0.459` | `17,394` |
+| Phase 2: `pgbench` + `pg_blocking_pids()` loop | `0.505` | `15,812` |
+| Delta (Phase 2 vs. Phase 1) | `+0.046` (`+10.0%`) | `-1,582` (`-9.1%`) |
+
+- **Environment:** MacBook M1 (8 ARM cores), PostgreSQL 18 in a local Docker container with default settings (`max_locks_per_transaction = 64`), `pgbench -s10` + 100 extra indexes (101 total).
+- **Preserved vs. unarchived artifacts:** The October 2025 run preserved the monitoring graph above and these per-phase latency and TPS totals, but did not archive the full raw `pgbench` output logs, exact PG 18 minor patch/image tag, Docker CPU/memory limits, completed sweep/lookup counts, or multi-run variance. No benchmark was rerun for this update.
 
 - First of all, we do have `LWLock:LockManager` contention on this smaller machine (notice the red area on the second graph). It confirms the idea that we all should be aware of this problem. Though in this particular experiment it wasn't huge – 8 competing backends is quite low.
 - In the reported trial, adding the combined activity scan and blocker-lookup loop coincided with SELECT latency increasing from 0.459 ms to 0.505 ms (about 10%) and TPS falling from 17,394 to 15,812. This comparison does not isolate the incremental cost of `pg_blocking_pids()`: it also adds `pg_stat_activity` scans, and run-to-run variance is not quantified. For a causal estimate, alternate and repeat the 600-second baseline and monitoring conditions, including an activity-scan-only control; record latency, throughput, completed sweeps, and blocker calls.

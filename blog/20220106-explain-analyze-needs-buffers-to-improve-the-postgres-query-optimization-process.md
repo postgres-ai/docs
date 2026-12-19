@@ -36,6 +36,15 @@ Here it is: in PostgreSQL 17 and earlier, `EXPLAIN ANALYZE` has the `BUFFERS` op
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Historical environment disclosure and reproducible setup</summary>
+
+Added an environment-and-reproducibility section before the SQL examples stating that the January 2022 plans came from PostgreSQL 13 with default 8 KiB blocks on an unrecorded local machine (without archived CPU, RAM, storage, OS, `postgresql.conf`, random seed, or multi-run variance). Added a reproducible setup checklist for PostgreSQL 17, 18, and 19, including `setseed()` and the PostgreSQL 18 `EXPLAIN (ANALYZE, BUFFERS OFF)` note.
+
+No benchmark has been rerun and no new grade is claimed; the live pgTrue report below is unchanged.
+
+</details>
+
+<details>
 <summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Buffer counts are not residency or wait attribution</summary>
 
 Qualified cache/throughput claims, distinct-page measurement, concurrent waits, and PostgreSQL 18 cold-scan read-ahead.
@@ -183,6 +192,16 @@ Verified against PostgreSQL 13.5 and 18.0 source (`bufmgr.c`, `heapam.c`, `nodeL
 The `BUFFERS` option helps us see how much IO work Postgres did when executing each node in the query execution plan. For database systems, which mostly perform IO-intensive operations, dealing with too many data pages (or "buffers", "blocks" – depending on the context) is the most popular reason for poor performance.
 
 Further, we will consider several examples of `EXPLAIN (ANALYZE)` plans and discuss why everyone needs to use the `BUFFERS` option when troubleshooting the performance of a particular query.
+
+### Environment and reproducibility
+
+The `EXPLAIN` plans, `VACUUM VERBOSE` output, and timing ratios below are historical single-machine teaching examples captured in January 2022 on PostgreSQL 13 (default `block_size = 8192`). The original host hardware (CPU, RAM, storage, OS), non-default `postgresql.conf` settings (`shared_buffers`, `work_mem`, `max_parallel_workers_per_gather`, `effective_cache_size`, `random_page_cost`), random seed, and repeated-run variance were not recorded at publication time. Treat the exact millisecond timings and speedup ratios (`~150x`, `~4x`, `~700x`) as illustrations of how `BUFFERS` reveals logical I/O work, not as a cross-machine performance baseline.
+
+To reproduce these examples cleanly on PostgreSQL 17, 18, or 19:
+- Record host CPU, RAM, storage, OS, `SELECT version();`, and non-default `pg_settings`.
+- Run `SELECT setseed(0.5);` before creating `t1` so the random `num` distribution is deterministic.
+- Warm up caches and run each query several times to check timing variance.
+- On PostgreSQL 18 and 19, `EXPLAIN ANALYZE` enables `BUFFERS` by default, so use `EXPLAIN (ANALYZE, BUFFERS OFF)` to reproduce the no-`BUFFERS` comparison plans. Note also that `pg_current_xact_id()` is the 64-bit equivalent of `txid_current()`, and `VACUUM VERBOSE` output wording differs on PostgreSQL 14 through 19 while the underlying xmin-horizon tuple retention behavior remains the same.
 
 ### 1) Seeing the IO work done
 Let's consider a simple example – two tables, each has 2 `bigint` columns, `id` (sequential) and `num` (random), with exactly the same content; the second table has an index on `num` while the first one doesn't have it:

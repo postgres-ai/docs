@@ -34,6 +34,15 @@ This article discusses what subtransactions are, how to create them, and how wid
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: FOR UPDATE serialization, subtransaction prerequisites, and benchmark environment</summary>
+
+Fixed the `SELECT .. FOR UPDATE` description in Problem 3: plain `FOR UPDATE` waits on conflicting row locks and serializes workers competing for the same rows rather than guaranteeing high throughput (queue consumers use `SKIP LOCKED` when they can tolerate an inconsistent view). Front-loaded the safety prerequisites in Problem 2's verdict (verify XID assignment, atomicity, rollback, and retry semantics before splitting transactions or removing savepoints) and marked the superseded 2021 excerpt in the 2026-12-08 correction block as historical text. Structured the historical August 2021 benchmark environment details (compute, storage disclosure, OS, PostgreSQL 14beta3, dataset, and configuration) for Problems 2 and 4, and added PostgreSQL 17/18/19 notes on `subtransaction_buffers` and SLRU bank locking.
+
+No benchmarks were rerun; all reported timings remain historical 2021 observations.
+
+</details>
+
+<details>
 <summary>Fresh-report corrections on <time dateTime="2026-12-12">2026-12-12</time>: Wraparound protection and Django rollback scope</summary>
 
 Corrected the distinction between refused XID allocation and an administrator-initiated single-user restart, with PostgreSQL 17 recovery guidance. Clarified that Django `atomic(savepoint=False)` removes the inner savepoint, not transaction/error handling; exceptions can roll back earlier work at an enclosing boundary.
@@ -42,7 +51,7 @@ Earlier “Removed” excerpts remain historical records, not executable advice.
 
 </details>
 
-<details open>
+<details>
 <summary>Follow-up clarification on <time dateTime="2026-12-12">2026-12-12</time>: Benchmark prerequisites and version boundaries</summary>
 
 Added the logical-WAL prerequisite for the three-savepoint standby scenario, distinguished wait samples from simultaneous sessions, and documented explicit top-level XID allocation. The 32-buffer calculation and watch timing are historical; PostgreSQL 17 cache sizing/row naming and newer POSIX psql timing need different checks. Transaction splitting must preserve application atomicity.
@@ -59,11 +68,11 @@ Earlier “Removed” excerpts are a historical correction record, not current a
 <div className="article-corrections-pair">
 <div className="article-corrections-removed">
 
-**− Removed**
+**− Removed (historical superseded text, do not follow)**
 
-What happens if we run `RELEASE SAVEPOINT` statements to maintain the number of active subtransactions below `PGPROC_MAX_CACHED_SUBXIDS`? Result: no degradation happens when passing the threshold defined by `PGPROC_MAX_CACHED_SUBXIDS`, even if we created overall 100 subtransactions in each transaction.
-
-Verdict: when using subtransactions, avoid having more than `PGPROC_MAX_CACHED_SUBXIDS` (64 by default) active subtransactions in a session.
+> What happens if we run `RELEASE SAVEPOINT` statements to maintain the number of active subtransactions below `PGPROC_MAX_CACHED_SUBXIDS`? Result: no degradation happens when passing the threshold defined by `PGPROC_MAX_CACHED_SUBXIDS`, even if we created overall 100 subtransactions in each transaction.
+>
+> Earlier superseded verdict (removed): avoid having more than 64 active subtransactions in a session (incorrectly implied `RELEASE SAVEPOINT` frees cache slots and omitted transaction-atomicity prerequisites).
 
 </div>
 <div className="article-corrections-added">
@@ -331,7 +340,7 @@ There is a per-session threshold for the number of non-aborted subtransactions w
 
 This problem is covered well by Laurenz Albe from Cybertec in his blog post ["PostgreSQL Subtransactions and performance"](https://www.cybertec-postgresql.com/en/subtransactions-and-performance-in-postgresql/).
 
-We reproduced those benchmarks in this GitLab issue, documenting them in detail: https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/20. Anyone can do the same on any machine with any PostgreSQL version and measure the level of "penalty" when exceeding the threshold.
+We reproduced those benchmarks in this GitLab issue, documenting them in detail: https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/20. Note that the chart and `RELEASE SAVEPOINT` observations below are historical August 2021 results; their exact host hardware, storage, PostgreSQL minor version, and `postgresql.conf` settings are recorded in Issue #20 and were not rerun here. To measure the overflow penalty on PostgreSQL 17, 18, or 19, run the `pgbench` scripts from Issue #20 on an isolated test host and record CPU, RAM, storage, PostgreSQL version, and `postgresql.conf` settings.
 
 In the same GitLab issue, you can find the following additional information:
 
@@ -352,7 +361,7 @@ In the same GitLab issue, you can find the following additional information:
 
 - Does `RELEASE SAVEPOINT` prevent overflowing `PGPROC_MAX_CACHED_SUBXIDS`? No. Even though our earlier benchmark with `RELEASE SAVEPOINT` showed no measurable slowdown up to 100 savepoints, `RELEASE SAVEPOINT` does not free slots in the 64-entry `PGPROC` subxid cache for subtransactions that received an XID. Once a subtransaction gets an XID, `CommitSubTransaction()` passes that XID up to its parent (`AtSubCommit_childXids()` in `xact.c`), and the backend keeps advertising it as a non-aborted child until the top-level transaction ends. Assigning a 65th non-aborted child XID inside the same top-level transaction sets `overflowed = true` (`varsup.c`), even at nesting depth 1. Only subtransactions that never receive an XID (because they perform no writes) avoid using a cache slot.
 
-Verdict: when using subtransactions, avoid accumulating more than `PGPROC_MAX_CACHED_SUBXIDS` (64 by default) non-aborted subtransactions with assigned XIDs in a single top-level transaction, regardless of nesting depth or `RELEASE SAVEPOINT`. Instead of relying on `RELEASE SAVEPOINT`, consider splitting large transactions or removing subtransactions from hot paths **only after verifying that the change preserves required atomicity, rollback/error handling, and retry semantics**. If the work must commit atomically, do not split it merely to stay under this threshold; redesign and test the workload. Staying below 64 child XIDs is not a guarantee against the standby/SLRU problem discussed below. ORM users may want to log or monitor transactions that create many subtransactions.
+Verdict: before changing transaction boundaries or removing savepoints, first verify which subtransactions actually assign XIDs (read-only savepoints do not), audit application atomicity, rollback/error-handling, and retry semantics, and test the change in a non-production environment. Once those prerequisites are verified, avoid accumulating more than `PGPROC_MAX_CACHED_SUBXIDS` (64 by default) non-aborted subtransactions with assigned XIDs in a single top-level transaction, regardless of nesting depth or `RELEASE SAVEPOINT`. Do not rely on `RELEASE SAVEPOINT` to stay below 64, and do not split a transaction that must commit atomically solely to stay under this threshold; redesign the workflow instead. Staying below 64 child XIDs is not a guarantee against the standby/SLRU problem discussed below. ORM users may want to log or monitor transactions that create many subtransactions.
 
 ## Problem 3: unexpected use of Multixact IDs
 
@@ -364,7 +373,7 @@ Those readers who have used `SELECT .. FOR SHARE` in heavily loaded systems prob
 
 > One fun fact about the MultiXact store is that entries are immutable; if a new transaction locks a row that is already locked, a new MultiXact ID must be created, containing all the old transaction IDs as well as the new ID. This means that having N processes locking a row concurrently requires potentially quadratic work, since the list of transaction IDs must be copied in full, each time! This behavior is usually fine, since it's rare to have many transactions locking the same row at once, but already suggests that SELECT FOR SHARE has some potentially-disastrous performance cliffs.
 
-Experienced engineers know about this problem and try to avoid using `SELECT .. FOR SHARE` under heavy loads. There is another mechanism, `SELECT .. FOR UPDATE`, which, of course, has some overhead: locking the tuples is dirtying the corresponding pages immediately. However, it is extremely useful when one needs to process a lot of records in multiple sessions – it helps avoid conflicts, so high throughput of processing is achieved. The straightforward overhead is a price worth paying - at the end of the day, the result of the processing is DELETEs or UPDATEs applied to the locked rows, so tuples are supposed to be dirtied.
+Experienced engineers know about this problem and try to avoid using `SELECT .. FOR SHARE` under heavy loads. There is another mechanism, `SELECT .. FOR UPDATE`, which has its own overhead: locking tuples dirties the corresponding pages immediately, and plain `FOR UPDATE` waits on conflicting row locks, serializing concurrent sessions that target the same rows rather than guaranteeing high throughput. (Queue consumers that can tolerate an inconsistent view often pair it with `SKIP LOCKED` to avoid waiting on locked rows.) When workers target distinct rows, the page-dirtying overhead is usually acceptable because the locked rows are about to be updated or deleted anyway.
 
 But the situation becomes much, much worse if you combine `SELECT .. FOR UPDATE` and subtransactions:
 
@@ -408,11 +417,19 @@ The key aspects in this case are:
 
 The problem was analyzed and reproduced in this GitLab issue: https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/21. Here I provide a brief summary for those who don't have time to read through all the attempts presented in the GitLab issue.
 
-To reproduce the problem, we need at least two PostgreSQL servers working as primary and hot standby. We use two EC2 instances of type [`c5a.4xlarge`](https://aws.amazon.com/blogs/aws/new-amazon-ec2-c5a-instances-powered-by-2nd-gen-amd-epyc-processors/) (32 GiB, 16 vCPU) with Ubuntu 20.04 and PostgreSQL 14beta3 installed using [a forked and adjusted postgresql_cluster](https://github.com/postgres-ai/postgresql_cluster/pull/1) (a handy tool, developed and maintained by [Vitaliy Kukharik](https://twitter.com/VKukharik), to automate the installation of PostgreSQL with various additional components such as Patroni). To observe the performance issues from various angles, we used `perf`, [pgCenter](https://pgcenter.org) by [Alexey Lesovsky](https://github.com/lesovsky), [pg_wait_sampling](https://github.com/postgrespro/pg_wait_sampling) by PostgresPro (its package is available in [the official PGDG Apt repository](https://wiki.postgresql.org/wiki/Apt)), and an excellent monitoring tool [Netdata](https://www.netdata.cloud/) that allows exporting the monitoring dashboard so anyone can explore all the details of the experiments later.
+To reproduce the problem, we need at least two PostgreSQL servers working as primary and hot standby.
 
-The database for tests was a standard pgbench-generated database with scale factor 1 (`-s 1`).
+**Historical benchmark environment (August 2021, not rerun):**
+- **Compute:** 2x AWS EC2 [`c5a.4xlarge`](https://aws.amazon.com/blogs/aws/new-amazon-ec2-c5a-instances-powered-by-2nd-gen-amd-epyc-processors/) instances (16 vCPU AMD EPYC, 32 GiB RAM each -- one primary, one hot standby).
+- **Storage:** AWS EBS volumes provisioned by the test `postgresql_cluster` setup (the exact EBS volume type and IOPS were not recorded in the original 2021 write-up; during the incident, `pg_subtrans` lookups stay in the OS page cache and the bottleneck is CPU/LWLock contention on `SubtransSLRU`, not disk I/O).
+- **OS & PostgreSQL:** Ubuntu 20.04 with PostgreSQL 14beta3, installed using [a forked and adjusted postgresql_cluster](https://github.com/postgres-ai/postgresql_cluster/pull/1) (maintained by [Vitaliy Kukharik](https://twitter.com/VKukharik) to automate PostgreSQL + Patroni deployments).
+- **Dataset:** Standard `pgbench` database with scale factor 1 (`-s 1`, 100,000 rows in `pgbench_accounts`; workloads target `aid` 1..10,000).
+- **Configuration:** `postgresql_cluster` defaults for `c5a.4xlarge` (the full `postgresql.conf` dump from 2021 was not archived in this post; see GitLab Issue #21 and the linked Netdata snapshots). Reproducing the three-savepoint path below requires `wal_level = logical` on the primary.
+- **Observability:** `perf`, [pgCenter](https://pgcenter.org) by [Alexey Lesovsky](https://github.com/lesovsky), [pg_wait_sampling](https://github.com/postgrespro/pg_wait_sampling) (from [the official PGDG Apt repository](https://wiki.postgresql.org/wiki/Apt)), and [Netdata](https://www.netdata.cloud/).
 
-**Reproduction prerequisite (PostgreSQL 14beta3):** use isolated primary/standby test instances, not a production service. Record `SHOW wal_level` on the primary. The three-child workload below needs the logical-WAL assignment path (`wal_level = logical`, configured before starting the test instance) for the mechanism described here: it can emit an assignment record before 64 child XIDs when the top-level XID has not yet been logged. Under default `wal_level = replica`, three children alone do not meet the 64-unreported-child threshold. Verify `XLOG_XACT_ASSIGNMENT` records and their replay before attributing a slowdown to this path; replay can advance `lastOverflowedXid` only when the replayed maximum XID is newer. See PostgreSQL 14beta3 [`AssignTransactionId`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/access/transam/xact.c) and [`ProcArrayApplyXidAssignment`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/storage/ipc/procarray.c). This clarifies the mechanism, not proof that the historical run used a particular unrecorded setting; its configuration and performance have not been remeasured here.
+**PostgreSQL 17, 18, and 19 note:** PostgreSQL 17 introduced configurable [`subtransaction_buffers`](https://www.postgresql.org/docs/17/runtime-config-resource.html#GUC-SUBTRANSACTION-BUFFERS) (default `0` auto-sizes to `shared_buffers / 512`, clamped to 16..1,024 blocks) and SLRU bank locking, which raise the overflow threshold and reduce LWLock contention compared to PostgreSQL 14's fixed 32-buffer single-lock Subtrans SLRU. The underlying `suboverflowed` standby lookup path still exists in PostgreSQL 17, 18, and 19, so exhausting `subtransaction_buffers` under heavy subtransaction + long-transaction load can still degrade standby performance; measure on your target major version.
+
+**Reproduction prerequisite (PostgreSQL 14beta3):** use isolated primary/standby test instances, not a production service. Record `SHOW wal_level`, `SHOW shared_buffers`, and (on PostgreSQL 17+) `SHOW subtransaction_buffers` on the primary and standby. The three-child workload below needs the logical-WAL assignment path (`wal_level = logical`, configured before starting the test instance) for the mechanism described here: it can emit an assignment record before 64 child XIDs when the top-level XID has not yet been logged. Under default `wal_level = replica`, three children alone do not meet the 64-unreported-child threshold. Verify `XLOG_XACT_ASSIGNMENT` records and their replay before attributing a slowdown to this path; replay can advance `lastOverflowedXid` only when the replayed maximum XID is newer. See PostgreSQL 14beta3 [`AssignTransactionId`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/access/transam/xact.c) and [`ProcArrayApplyXidAssignment`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/storage/ipc/procarray.c). This clarifies the mechanism, not proof that the historical run used a particular unrecorded setting; its configuration and performance have not been remeasured here.
 
 On the primary, I run two types of workload:
 
