@@ -44,6 +44,13 @@ Ask a frontier model for a migration or query fix, and the SQL usually compiles.
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Environment and reproducibility disclosure</summary>
+
+Added an explicit **Environment and reproducibility** subsection detailing PostgreSQL versions (`17.12`, `18.7`, `19.0`), why host hardware (CPU/RAM/disk) is not a performance variable for either the API-based LLM evaluation or the functional pass/fail SQL checks, and which artifacts (runner hardware specs, pinned model snapshots, prompts, and raw per-cell transcripts) are not bundled in this release post. No benchmark was rerun.
+
+</details>
+
+<details>
 <summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Scope of the published evaluation</summary>
 
 Separated the reported study scores from a reproducible performance or reliability guarantee.
@@ -198,6 +205,13 @@ Every version-tagged SQL block and multi-session proof runs against isolated Pos
 ## Internal directional benchmark across 13 arms and 3 model families
 
 **Historical study, not a reproducible benchmark bundle:** the figures below are retained as reported study results. Full pinned evaluation inputs and raw artifacts are not included in this article, so these rankings should not be treated as independently reproduced results.
+
+### Environment and reproducibility
+
+- **PostgreSQL versions (361 live checks):** Isolated PostgreSQL `17.12`, `18.7`, and `19.0` instances running default configuration, except where an individual proof sets session parameters (such as `lock_timeout` or `deadlock_timeout`). These checks verify functional behavior (pass/fail, lock modes, SQLSTATEs, and planner rules), not hardware-bound latency or throughput.
+- **Hardware and runtime (13-arm LLM evaluation):** API-based text evaluation executed in an offline, read-only harness with file paths and vendor names stripped before cross-family blind judging. Because model outputs and rubric scores come from remote LLM APIs rather than local compute benchmarks, host CPU, RAM, and disk specs do not affect the reported scores.
+- **Methodology and variance:** 18 self-authored, unhinted PG 17/18/19 tasks, 5 independent runs per cell (2,250 total cells), reported as unweighted `mean ± SD`.
+- **Published vs. omitted artifacts:** The Apache-2.0 skills source is public at [postgres-ai/postgresai/skills](https://github.com/postgres-ai/postgresai/tree/main/skills). Exact container-runner host hardware specs, pinned model snapshot IDs, full task prompts, and raw per-cell transcripts are not bundled in this release post (an open eval harness release is planned as a follow-up).
 
 We ran an internal directional evaluation across 18 self-authored, unhinted PG 17, 18, and 19 tasks with a verified ground-truth sheet using **5 runs per cell (2,250 total cells), reported as `mean ± SD`**. The suite covers **13 arms** on Codex/GPT (1,170 cells across 5 runs, Claude judge) plus **6 arms** on Claude and Gemini (1,080 cells across 5 runs, Codex/GPT judge), with zero harness errors. Agents ran read-only offline with all paths and vendor names stripped before grading (0 to 2 per criterion, minus 1 per critical error), and open eval harness release is planned as a follow-up.
 

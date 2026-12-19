@@ -38,6 +38,13 @@ This is the very first blog post of its kind: it has an integrated AI that you 
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Environment disclosure and PostgreSQL 17-19 version scope</summary>
+
+Added an explicit **Environment, reproducibility, and version scope** subsection documenting the PostgreSQL 16 DBLab/Docker setup, transparently disclosing that exact host hardware specs (CPU, RAM, storage, container limits) and `postgresql.conf` dumps were not archived in the October 2024 chat sessions, and adding PostgreSQL 17, 18, and 19 notes (including PG 18 `EquivalenceMember` lookup and fast-path lock-slot scaling). No benchmark was rerun.
+
+</details>
+
+<details>
 <summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Historical chart labels and cache scope</summary>
 
 Retained the earlier fixes for loader bounds, execution-versus-planning hits, workload-dependent partition sizes, parameterized generic pruning, and PostgreSQL 18 patch status. Renamed the update heading to avoid claiming only the first session query pays cold metadata cost.
@@ -241,6 +248,16 @@ The idea is straightforward: let's explore how the planning time grows when the 
 
 ## Let's do it (with AI)
 We fed this detailed scenario to the Postgres AI system to start experimenting. The detailed communication can be found here: https://postgres.ai/chats/01924928-4727-78a4-a01a-c42e764f5466.
+
+### Environment, reproducibility, and version scope (PG 16 vs. PG 17-19)
+
+- **PostgreSQL version and deployment:** Historical October 2024 runs on PostgreSQL 16 (verified against `16.4` source and docs) inside an empty Docker-based DBLab Engine thin clone with default settings.
+- **Hardware and configuration disclosure:** Exact host hardware specs (CPU model, vCPU count, RAM, storage, and container resource limits) and `postgresql.conf` dumps were not recorded in the original chat sessions ([run 1](https://postgres.ai/chats/01924928-4727-78a4-a01a-c42e764f5466), [run 2](https://postgres.ai/chats/01925880-7a47-794d-a075-ef32768a5f1d)). Because millisecond planning times depend on host CPU speed and cache state, treat the timings below as directional observations for that container rather than a portable hardware baseline; buffer hit/read counts remain hardware-independent for the same PostgreSQL version and catalog layout.
+- **Sampling:** Each plotted partition-count step reflects a single measurement (a fresh connection in run 1; two back-to-back `EXPLAIN (ANALYZE, BUFFERS)` calls in one connection in run 2), so run-to-run variance is not quantified. No benchmark was rerun for this update.
+- **Modern PostgreSQL 17, 18, and 19 notes:**
+  - **PostgreSQL 17:** Shows the same cold-relcache vs. warm-relcache pattern for this single-key lookup.
+  - **PostgreSQL 18:** Commit `d69d45a5a` (CommitFest 3701) speeds up child `EquivalenceMember` lookups when many partitions survive pruning, but does not eliminate cold partition-descriptor builds in `partdesc.c`. Fast-path locking also scales with `max_locks_per_transaction` (default 64 slots instead of 16), reducing `LWLock:LockManager` contention for moderate partition counts -- though generic plans over hundreds of partitions can still overflow fast-path slots.
+  - **PostgreSQL 19:** Retains the same per-backend relcache descriptor reuse and DDL invalidation rules. For new benchmarks on PG 17, 18, or 19, record exact minor version, CPU/RAM/OS, connection-pooler behavior, and repeated runs.
 
 Once the instructions were received, the Postgres.AI assistant communicated with DBLab Engine to provide a database clone for Postgres 16 (empty, in this case; we can consider this as regular Postgres running in Docker), created the schema and started iterating, reporting intermediate results. After several minutes, we had all the numbers, and asked AI to visualize them:
 <p align="center">

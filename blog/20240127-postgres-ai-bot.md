@@ -32,6 +32,15 @@ In this blog post, we discuss some details of how the bot is implemented, what i
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Benchmark provenance and reproducible pgbench harness</summary>
+
+Added an explicit provenance and reproducibility note inside the "1 million database experiments" section detailing what data is missing from this January 2024 announcement (expired GitLab job artifacts, exact GCP machine types, kernel and OS versions, exact PostgreSQL 16 minor build, `postgresql.conf` settings, `pgbench` scale factor and client/thread counts, run duration, and repeated-run variance). Added a self-contained `pgbench` protocol so readers can test `pg_stat_statements` contention on PostgreSQL 16, 17, 18, or 19 in their own environment.
+
+No benchmark has been rerun and no new grade is claimed; the live pgTrue report below is unchanged.
+
+</details>
+
+<details>
 <summary>Round 2 clarification on <time dateTime="2026-12-12">2026-12-12</time>: Historical experiment provenance</summary>
 
 Distinguished the original experiment reports from reproducible benchmark evidence.
@@ -205,7 +214,7 @@ One of the very first results obtained was achieving 2 million TPS on a single P
 
 When working on this, chatting with the bot, we have obtained 2 interesting findings:
 
-First, we needed to remove extension pg_stat_kcache, which provides physical-level metrics (CPU, disk IO) for query analysis. The extension maintainers quickly reacted to this finding with a fix — version 2.2.3 does not have this overhead. Of course, we asked the bot to test it again:
+First, we needed to remove extension pg_stat_kcache, which provides physical-level metrics (CPU, disk IO) for query analysis. The extension maintainers quickly reacted to this finding with a fix -- version 2.2.3 does not have this overhead. Of course, we asked the bot to test it again:
 
 <div style={{textAlign: 'center'}}>
   <blockquote class="twitter-tweet"><p lang="en" dir="ltr">🪄 Magic continues with <a href="https://twitter.com/postgres_ai?ref_src=twsrc%5Etfw">@postgres_ai</a> :<br/><br/>- <a href="https://twitter.com/Adrien_nayrat?ref_src=twsrc%5Etfw">@Adrien_nayrat</a> raises the question about pg_stat_kcache overhead<br/>- <a href="https://twitter.com/VKukharik?ref_src=twsrc%5Etfw">@VKukharik</a> shares details in <a href="https://t.co/YC3FmCiDqZ">{"https://t.co/YC3FmCiDqZ"}</a><br/>- <a href="https://twitter.com/rjuju123?ref_src=twsrc%5Etfw">@rjuju123</a> issues a fix in a few hours<br/>- <a href="https://twitter.com/VKukharik?ref_src=twsrc%5Etfw">@VKukharik</a> and <a href="https://twitter.com/postgres_ai?ref_src=twsrc%5Etfw">@postgres_ai</a> test with patch, success!<br/><br/>I explored the patch… <a href="https://t.co/dJyI2e4zPY">{"https://t.co/dJyI2e4zPY"}</a> <a href="https://t.co/TQaIvYUUBY">pic.twitter.com/TQaIvYUUBY</a></p>&mdash; Nikolay Samokhvalov (@samokhvalov) <a href="https://twitter.com/samokhvalov/status/1748424687808610633?ref_src=twsrc%5Etfw">January 19, 2024</a></blockquote>
@@ -230,6 +239,30 @@ The second issue is related to `pg_stat_statements`, standard de facto tool for 
 </p>
 
 As we can see, on Intel, a lot of time is spent on `s_lock`. This issue needs further investigation and discussion; I briefly discussed it with several Postgres contributors, and two of them independently expressed an idea to implement sampling for `pg_stat_statements`.
+
+### Experiment provenance and how to reproduce
+
+The January 2024 results above (2 million TPS on a 360-vCPU 4th-gen AMD EPYC VM in GCP, the `pg_stat_kcache` finding, and the Intel Sapphire Rapids vs. AMD EPYC `pg_stat_statements` comparison) are historical exploratory observations, not a self-contained reproducible benchmark. The linked GitLab job artifacts have expired, and this post does not retain the exact GCP machine types, OS and kernel builds, exact PostgreSQL 16 minor version, `postgresql.conf` parameters, `pgbench` scale factor (`-s`), client and thread counts (`-c`/`-j`), run duration, or multi-run variance.
+
+To test `pg_stat_statements` spinlock contention on your own hardware with PostgreSQL 16, 17, 18, or 19:
+
+```bash
+# 1. Record host, OS, PostgreSQL version, and non-default settings
+lscpu && uname -a
+psql -d test -c "select version();"
+psql -d test -c "select name, setting, unit from pg_settings where source <> 'default' order by name;"
+
+# 2. Initialize a pgbench dataset sized to fit in shared_buffers
+pgbench -i -s 100 test
+
+# 3. Run repeated SELECT-only simple-protocol trials (matching the non-prepared workload)
+# Compare shared_preload_libraries = '' against shared_preload_libraries = 'pg_stat_statements'
+for run in 1 2 3; do
+  pgbench -S -c 64 -j 16 -T 60 -r test
+done
+```
+
+Collect `perf` profiles during steady state and compare medians across repeated matched trials before drawing CPU-vendor conclusions.
 
 ## Public by default
 We strongly believe that Open Source plays key role in technological progress, and PostgreSQL, being one of the key projects in the Open Source ecosystem, should have more materials being open. If when talking to the bot, we produce an interesting result, it is worth sharing it with others (of course, if sensitive data is not involved into the discussion).
