@@ -199,4 +199,6 @@ DBLab Engine `v5.0.0-beta.0` and DBLab Cloud are in **public beta** today. Some 
 
 Send feedback and bug reports on the beta to [contact@postgres.ai](mailto:contact@postgres.ai).
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a276b0-3c5e-7324-9cb5-8ca400c1bba0/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a276b0-3c5e-7324-9cb5-8ca400c1bba0)
+
 </div>

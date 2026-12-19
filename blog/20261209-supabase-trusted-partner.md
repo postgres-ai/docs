@@ -117,4 +117,6 @@ Every plan includes free non-prod and staging clusters, so you can test index ch
 
 Launch Week 2 continues all week at [postgres.ai/launch-week](/launch-week). Tomorrow we unveil our next release!
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a27706-c500-7c4a-99b8-b1b226ae98e3/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a27706-c500-7c4a-99b8-b1b226ae98e3)
+
 </div>

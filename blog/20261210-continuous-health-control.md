@@ -188,4 +188,6 @@ Continuous Health Control is live today in PostgresAI Console:
 
 Follow the final day of Launch Week 2 at [postgres.ai/launch-week](/launch-week).
 
+[![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a276e7-e8c4-78e1-a2bf-f19336c42d95/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a276e7-e8c4-78e1-a2bf-f19336c42d95)
+
 </div>
