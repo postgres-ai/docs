@@ -26,7 +26,7 @@ A possible confusion here is the word "row" used in some lock modes – we shoul
 
 > Remember that all of these lock modes are table-level locks, even if the name contains the word "row"; the names of the lock modes are historical.
 
-Back to the table above, there is a very useful transformation of it in old blog post by Marco Slot, "PostgreSQL rocks, except when it blocks: Understanding locks" (2018, https://citusdata.com/blog/2018/02/15/when-postgresql-blocks/) -- it's incomplete, but speaks common operations and can be used as quick reference:
+Back to the table above, there is a very useful transformation of it in old blog post by Marco Slot, "PostgreSQL rocks, except when it blocks: Understanding locks" (2018, https://www.citusdata.com/blog/2018/02/15/when-postgresql-blocks/) -- it's incomplete, but speaks common operations and can be used as quick reference:
 
 <p align="center">
   <img
@@ -45,6 +45,23 @@ In Postgres, the word "relation" can be applied to many objects, we can see it l
 
 <!--truncate-->
 
+<aside className="article-corrections" aria-label="Article corrections">
+
+<details>
+<summary>Corrections on <time dateTime="2026-12-25">2026-12-25</time>: when locks are taken and released, prepared statements, psql output</summary>
+
+- Tables are locked during parse analysis, and indexes are locked by the planner. The article said that both happen at planning time.
+- `AccessShareLock` is for plain `SELECT`. Added the modes for `SELECT ... FOR UPDATE`, `UPDATE`, and `DELETE`.
+- Prepared statements reduce the number of index locks only with a cached generic plan. The article said this about all prepared statements.
+- `ROLLBACK TO SAVEPOINT` can release locks before the end of the transaction.
+- The article said that the source code never introduces the lock manager. The README in `src/backend/storage/lmgr` does.
+- Replaced the output of `lock t_i_idx` with real output from Postgres 18.7, added the missing index lines to `\d t`, and fixed the link to Marco Slot's post.
+
+Checked on PostgreSQL 18.7 and in the [18.0 source code](https://github.com/postgres/postgres/tree/REL_18_0/src/backend/storage/lmgr).
+
+</details>
+</aside>
+
 Let's see how locking works in action. Below I'll be using 2 psql sessions: one to perform various actions, and another one to observe `pg_locks` content, looking at the first sessions's locks (using its process ID, "pid") – this is a great way to see what's happening with heavyweight locks, to look from outside, not to cause observer effect.
 
 In the 1st psql session:
@@ -60,6 +77,9 @@ test=# \d t
  Column |  Type   | Collation | Nullable | Default
 --------+---------+-----------+----------+---------
  i      | integer |           |          |
+Indexes:
+    "t_i_idx" btree (i)
+
 test=# select pg_backend_pid();
  pg_backend_pid
 ----------------
@@ -92,15 +112,15 @@ where pid = 1411087;
 Let's issue a ROLLBACK and try to lock an index:
 
 ```sql
-test=# rollback; begin; lock t_i_idx;
-WARNING:  there is no transaction in progress
+test=*# rollback; begin; lock t_i_idx;
 ROLLBACK
 BEGIN
-ERROR:  "t_i_idx" is not a table or view
+ERROR:  cannot lock relation "t_i_idx"
+DETAIL:  This operation is not supported for indexes.
 test=!#
 ```
 
--- no, not possible.
+-- no, not possible. (This is the output of Postgres 18.7. Postgres 14 and older say `"t_i_idx" is not a table or view`.)
 
 Although locking an index is definitely possible -- just implicitly:
 
@@ -192,22 +212,25 @@ where pid = 1411087;
 (6 rows)
 ```
 
-I remember it was a huge surprise for me. During planning phase of a query, Postgres locks all tables participating in the query and all indexes of those tables, with AccessShareLock (which is the least "intrusive" mode of heavyweight locks). The docs don't mention it:
+I remember it was a huge surprise for me. Before a plain `SELECT` runs, Postgres locks all tables participating in the query and all indexes of those tables, with AccessShareLock (which is the least "intrusive" mode of heavyweight locks). Tables are locked first, during parse analysis. Indexes are locked a moment later, by the planner -- including those that the final plan doesn't use. Other statements need stronger modes: `SELECT ... FOR UPDATE` takes RowShareLock, and `UPDATE` and `DELETE` take RowExclusiveLock, again on both the table and its indexes. The docs don't mention the indexes:
 
 > ACCESS SHARE (`AccessShareLock`)
 > Conflicts with the ACCESS EXCLUSIVE lock mode only.
 > The SELECT command acquires a lock of this mode on referenced tables. In general, any query that only reads a table and does not modify it will acquire this lock mode.
 
-But in heavy-loaded systems, unless prepared statements are used, this can play huge role, from the small overhead each extra index puts on all operations including SELECT, to the ugly performance cliff called LWLock:LockManager, which we'll study in detail.
+But in heavy-loaded systems, this can play huge role, from the small overhead each extra index adds to planning, to the ugly performance cliff called `LWLock:LockManager`, which we'll study in detail.
+
+Prepared statements help here only when Postgres reuses a cached generic plan: then it locks the table and only those indexes that the plan uses. With a custom plan, every execution is planned again, so all indexes are locked again. By default, a prepared statement with parameters [gets custom plans for its first 5 executions](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/utils/cache/plancache.c#L1185-L1187), and it can stay with custom plans after that. To see what your sessions really use, check `generic_plans` and `custom_plans` in `pg_prepared_statements`.
 
 Summary:
 - use the "Explicit Locking" docs as reference for implicit locking
 - reading about tables, keep in mind other types of relations, including indexes
-- at planning time for a query, Postgres locks all tables participating in the query and all their indexes, and as we remember, these locks will be released only at COMMIT or ROLLBACK
+- before a `SELECT` runs, Postgres locks all tables participating in the query and, if the query has to be planned, all their indexes too
+- these locks are held until the transaction ends. The exception is `ROLLBACK TO SAVEPOINT`: it releases the locks that were acquired after the savepoint
 
 Ah, two more things:
 
-1. Have I mentioned that the term "Lock Manager" is never introduced in the docs and source code (which includes absolutely amazing READMEs and comments, to be frank)? They use it like it's obvious, but it might be far from it. Not everyone has read Weikum & Vossen...
+1. Have I mentioned that the docs use the term "lock manager" without any definition? For example, the [`pg_locks`](https://www.postgresql.org/docs/18/view-pg-locks.html) page talks about "the regular lock manager and the predicate lock manager" like it's obvious, and the [glossary](https://www.postgresql.org/docs/18/glossary.html) has no such entry. Not everyone has read Weikum & Vossen... The source code is better here (it includes absolutely amazing READMEs and comments, to be frank): [`src/backend/storage/lmgr/README`](https://github.com/postgres/postgres/blob/REL_18_0/src/backend/storage/lmgr/README#L3-L37) introduces the regular lock manager and compares it with the other kinds of locks.
 2. What do you think, is it worth proposing docs patches to -hackers or it's just me and my mood today?
 
 [![pgTrue fact-check](https://pgtrue.postgres.ai/badge/01a253fc-5bcc-7bf8-90c0-128760f64473/radar.svg?v=13)](https://pgtrue.postgres.ai/shared/brief/01a253fc-5bcc-7bf8-90c0-128760f64473)

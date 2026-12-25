@@ -1,0 +1,431 @@
+## sql-bench10 results (2026-03-07, re-run with corrected settings)
+
+**VM:** Hetzner CCX33 (8 vCPU, 32 GiB), NBG1, Ubuntu 24.04, PG18
+**Changes vs sql-bench9:** `random_page_cost=1.1`, `track_io_timing=on`, `EXPLAIN (ANALYZE, BUFFERS, VERBOSE, SETTINGS)`
+
+```
+=== Q1 cold 50 ===
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1076.65..12312.25 rows=4885 width=12) (actual time=39.424..5346.347 rows=24505.00 loops=1)
+   Output: pt.tag_id, pt.post_id
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=101224 read=50900 dirtied=29154
+   I/O Timings: shared read=9728.860
+   InitPlan 1
+     ->  ProjectSet  (cost=0.00..0.27 rows=50 width=4) (actual time=0.005..0.013 rows=50.00 loops=1)
+           Output: generate_series(1, 50)
+           ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.001 rows=1.00 loops=1)
+   ->  Nested Loop  (cost=76.38..10823.48 rows=2874 width=12) (actual time=33.282..5311.918 rows=12252.50 loops=2)
+         Output: pt.tag_id, pt.post_id
+         Inner Unique: true
+         Buffers: shared hit=101224 read=50900 dirtied=29154
+         I/O Timings: shared read=9728.860
+         Worker 0:  actual time=28.605..5303.879 rows=11780.00 loops=1
+           Buffers: shared hit=48623 read=24462 dirtied=14000
+           I/O Timings: shared read=4826.613
+         ->  Parallel Bitmap Heap Scan on public.post_tags pt  (cost=75.82..2739.08 rows=2928 width=12) (actual time=31.040..43.473 rows=12500.00 loops=2)
+               Output: pt.tag_id, pt.post_id
+               Recheck Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+               Heap Blocks: exact=325
+               Buffers: shared hit=20 read=768
+               I/O Timings: shared read=33.580
+               Worker 0:  actual time=26.244..39.466 rows=12025.00 loops=1
+                 Heap Blocks: exact=310
+                 Buffers: shared hit=20 read=310
+                 I/O Timings: shared read=0.798
+               ->  Bitmap Index Scan on post_tags_pkey  (cost=0.00..74.57 rows=4978 width=0) (actual time=34.918..34.918 rows=25000.00 loops=1)
+                     Index Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+                     Index Searches: 1
+                     Buffers: shared read=133
+                     I/O Timings: shared read=31.928
+         ->  Index Only Scan using posts_not_deleted_id_key on public.posts  (cost=0.56..2.76 rows=1 width=8) (actual time=0.420..0.420 rows=0.98 loops=25000)
+               Output: posts.post_id
+               Index Cond: (posts.post_id = pt.post_id)
+               Heap Fetches: 26966
+               Index Searches: 25000
+               Buffers: shared hit=101204 read=50132 dirtied=26722
+               I/O Timings: shared read=9695.280
+               Worker 0:  actual time=0.436..0.436 rows=0.98 loops=12025
+                 Buffers: shared hit=48603 read=24152 dirtied=12841
+                 I/O Timings: shared read=4825.815
+ Settings: effective_cache_size = '24GB', work_mem = '64MB', random_page_cost = '1.1'
+ Planning:
+   Buffers: shared hit=233 read=43 dirtied=3
+   I/O Timings: shared read=11.976
+ Planning Time: 17.315 ms
+ Execution Time: 5349.920 ms
+(49 rows)
+
+=== Q2 cold 50 ===
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1076.51..10436.12 rows=4885 width=12) (actual time=35.967..381.178 rows=24505.00 loops=1)
+   Output: pt.tag_id, pt.post_id
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=72708 read=4132 dirtied=582
+   I/O Timings: shared read=572.959
+   InitPlan 1
+     ->  ProjectSet  (cost=0.00..0.27 rows=50 width=4) (actual time=0.029..0.037 rows=50.00 loops=1)
+           Output: generate_series(1, 50)
+           ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.001 rows=1.00 loops=1)
+   ->  Nested Loop Anti Join  (cost=76.24..8947.35 rows=2874 width=12) (actual time=29.141..364.686 rows=12252.50 loops=2)
+         Output: pt.tag_id, pt.post_id
+         Buffers: shared hit=72708 read=4132 dirtied=582
+         I/O Timings: shared read=572.959
+         Worker 0:  actual time=24.411..361.854 rows=12051.00 loops=1
+           Buffers: shared hit=35714 read=2033 dirtied=302
+           I/O Timings: shared read=273.944
+         ->  Parallel Bitmap Heap Scan on public.post_tags pt  (cost=75.82..2739.08 rows=2928 width=12) (actual time=28.278..35.306 rows=12500.00 loops=2)
+               Output: pt.tag_id, pt.post_id
+               Recheck Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+               Heap Blocks: exact=327
+               Buffers: shared hit=20 read=768
+               I/O Timings: shared read=30.416
+               Worker 0:  actual time=23.602..30.750 rows=12297.00 loops=1
+                 Heap Blocks: exact=308
+                 Buffers: shared hit=20 read=308
+                 I/O Timings: shared read=0.738
+               ->  Bitmap Index Scan on post_tags_pkey  (cost=0.00..74.57 rows=4978 width=0) (actual time=32.088..32.089 rows=25000.00 loops=1)
+                     Index Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+                     Index Searches: 1
+                     Buffers: shared read=133
+                     I/O Timings: shared read=28.977
+         ->  Index Only Scan using posts_deleted_id_key on public.posts  (cost=0.42..2.12 rows=1 width=8) (actual time=0.026..0.026 rows=0.02 loops=25000)
+               Output: posts.post_id
+               Index Cond: (posts.post_id = pt.post_id)
+               Heap Fetches: 554
+               Index Searches: 25000
+               Buffers: shared hit=72688 read=3364 dirtied=545
+               I/O Timings: shared read=542.543
+               Worker 0:  actual time=0.026..0.026 rows=0.02 loops=12297
+                 Buffers: shared hit=35694 read=1725 dirtied=277
+                 I/O Timings: shared read=273.206
+ Settings: effective_cache_size = '24GB', work_mem = '64MB', random_page_cost = '1.1'
+ Planning:
+   Buffers: shared hit=233 read=43
+   I/O Timings: shared read=10.358
+ Planning Time: 15.463 ms
+ Execution Time: 383.612 ms
+(48 rows)
+
+=== Q1 cold 250 ===
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1077.65..12313.25 rows=4885 width=12) (actual time=130.759..22556.785 rows=122521.00 loops=1)
+   Output: pt.tag_id, pt.post_id
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=542482 read=211017 dirtied=112214
+   I/O Timings: shared read=40822.933
+   InitPlan 1
+     ->  ProjectSet  (cost=0.00..1.27 rows=250 width=4) (actual time=0.005..0.036 rows=250.00 loops=1)
+           Output: generate_series(1, 250)
+           ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.002 rows=1.00 loops=1)
+   ->  Nested Loop  (cost=76.38..10823.48 rows=2874 width=12) (actual time=124.611..22276.230 rows=61260.50 loops=2)
+         Output: pt.tag_id, pt.post_id
+         Inner Unique: true
+         Buffers: shared hit=542482 read=211017 dirtied=112214
+         I/O Timings: shared read=40822.933
+         Worker 0:  actual time=120.491..22469.518 rows=61399.00 loops=1
+           Buffers: shared hit=272097 read=105367 dirtied=56751
+           I/O Timings: shared read=20508.705
+         ->  Parallel Bitmap Heap Scan on public.post_tags pt  (cost=75.82..2739.08 rows=2928 width=12) (actual time=121.114..153.806 rows=62500.00 loops=2)
+               Output: pt.tag_id, pt.post_id
+               Recheck Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+               Heap Blocks: exact=604
+               Buffers: shared hit=20 read=1810
+               I/O Timings: shared read=113.180
+               Worker 0:  actual time=116.689..148.959 rows=62646.00 loops=1
+                 Heap Blocks: exact=571
+                 Buffers: shared hit=20 read=571
+                 I/O Timings: shared read=0.519
+               ->  Bitmap Index Scan on post_tags_pkey  (cost=0.00..74.57 rows=4978 width=0) (actual time=124.449..124.449 rows=125000.00 loops=1)
+                     Index Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+                     Index Searches: 1
+                     Buffers: shared read=635
+                     I/O Timings: shared read=111.714
+         ->  Index Only Scan using posts_not_deleted_id_key on public.posts  (cost=0.56..2.76 rows=1 width=8) (actual time=0.352..0.352 rows=0.98 loops=125000)
+               Output: posts.post_id
+               Index Cond: (posts.post_id = pt.post_id)
+               Heap Fetches: 132280
+               Index Searches: 125000
+               Buffers: shared hit=542462 read=209207 dirtied=102763
+               I/O Timings: shared read=40709.753
+               Worker 0:  actual time=0.355..0.355 rows=0.98 loops=62646
+                 Buffers: shared hit=272077 read=104796 dirtied=51923
+                 I/O Timings: shared read=20508.186
+ Settings: effective_cache_size = '24GB', work_mem = '64MB', random_page_cost = '1.1'
+ Planning:
+   Buffers: shared hit=233 read=43
+   I/O Timings: shared read=12.545
+ Planning Time: 18.443 ms
+ Execution Time: 22573.605 ms
+(49 rows)
+
+=== Q2 cold 250 ===
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1077.51..10437.12 rows=4885 width=12) (actual time=119.394..711.118 rows=122521.00 loops=1)
+   Output: pt.tag_id, pt.post_id
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=374645 read=7296 dirtied=2109
+   I/O Timings: shared read=976.376
+   InitPlan 1
+     ->  ProjectSet  (cost=0.00..1.27 rows=250 width=4) (actual time=0.009..0.034 rows=250.00 loops=1)
+           Output: generate_series(1, 250)
+           ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.001 rows=1.00 loops=1)
+   ->  Nested Loop Anti Join  (cost=76.24..8947.35 rows=2874 width=12) (actual time=113.648..695.187 rows=61260.50 loops=2)
+         Output: pt.tag_id, pt.post_id
+         Buffers: shared hit=374645 read=7296 dirtied=2109
+         I/O Timings: shared read=976.376
+         Worker 0:  actual time=109.702..691.353 rows=60886.00 loops=1
+           Buffers: shared hit=186205 read=3326 dirtied=1043
+           I/O Timings: shared read=433.668
+         ->  Parallel Bitmap Heap Scan on public.post_tags pt  (cost=75.82..2739.08 rows=2928 width=12) (actual time=111.997..122.751 rows=62500.00 loops=2)
+               Output: pt.tag_id, pt.post_id
+               Recheck Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+               Heap Blocks: exact=594
+               Buffers: shared hit=20 read=1810
+               I/O Timings: shared read=106.570
+               Worker 0:  actual time=107.345..118.414 rows=62126.00 loops=1
+                 Heap Blocks: exact=581
+                 Buffers: shared hit=20 read=581
+                 I/O Timings: shared read=0.481
+               ->  Bitmap Index Scan on post_tags_pkey  (cost=0.00..74.57 rows=4978 width=0) (actual time=115.628..115.628 rows=125000.00 loops=1)
+                     Index Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+                     Index Searches: 1
+                     Buffers: shared read=635
+                     I/O Timings: shared read=105.342
+         ->  Index Only Scan using posts_deleted_id_key on public.posts  (cost=0.42..2.12 rows=1 width=8) (actual time=0.009..0.009 rows=0.02 loops=125000)
+               Output: posts.post_id
+               Index Cond: (posts.post_id = pt.post_id)
+               Heap Fetches: 2680
+               Index Searches: 125000
+               Buffers: shared hit=374625 read=5486 dirtied=1994
+               I/O Timings: shared read=869.805
+               Worker 0:  actual time=0.009..0.009 rows=0.02 loops=62126
+                 Buffers: shared hit=186185 read=2745 dirtied=990
+                 I/O Timings: shared read=433.187
+ Settings: effective_cache_size = '24GB', work_mem = '64MB', random_page_cost = '1.1'
+ Planning:
+   Buffers: shared hit=233 read=43
+   I/O Timings: shared read=10.758
+ Planning Time: 16.347 ms
+ Execution Time: 717.256 ms
+(48 rows)
+
+=== Q1 cold 1000 ===
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1081.40..12317.00 rows=4885 width=12) (actual time=266.794..63684.572 rows=490066.00 loops=1)
+   Output: pt.tag_id, pt.post_id
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=2418232 read=588083 dirtied=368839
+   I/O Timings: shared read=113244.767
+   InitPlan 1
+     ->  ProjectSet  (cost=0.00..5.02 rows=1000 width=4) (actual time=0.017..0.136 rows=1000.00 loops=1)
+           Output: generate_series(1, 1000)
+           ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.002 rows=1.00 loops=1)
+   ->  Nested Loop  (cost=76.38..10823.48 rows=2874 width=12) (actual time=260.728..63273.741 rows=245033.00 loops=2)
+         Output: pt.tag_id, pt.post_id
+         Inner Unique: true
+         Buffers: shared hit=2418232 read=588083 dirtied=368839
+         I/O Timings: shared read=113244.767
+         Worker 0:  actual time=256.722..63482.183 rows=246015.00 loops=1
+           Buffers: shared hit=1214275 read=293763 dirtied=184975
+           I/O Timings: shared read=56716.928
+         ->  Parallel Bitmap Heap Scan on public.post_tags pt  (cost=75.82..2739.08 rows=2928 width=12) (actual time=258.448..328.089 rows=249999.00 loops=2)
+               Output: pt.tag_id, pt.post_id
+               Recheck Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+               Heap Blocks: exact=1346
+               Buffers: shared hit=20 read=5258
+               I/O Timings: shared read=216.456
+               Worker 0:  actual time=253.980..321.197 rows=251045.00 loops=1
+                 Heap Blocks: exact=1357
+                 Buffers: shared hit=20 read=1357
+                 I/O Timings: shared read=0.661
+               ->  Bitmap Index Scan on post_tags_pkey  (cost=0.00..74.57 rows=4978 width=0) (actual time=261.635..261.636 rows=499998.00 loops=1)
+                     Index Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+                     Index Searches: 1
+                     Buffers: shared read=2555
+                     I/O Timings: shared read=214.893
+         ->  Index Only Scan using posts_not_deleted_id_key on public.posts  (cost=0.56..2.76 rows=1 width=8) (actual time=0.250..0.250 rows=0.98 loops=499998)
+               Output: posts.post_id
+               Index Cond: (posts.post_id = pt.post_id)
+               Heap Fetches: 526344
+               Index Searches: 499998
+               Buffers: shared hit=2418212 read=582825 dirtied=334553
+               I/O Timings: shared read=113028.312
+               Worker 0:  actual time=0.250..0.250 rows=0.98 loops=251045
+                 Buffers: shared hit=1214255 read=292406 dirtied=167736
+                 I/O Timings: shared read=56716.267
+ Settings: effective_cache_size = '24GB', work_mem = '64MB', random_page_cost = '1.1'
+ Planning:
+   Buffers: shared hit=233 read=43
+   I/O Timings: shared read=11.375
+ Planning Time: 16.986 ms
+ Execution Time: 63749.634 ms
+(49 rows)
+
+=== Q2 cold 1000 ===
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1081.26..10440.87 rows=4885 width=12) (actual time=271.845..1977.113 rows=490066.00 loops=1)
+   Output: pt.tag_id, pt.post_id
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=1506989 read=18759 dirtied=6609
+   I/O Timings: shared read=2351.046
+   InitPlan 1
+     ->  ProjectSet  (cost=0.00..5.02 rows=1000 width=4) (actual time=0.005..0.124 rows=1000.00 loops=1)
+           Output: generate_series(1, 1000)
+           ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.002 rows=1.00 loops=1)
+   ->  Nested Loop Anti Join  (cost=76.24..8947.35 rows=2874 width=12) (actual time=265.559..1933.975 rows=245033.00 loops=2)
+         Output: pt.tag_id, pt.post_id
+         Buffers: shared hit=1506989 read=18759 dirtied=6609
+         I/O Timings: shared read=2351.046
+         Worker 0:  actual time=261.667..1923.110 rows=254764.00 loops=1
+           Buffers: shared hit=783601 read=8256 dirtied=3511
+           I/O Timings: shared read=1096.122
+         ->  Parallel Bitmap Heap Scan on public.post_tags pt  (cost=75.82..2739.08 rows=2928 width=12) (actual time=263.940..285.732 rows=249999.00 loops=2)
+               Output: pt.tag_id, pt.post_id
+               Recheck Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+               Heap Blocks: exact=1298
+               Buffers: shared hit=20 read=5258
+               I/O Timings: shared read=224.964
+               Worker 0:  actual time=259.277..281.701 rows=259925.00 loops=1
+                 Heap Blocks: exact=1405
+                 Buffers: shared hit=20 read=1405
+                 I/O Timings: shared read=0.453
+               ->  Bitmap Index Scan on post_tags_pkey  (cost=0.00..74.57 rows=4978 width=0) (actual time=267.741..267.742 rows=499998.00 loops=1)
+                     Index Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+                     Index Searches: 1
+                     Buffers: shared read=2555
+                     I/O Timings: shared read=223.857
+         ->  Index Only Scan using posts_deleted_id_key on public.posts  (cost=0.42..2.12 rows=1 width=8) (actual time=0.006..0.006 rows=0.02 loops=499998)
+               Output: posts.post_id
+               Index Cond: (posts.post_id = pt.post_id)
+               Heap Fetches: 10766
+               Index Searches: 499998
+               Buffers: shared hit=1506969 read=13501 dirtied=6112
+               I/O Timings: shared read=2126.082
+               Worker 0:  actual time=0.006..0.006 rows=0.02 loops=259925
+                 Buffers: shared hit=783581 read=6851 dirtied=3223
+                 I/O Timings: shared read=1095.669
+ Settings: effective_cache_size = '24GB', work_mem = '64MB', random_page_cost = '1.1'
+ Planning:
+   Buffers: shared hit=233 read=43
+   I/O Timings: shared read=12.246
+ Planning Time: 17.796 ms
+ Execution Time: 1996.172 ms
+(48 rows)
+
+=== Prewarm ===
+CREATE EXTENSION
+ pg_prewarm | pg_prewarm | pg_prewarm | pg_prewarm | pg_prewarm 
+------------+------------+------------+------------+------------
+    1666667 |     134362 |       2767 |       2703 |       2568
+(1 row)
+
+=== Q1 hot 250 ===
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1077.65..12313.25 rows=4885 width=12) (actual time=18.593..718.923 rows=122521.00 loops=1)
+   Output: pt.tag_id, pt.post_id
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=678472 read=55690
+   I/O Timings: shared read=307.026
+   InitPlan 1
+     ->  ProjectSet  (cost=0.00..1.27 rows=250 width=4) (actual time=0.004..0.035 rows=250.00 loops=1)
+           Output: generate_series(1, 250)
+           ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.002 rows=1.00 loops=1)
+   ->  Nested Loop  (cost=76.38..10823.48 rows=2874 width=12) (actual time=15.303..645.646 rows=61260.50 loops=2)
+         Output: pt.tag_id, pt.post_id
+         Inner Unique: true
+         Buffers: shared hit=678472 read=55690
+         I/O Timings: shared read=307.026
+         Worker 0:  actual time=13.434..645.979 rows=61129.00 loops=1
+           Buffers: shared hit=338125 read=27846
+           I/O Timings: shared read=153.499
+         ->  Parallel Bitmap Heap Scan on public.post_tags pt  (cost=75.82..2739.08 rows=2928 width=12) (actual time=15.130..21.613 rows=62500.00 loops=2)
+               Output: pt.tag_id, pt.post_id
+               Recheck Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+               Heap Blocks: exact=595
+               Buffers: shared hit=1830
+               Worker 0:  actual time=13.267..19.785 rows=62334.00 loops=1
+                 Heap Blocks: exact=580
+                 Buffers: shared hit=600
+               ->  Bitmap Index Scan on post_tags_pkey  (cost=0.00..74.57 rows=4978 width=0) (actual time=16.649..16.650 rows=125000.00 loops=1)
+                     Index Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+                     Index Searches: 1
+                     Buffers: shared hit=635
+         ->  Index Only Scan using posts_not_deleted_id_key on public.posts  (cost=0.56..2.76 rows=1 width=8) (actual time=0.010..0.010 rows=0.98 loops=125000)
+               Output: posts.post_id
+               Index Cond: (posts.post_id = pt.post_id)
+               Heap Fetches: 122521
+               Index Searches: 125000
+               Buffers: shared hit=676642 read=55690
+               I/O Timings: shared read=307.026
+               Worker 0:  actual time=0.010..0.010 rows=0.98 loops=62334
+                 Buffers: shared hit=337525 read=27846
+                 I/O Timings: shared read=153.499
+ Settings: effective_cache_size = '24GB', work_mem = '64MB', random_page_cost = '1.1'
+ Planning:
+   Buffers: shared hit=267 read=14
+   I/O Timings: shared read=0.209
+ Planning Time: 2.201 ms
+ Execution Time: 724.399 ms
+(46 rows)
+
+=== Q2 hot 250 ===
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1077.51..10437.12 rows=4885 width=12) (actual time=8.212..156.001 rows=122521.00 loops=1)
+   Output: pt.tag_id, pt.post_id
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=381706
+   InitPlan 1
+     ->  ProjectSet  (cost=0.00..1.27 rows=250 width=4) (actual time=0.003..0.016 rows=250.00 loops=1)
+           Output: generate_series(1, 250)
+           ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.001..0.001 rows=1.00 loops=1)
+   ->  Nested Loop Anti Join  (cost=76.24..8947.35 rows=2874 width=12) (actual time=5.705..140.773 rows=61260.50 loops=2)
+         Output: pt.tag_id, pt.post_id
+         Buffers: shared hit=381706
+         Worker 0:  actual time=3.808..140.946 rows=70046.00 loops=1
+           Buffers: shared hit=218026
+         ->  Parallel Bitmap Heap Scan on public.post_tags pt  (cost=75.82..2739.08 rows=2928 width=12) (actual time=5.666..12.253 rows=62500.00 loops=2)
+               Output: pt.tag_id, pt.post_id
+               Recheck Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+               Heap Blocks: exact=463
+               Buffers: shared hit=1830
+               Worker 0:  actual time=3.764..11.023 rows=71486.00 loops=1
+                 Heap Blocks: exact=712
+                 Buffers: shared hit=732
+               ->  Bitmap Index Scan on post_tags_pkey  (cost=0.00..74.57 rows=4978 width=0) (actual time=7.436..7.436 rows=125000.00 loops=1)
+                     Index Cond: (pt.tag_id = ANY ((InitPlan 1).col1))
+                     Index Searches: 1
+                     Buffers: shared hit=635
+         ->  Index Only Scan using posts_deleted_id_key on public.posts  (cost=0.42..2.12 rows=1 width=8) (actual time=0.002..0.002 rows=0.02 loops=125000)
+               Output: posts.post_id
+               Index Cond: (posts.post_id = pt.post_id)
+               Heap Fetches: 2562
+               Index Searches: 125000
+               Buffers: shared hit=379876
+               Worker 0:  actual time=0.002..0.002 rows=0.02 loops=71486
+                 Buffers: shared hit=217294
+ Settings: effective_cache_size = '24GB', work_mem = '64MB', random_page_cost = '1.1'
+ Planning:
+   Buffers: shared hit=281
+ Planning Time: 0.904 ms
+ Execution Time: 160.751 ms
+(39 rows)
+
+=== ALL DONE ===
+```

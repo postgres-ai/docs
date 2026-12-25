@@ -37,11 +37,26 @@ This is a great principle and it is used not only in healthcare, of course. I st
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
-<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Server version scope for index sizes and reproducibility protocol</summary>
+<summary>Corrections on <time dateTime="2026-12-25">2026-12-25</time>: PostgreSQL version of the 2021 run and the size of the covering index</summary>
 
-Separated the 30 MiB vs. 21 MiB covering-index size observation from the PostgreSQL 13 B-tree deduplication explanation because the article body does not record which PostgreSQL version produced those sizes. Added an environment-and-reproducibility block in the Experiments section documenting what was recorded in 2021, what was not recorded (RAM, storage, OS build, exact PostgreSQL version, configuration, seed, and multi-run variance), and how to run a reproducible trial on PostgreSQL 17, 18, and 19. Guarded the HOT-ratio query against division by zero and noted per-trial counter deltas.
+Two earlier notes here were wrong about the 2021 run. One said that it was on PostgreSQL 11.13, and the other said that the version was not recorded. [The log](https://gitlab.com/-/snippets/2193918/raw/main/1_2.macos_m1.log) shows PostgreSQL 14.0 and the settings that were changed.
 
-No benchmark has been rerun and no new grade is claimed; the live pgTrue report below is unchanged.
+This also brings back the original explanation of the covering index size (30 MiB vs. 21 MiB): B-tree deduplication. I checked it again on Postgres 18.7.
+
+Other changes:
+
+- Added a table with the results from the log. The summary picture has a wrong size for the 1-column index after the `UPDATE`s: it says 6.9 MiB, and the log shows 6960 kB (6.8 MiB) both before and after.
+- A partial index makes the whole `UPDATE` non-HOT, for all indexes on the table. The text could be read as if this was decided for each index.
+- `pgstatindex` reports leaf density. Free space comes from `pgstattuple`.
+
+The 2021 benchmark was not rerun.
+
+</details>
+
+<details>
+<summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Reproducibility protocol</summary>
+
+Added an environment-and-reproducibility block in the Experiments section, with steps for a reproducible trial on PostgreSQL 17, 18, and 19. Guarded the HOT-ratio query against division by zero and noted per-trial counter deltas. (This entry also said that the PostgreSQL version was not recorded. That was wrong, see the entry above.)
 
 </details>
 
@@ -50,7 +65,7 @@ No benchmark has been rerun and no new grade is claimed; the live pgTrue report 
 
 Moved the database argument after all pgbench options, added explicit vacuum after a fresh PostgreSQL 11 load, and qualified the effect of losing HOT eligibility.
 
-**Measurement scope:** The PostgreSQL 11.13 results and the cited PostgreSQL 13 INCLUDE example are historical single-environment observations. The random data, exact initial storage state, and complete run artifacts are not pinned sufficiently to reproduce the exact timings. They illustrate mechanisms, not universal speedups or slowdowns. The corrected commands are a starting point for fresh trials; capture hardware, settings, seeds, raw plans, HOT deltas, and repeated runs for a reproducible comparison.
+**Measurement scope:** The 2021 results (PostgreSQL 14.0) and the cited PostgreSQL 13 INCLUDE example are historical single-environment observations. The random seed is not recorded, so the exact timings cannot be reproduced. They illustrate mechanisms, not universal speedups or slowdowns. The corrected commands are a starting point for fresh trials; capture hardware, settings, seeds, raw plans, HOT deltas, and repeated runs for a reproducible comparison.
 
 Earlier “Removed” excerpts below are a historical correction record, not current advice or executable instructions.
 
@@ -149,7 +164,7 @@ the index doesn't get bloat under these UPDATEs
 
 **+ Added**
 
-Noted that `\di+` only reports total formatted size, not internal leaf density or dead entries (`pgstatindex` measures `avg_leaf_density` and free space).
+Noted that `\di+` only reports total formatted size, not internal leaf density or dead entries (`pgstatindex` measures `avg_leaf_density`, and `pgstattuple` measures free space).
 
 </div>
 </div>
@@ -265,7 +280,7 @@ Partial indexes are smaller, they target the rows we need – sounds like an obv
 
 ## Multicolumn and covering indexes. Index-only scans
 
-Indexes are used not only to locate the data we need, but also read and use that data. This can be done via using either multicolumn or – since Postgres 11 – covering indexes. Covering indexes contain values from additional columns but these values are not used as keys in B-tree.
+Indexes are used not only to locate the data we need, but also read and use that data. This can be done via using either multicolumn or – since Postgres 11 – covering indexes. Covering indexes contain values from additional columns but these values are not used as keys in B-tree. (Strictly speaking, a multicolumn index that has all columns a query needs is "covering" too. In this article, I use this word only for indexes with `INCLUDE`.)
 
 So the first option to include a value to the column is using a multicolumn index:
 
@@ -290,11 +305,19 @@ I had always an impression that covering indexes are mostly useful in the case o
 
 ## Experiments
 
-To explore various index options, we will use only what is available in any PostgreSQL database. I've documented the whole experiment series in a GitLab snippet: https://gitlab.com/-/snippets/2193918, so you can repeat the steps easily. In the same snippet you can also find the result of execution that I've got on the laptop used to write this post (Macbook Air, M1 2020). The numbers discussed further are those that I had on this hardware.
+To explore various index options, we will use only what is available in any PostgreSQL database. I've documented the whole experiment series in a GitLab snippet: https://gitlab.com/-/snippets/2193918, so you can repeat the steps easily. In the same snippet you can also find the result of execution that I've got on the laptop used to write this post (Macbook Air, M1 2020, with PostgreSQL 14.0). The numbers discussed further are those that I had on this hardware.
 
 ### Environment and reproducibility
 
-The TPS and index-size numbers below are historical single-machine observations from October 2021 on a MacBook Air (Apple M1, 2020) using `pgbench` with `-j4 -c12 --protocol=prepared --time=30`. This article body does not record the exact RAM, SSD, macOS build, PostgreSQL version (`SELECT version()`), non-default `postgresql.conf` settings (`shared_buffers`, `work_mem`, `max_wal_size`, `synchronous_commit`, `checkpoint_timeout`), random seed, cache warm-up state, or variance across repeated runs. Treat the reported numbers as an illustration of HOT-update mechanics, not a reproducible cross-hardware baseline.
+All TPS and index-size numbers below come from one run on October 26, 2021. The snippet has both [the script](https://gitlab.com/-/snippets/2193918/raw/main/1_1.sh) and [the full log](https://gitlab.com/-/snippets/2193918/raw/main/1_2.macos_m1.log):
+
+- **Hardware:** MacBook Air (2020), Apple M1, 8 cores, built-in SSD (RAM size is not recorded in the 2021 log).
+- **Software:** PostgreSQL 14.0 (aarch64) and `pgbench` 14.0.
+- **Changed settings:** `max_wal_size = '32GB'`, `checkpoint_timeout = '30min'`, `log_min_duration_statement = '1s'`, `log_statement = 'none'`. The log does not show other settings, including `shared_buffers`.
+- **Workload:** `pgbench -j4 -c12 --protocol=prepared --time=30`, one run for each combination of query and index.
+- **Before each index variant:** `VACUUM FULL ANALYZE asset` and `pg_stat_reset()`.
+
+The random seed is not fixed, and there are no repeated runs. So use these numbers to understand how HOT updates behave, and measure again on your own hardware.
 
 To run a reproducible comparison on PostgreSQL 17, 18, or 19:
 - Record host CPU, RAM, storage, OS, `SELECT version();`, and non-default `pg_settings`.
@@ -518,16 +541,27 @@ The raw results I had on my hardware can be found in [the same GitLab snippet](h
   </a>
 </p>
 
-What index version would you choose for the queries we analyze? Looking at this picture, I'd probably stay with the 1-column index. It demonstrates quite good performance for the `SELECT` queries (not excellent, though), it is very fast for the `UPDATE`s, and its formatted size in `\di+` stayed unchanged during the 30-second `UPDATE` run (note: `\di+` reports total size only, not internal leaf density or dead entries -- use `pgstatindex` to inspect `avg_leaf_density` and free space when verifying bloat).
+The same numbers from [the log](https://gitlab.com/-/snippets/2193918/raw/main/1_2.macos_m1.log) (the picture says 6.9 MiB for the 1-column index after the `UPDATE`s, but the log shows the same 6960 kB before and after):
+
+| Index | `SELECT`, TPS | `SELECT` with `price is not null`, TPS | `UPDATE`, TPS | HOT updates | Index size before → after `UPDATE`s |
+|---|---:|---:|---:|---:|---:|
+| no additional index | 51 | 41 | 46,780 | 96.11% | |
+| `i_1column` | 46,713 | 37,911 | 48,264 | 97.52% | 6.8 → 6.8 MiB |
+| `i_2columns` | 113,322 | 115,529 | 30,117 | 0% | 21 → 42 MiB |
+| `i_partial` | 48 | 53,700 | 28,863 | 0% | 4.0 → 8.2 MiB |
+| `i_covering` | 108,582 | 100,228 | 28,945 | 0% | 30 → 55 MiB |
+| `i_partial_covering` | 49 | 117,715 | 30,187 | 0% | 18 → 36 MiB |
+
+What index version would you choose for the queries we analyze? Looking at this picture, I'd probably stay with the 1-column index. It demonstrates quite good performance for the `SELECT` queries (not excellent, though), it is very fast for the `UPDATE`s, and its formatted size in `\di+` stayed unchanged during the 30-second `UPDATE` run (note: `\di+` reports total size only, not internal leaf density or dead entries -- to verify bloat, use `pgstatindex` for `avg_leaf_density` and `pgstattuple` for `free_space`).
 
 Of course, for different kinds of queries and data, the picture could be different. And in some circumstances, I might want to choose the covering or 2-column index -- this could happen if I needed better `SELECT` speed and cared about `UPDATE`s less.
 
 ## Lessons learned
 
 - The key lesson: for B-tree and other non-summarizing indexes, if we include a column in an index definition, `UPDATE`s changing values in that column cannot be HOT anymore, and this may make `UPDATE`s significantly slower. (Note: starting in PostgreSQL 16, summarizing indexes such as BRIN no longer block HOT updates when only BRIN-indexed columns change.) Most (~97%) of the `UPDATE`s changing `price` were HOT for the case with 1-column index on `owner_id` and, of course, for the case without an additional index defined. But once `price` becomes a part of the B-tree index definition, all updates lose their "HOTness". And this is very noticeable: the TPS value drops from ~48k to ~28-30k -- so we have ~40% degradation. The level of degradation depends on how big is the difference between HOT and regular `UPDATE`s: the more indexes we have on the table, the bigger this difference can be.
-- One might easily expect this effect to happen (though it's still easy to forget about it) when using a column in multicolumn or covering indexes. But partial indexes demonstrate this behavior too and this may be very surprising. If we put a column definition in the `WHERE` clause of `CREATE INDEX`, `UPDATE`s changing values in that column lose HOT eligibility for that B-tree index. This can increase write work, but does not guarantee slower updates: updates that already lacked space on the original heap page had no HOT benefit to lose. Measure the initial HOT fraction and update throughput before and after adding the index. Optimizing `SELECT`s using a partial index and not checking the behavior of the `UPDATE` queries would break the "Primum non nocere" rule.
+- One might easily expect this effect to happen (though it's still easy to forget about it) when using a column in multicolumn or covering indexes. But partial indexes demonstrate this behavior too and this may be very surprising. If we put a column definition in the `WHERE` clause of `CREATE INDEX`, `UPDATE`s changing values in that column cannot be HOT anymore. Postgres decides this once for the whole `UPDATE`, so all other indexes on the table get new entries too. This can increase write work, but does not guarantee slower updates: updates that already lacked space on the original heap page had no HOT benefit to lose. Measure the initial HOT fraction and update throughput before and after adding the index. Optimizing `SELECT`s using a partial index and not checking the behavior of the `UPDATE` queries would break the "Primum non nocere" rule.
 - It is well-known that any new index adds maintenance work to `INSERT`s and non-HOT `UPDATE`s (ordinary `DELETE`s leave index entries in place for `VACUUM` to clean up later, so measure `DELETE` latency and `VACUUM` work separately) -- and that normal overhead is usually much smaller than losing HOT updates (in fact, without any additional index, we had even slightly lower TPS for the `UPDATE` queries than for the case with 1-column index: 46k vs. 48k).
-- The covering index was larger than the 2-column index in the original 2021 run: 30 MiB vs. 21 MiB. This article does not record the exact PostgreSQL server version used for that size check (the original run output is in the linked GitLab snippet). On PostgreSQL 13 and later (including PostgreSQL 17, 18, and 19), [B-tree deduplication](https://www.postgresql.org/docs/13/btree-implementation.html#BTREE-DEDUPLICATION) is not implemented for covering indexes with `INCLUDE`, which makes a covering index larger when key values repeat. If PostgreSQL 11 or 12 produced those sizes, deduplication cannot explain the difference, though sizes can still differ because `INCLUDE` truncates non-key columns from upper B-tree pivot tuples. Always record `SELECT version()` and measure both designs on your target PostgreSQL version.
+- The covering index turned out to be significantly bigger than the 2-column one: 30 MiB vs. 21 MiB (PostgreSQL 14.0). This is because B-tree deduplication, added in Postgres 13, [is not implemented for indexes with `INCLUDE`](https://www.postgresql.org/docs/14/btree-implementation.html#BTREE-DEDUPLICATION). In our table, 40% of the rows have unknown price, so the 2-column index has many identical `(owner_id, NULL)` entries, and Postgres merges them. I checked this again on Postgres 18.7 with the same data distribution, and got 21 MiB for the 2-column index and 30 MiB for the covering one. With `deduplicate_items = off`, the 2-column index is 30 MiB too, so don't expect this difference on Postgres 11 and 12.
 
 You might have additional interesting thoughts. I would love to hear them! Ping me in Twitter to discuss it: [@samokhvalov](https://twitter.com/samokhvalov).
 
