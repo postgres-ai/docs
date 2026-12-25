@@ -1,3 +1,4 @@
 ci_access:
   projects:
     - id: postgres-ai/docs
+      protected_branches_only: true
