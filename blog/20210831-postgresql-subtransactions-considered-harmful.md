@@ -34,6 +34,21 @@ This article discusses what subtransactions are, how to create them, and how wid
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-25">2026-12-25</time>: Public benchmark records for Problems 2 and 4</summary>
+
+On December 19 we wrote in Problem 4 that the full `postgresql.conf` was not archived. That was wrong. The settings are public in the playbook repository, and they include `wal_level = logical`. We added them, and we added the full environment and the raw data for the Problem 2 benchmark.
+
+We also clarified four points:
+- the long transaction on the primary needs an assigned XID,
+- PostgreSQL 17+ rounds the automatic `subtransaction_buffers` value down to a multiple of 16 blocks,
+- PostgreSQL 16+ has a function that shows subtransaction overflow for each backend,
+- `perf top` shows shares of CPU samples and does not count calls.
+
+No benchmarks were rerun.
+
+</details>
+
+<details>
 <summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: FOR UPDATE serialization, subtransaction prerequisites, and benchmark environment</summary>
 
 Fixed the `SELECT .. FOR UPDATE` description in Problem 3: plain `FOR UPDATE` waits on conflicting row locks and serializes workers competing for the same rows rather than guaranteeing high throughput (queue consumers use `SKIP LOCKED` when they can tolerate an inconsistent view). Front-loaded the safety prerequisites in Problem 2's verdict (verify XID assignment, atomicity, rollback, and retry semantics before splitting transactions or removing savepoints) and marked the superseded 2021 excerpt in the 2026-12-08 correction block as historical text. Structured the historical August 2021 benchmark environment details (compute, storage disclosure, OS, PostgreSQL 14beta3, dataset, and configuration) for Problems 2 and 4, and added PostgreSQL 17/18/19 notes on `subtransaction_buffers` and SLRU bank locking.
@@ -340,7 +355,20 @@ There is a per-session threshold for the number of non-aborted subtransactions w
 
 This problem is covered well by Laurenz Albe from Cybertec in his blog post ["PostgreSQL Subtransactions and performance"](https://www.cybertec-postgresql.com/en/subtransactions-and-performance-in-postgresql/).
 
-We reproduced those benchmarks in this GitLab issue, documenting them in detail: https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/20. Note that the chart and `RELEASE SAVEPOINT` observations below are historical August 2021 results; their exact host hardware, storage, PostgreSQL minor version, and `postgresql.conf` settings are recorded in Issue #20 and were not rerun here. To measure the overflow penalty on PostgreSQL 17, 18, or 19, run the `pgbench` scripts from Issue #20 on an isolated test host and record CPU, RAM, storage, PostgreSQL version, and `postgresql.conf` settings.
+We reproduced those benchmarks in this GitLab issue, documenting them in detail: https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/20.
+
+**Historical benchmark environment (August 2021, not rerun):**
+- **Compute:** AWS EC2 `i3en.2xlarge` (8 vCPU, 64 GiB RAM). `pgbench` ran on the same host.
+- **Storage:** EBS root volume. PostgreSQL was installed from packages into the default data directory, and the setup steps show no extra mount. The EBS volume type is not recorded.
+- **OS & PostgreSQL:** Ubuntu 20.04. The chart below (40 to 80 savepoints) and the matching series with `RELEASE SAVEPOINT` ran on PostgreSQL 12.8. The earlier series (0 to 100 savepoints) ran on PostgreSQL 13.3. `pgbench` came from the same PostgreSQL packages.
+- **Configuration:** package defaults. The PostgreSQL 12.8 runs also had `shared_preload_libraries = pg_stat_statements,pg_stat_kcache,pg_wait_sampling`.
+- **Dataset:** unlogged table `contend` with 10,000 rows and `fillfactor = 50`.
+- **Workload:** `pgbench -n -c6 -T60 -P10`, one 60-second run for each number of savepoints. Each transaction runs 100 pairs of `SELECT` and `UPDATE`.
+- **Raw data:** `pgbench` logs, SQL files, and wait event profiles for all 41 points, [without `RELEASE`](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/uploads/cb318910fd4e746d6dc99431ca9d659e/test-cybertec-modified-40-80-detailed-savepoints.tar.bz2) and [with `RELEASE`](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/uploads/9c32cf739f5bedf58dcf3fdf9a0c0b58/test-cybertec-modified-40-80-detailed-savepoints-with-releases.tar.bz2).
+
+The drop is right at the threshold: 212.8 TPS with 64 savepoints and 161.6 TPS with 65, which is 24% lower. With `RELEASE SAVEPOINT`, TPS stayed the same (184.6 and 185.4), but WAL generation and disk I/O went up.
+
+To measure this on PostgreSQL 17, 18, or 19, run the scripts from Issue #20 on an isolated test host, and record the same details.
 
 In the same GitLab issue, you can find the following additional information:
 
@@ -412,7 +440,7 @@ The key aspects in this case are:
 
 - On the primary:
   - Subtransactions are used (even rare use of them is enough), issuing UPDATEs to some records (DELETEs may be a problem too, though this needs double-checking)
-  - There is an ongoing long-running transaction; the exact meaning of "long" here depends on the XID growth in the system: say, if you have 1k TPS incrementing XID, the problem might occur after dozens of seconds, so "long" = "dozens of seconds long", and if you have 10k TPS, "long" might mean just "a few seconds long". So in some systems, just a regular slow query may become such an offending transaction
+  - There is an ongoing long-running transaction; the exact meaning of "long" here depends on the XID growth in the system: say, if you have 1k TPS incrementing XID, the problem might occur after dozens of seconds, so "long" = "dozens of seconds long", and if you have 10k TPS, "long" might mean just "a few seconds long". So in some systems, just a regular slow query may become such an offending transaction. The transaction must have an assigned XID (it wrote something or called `txid_current()`), so check `backend_xid` in `pg_stat_activity`. In our tests, a long `ANALYZE` or `VACUUM` that had only `backend_xmin` did not cause the problem
 - On standbys: SELECTs dealing with the same tuples there were changed by those recent transactions with subtransactions
 
 The problem was analyzed and reproduced in this GitLab issue: https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/21. Here I provide a brief summary for those who don't have time to read through all the attempts presented in the GitLab issue.
@@ -424,12 +452,12 @@ To reproduce the problem, we need at least two PostgreSQL servers working as pri
 - **Storage:** AWS EBS volumes provisioned by the test `postgresql_cluster` setup (the exact EBS volume type and IOPS were not recorded in the original 2021 write-up; during the incident, `pg_subtrans` lookups stay in the OS page cache and the bottleneck is CPU/LWLock contention on `SubtransSLRU`, not disk I/O).
 - **OS & PostgreSQL:** Ubuntu 20.04 with PostgreSQL 14beta3, installed using [a forked and adjusted postgresql_cluster](https://github.com/postgres-ai/postgresql_cluster/pull/1) (maintained by [Vitaliy Kukharik](https://twitter.com/VKukharik) to automate PostgreSQL + Patroni deployments).
 - **Dataset:** Standard `pgbench` database with scale factor 1 (`-s 1`, 100,000 rows in `pgbench_accounts`; workloads target `aid` 1..10,000).
-- **Configuration:** `postgresql_cluster` defaults for `c5a.4xlarge` (the full `postgresql.conf` dump from 2021 was not archived in this post; see GitLab Issue #21 and the linked Netdata snapshots). Reproducing the three-savepoint path below requires `wal_level = logical` on the primary.
+- **Configuration:** all settings are in the playbook file [`vars/main.yml`](https://github.com/postgres-ai/postgresql_cluster/blob/d8ae93eaa275506f461ccf2b9c2c362a874db620/vars/main.yml) (the link shows the version from August 20, 2021, one week before the final run). The main ones: `wal_level = logical`, `shared_buffers = 20GB`, `max_connections = 300`, `work_mem = 128MB`, `max_wal_size = 4GB`, `checkpoint_timeout = 30min`, `synchronous_commit = on`, `max_standby_streaming_delay = 1800s`, and `shared_preload_libraries = pg_stat_statements,pg_wait_sampling`. The setup notes in Issue #21 have one manual change in this file: the PostgreSQL major version, from 13 to 14. The three-savepoint path below needs `wal_level = logical` on the primary.
 - **Observability:** `perf`, [pgCenter](https://pgcenter.org) by [Alexey Lesovsky](https://github.com/lesovsky), [pg_wait_sampling](https://github.com/postgrespro/pg_wait_sampling) (from [the official PGDG Apt repository](https://wiki.postgresql.org/wiki/Apt)), and [Netdata](https://www.netdata.cloud/).
 
-**PostgreSQL 17, 18, and 19 note:** PostgreSQL 17 introduced configurable [`subtransaction_buffers`](https://www.postgresql.org/docs/17/runtime-config-resource.html#GUC-SUBTRANSACTION-BUFFERS) (default `0` auto-sizes to `shared_buffers / 512`, clamped to 16..1,024 blocks) and SLRU bank locking, which raise the overflow threshold and reduce LWLock contention compared to PostgreSQL 14's fixed 32-buffer single-lock Subtrans SLRU. The underlying `suboverflowed` standby lookup path still exists in PostgreSQL 17, 18, and 19, so exhausting `subtransaction_buffers` under heavy subtransaction + long-transaction load can still degrade standby performance; measure on your target major version.
+**PostgreSQL 17, 18, and 19 note:** PostgreSQL 17 introduced configurable [`subtransaction_buffers`](https://www.postgresql.org/docs/17/runtime-config-resource.html#GUC-SUBTRANSACTION-BUFFERS) (default `0` auto-sizes to `shared_buffers / 512`, rounded down to a multiple of 16 and clamped to 16..1,024 blocks) and SLRU bank locking, which raise the overflow threshold and reduce LWLock contention compared to PostgreSQL 14's fixed 32-buffer single-lock Subtrans SLRU. The underlying `suboverflowed` standby lookup path still exists in PostgreSQL 17, 18, and 19, so exhausting `subtransaction_buffers` under heavy subtransaction + long-transaction load can still degrade standby performance; measure on your target major version.
 
-**Reproduction prerequisite (PostgreSQL 14beta3):** use isolated primary/standby test instances, not a production service. Record `SHOW wal_level`, `SHOW shared_buffers`, and (on PostgreSQL 17+) `SHOW subtransaction_buffers` on the primary and standby. The three-child workload below needs the logical-WAL assignment path (`wal_level = logical`, configured before starting the test instance) for the mechanism described here: it can emit an assignment record before 64 child XIDs when the top-level XID has not yet been logged. Under default `wal_level = replica`, three children alone do not meet the 64-unreported-child threshold. Verify `XLOG_XACT_ASSIGNMENT` records and their replay before attributing a slowdown to this path; replay can advance `lastOverflowedXid` only when the replayed maximum XID is newer. See PostgreSQL 14beta3 [`AssignTransactionId`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/access/transam/xact.c) and [`ProcArrayApplyXidAssignment`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/storage/ipc/procarray.c). This clarifies the mechanism, not proof that the historical run used a particular unrecorded setting; its configuration and performance have not been remeasured here.
+**Reproduction prerequisite (PostgreSQL 14beta3):** use isolated primary/standby test instances, not a production service. Record `SHOW wal_level`, `SHOW shared_buffers`, and (on PostgreSQL 17+) `SHOW subtransaction_buffers` on the primary and standby. The three-child workload below needs the logical-WAL assignment path (`wal_level = logical`, configured before starting the test instance) for the mechanism described here: it can emit an assignment record before 64 child XIDs when the top-level XID has not yet been logged. Under default `wal_level = replica`, three children alone do not meet the 64-unreported-child threshold. Verify `XLOG_XACT_ASSIGNMENT` records and their replay before attributing a slowdown to this path; replay can advance `lastOverflowedXid` only when the replayed maximum XID is newer. See PostgreSQL 14beta3 [`AssignTransactionId`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/access/transam/xact.c) and [`ProcArrayApplyXidAssignment`](https://github.com/postgres/postgres/blob/REL_14_BETA3/src/backend/storage/ipc/procarray.c). The playbook for the historical run sets `wal_level = logical`, so that run had this path available. We did not remeasure anything here.
 
 On the primary, I run two types of workload:
 
@@ -516,7 +544,7 @@ The following symptoms were observed:
 
   (profiles collected using pg_wait_sampling)
 
-- `perf top` shows a significantly increased number of `LWLockAttemptLock`, `LWLockRelease`, and `LWLockWaitListLock` calls:
+- `perf top` shows larger CPU shares for `LWLockRelease` (0.42% to 1.62%) and `LWLockAttemptLock` (1.16% to 1.58%), and `LWLockWaitListLock` appears in the list (these are shares of samples, `perf top` does not count calls):
 
   ```
   When primary has a long-running tx:           Without long-running tx:
@@ -558,7 +586,7 @@ What's happening here? The workload on the primary issues UPDATEs in transaction
 #define NUM_SUBTRANS_BUFFERS	32
 ```
 
-For the historical PostgreSQL 14beta3 build, the default buffer size is 8 [KiB](https://en.wikipedia.org/wiki/Byte#Multiple-byte_units), and each XID is 4 bytes, so this gives us `32 * 8 * 1024 / 4 = 65536`. This fixed 32-page sizing is not universal: PostgreSQL 17 introduces [`subtransaction_buffers`](https://www.postgresql.org/docs/17/runtime-config-resource.html#GUC-SUBTRANSACTION-BUFFERS). Its automatic size is `shared_buffers / 512`, bounded to 16–1,024 blocks. Check `SHOW subtransaction_buffers` and `SHOW block_size` on PostgreSQL 17+ before estimating capacity; this shared SLRU is separate from the 64-entry per-backend subxid cache. The mechanism of filling the Subtrans SLRU can be found in [`subtrans.c`](https://github.com/postgres/postgres/blob/a00c138b78521b9bc68b480490a8d601ecdeb816/src/backend/access/transam/subtrans.c#L51-L55):
+For the historical PostgreSQL 14beta3 build, the default buffer size is 8 [KiB](https://en.wikipedia.org/wiki/Byte#Multiple-byte_units), and each XID is 4 bytes, so this gives us `32 * 8 * 1024 / 4 = 65536`. This fixed 32-page sizing is not universal: PostgreSQL 17 introduces [`subtransaction_buffers`](https://www.postgresql.org/docs/17/runtime-config-resource.html#GUC-SUBTRANSACTION-BUFFERS). Its automatic size is `shared_buffers / 512`, rounded down to a multiple of 16 and bounded to 16–1,024 blocks. Check `SHOW subtransaction_buffers` and `SHOW block_size` on PostgreSQL 17+ before estimating capacity; this shared SLRU is separate from the 64-entry per-backend subxid cache. The mechanism of filling the Subtrans SLRU can be found in [`subtrans.c`](https://github.com/postgres/postgres/blob/a00c138b78521b9bc68b480490a8d601ecdeb816/src/backend/access/transam/subtrans.c#L51-L55):
 
 ```C
 /* We need four bytes per xact */
@@ -674,7 +702,7 @@ It is recommended to learn if subtransactions are used in your systems. If they 
 
 If you suspect that problems related to subtransactions may hit you:
 
-- consider adding logging and/or monitoring events for all cases when subtransactions are used; this needs to be done on the application side because Postgres, at least as of version 14beta3 (mid-2021), does not provide observability tooling related to subtransactions yet;
+- consider adding logging and/or monitoring events for all cases when subtransactions are used; this needs to be done on the application side because Postgres, at least as of version 14beta3 (mid-2021), does not provide observability tooling related to subtransactions yet (PostgreSQL 16 and newer have `pg_stat_get_backend_subxact()`, which shows the number of cached subtransactions and the overflow flag for each backend);
 - prepare a mitigation plan – which, depending on the nature of the problem, may include the complete elimination of subtransactions
 
 ### Recommendation 3: experiment to predict and prevent failures

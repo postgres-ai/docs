@@ -32,6 +32,17 @@ In this blog post, we discuss some details of how the bot is implemented, what i
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-25">2026-12-25</time>: Public records for the January 2024 benchmarks</summary>
+
+On December 19 we wrote that the machine types, OS, PostgreSQL minor version, settings, scale factor, client counts, and duration of these benchmarks were missing. That was wrong. They are in public GitLab issues and CI job logs. The provenance section now has them, with TPS numbers and links.
+
+We also added results from February 2024: `pg_stat_statements` has a large overhead on a 360-vCPU AMD machine too, so the problem is not specific to Intel. And we replaced "does not have this overhead" for `pg_stat_kcache` 2.2.3 with the measured numbers.
+
+No benchmark was rerun.
+
+</details>
+
+<details>
 <summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Benchmark provenance and reproducible pgbench harness</summary>
 
 Added an explicit provenance and reproducibility note inside the "1 million database experiments" section detailing what data is missing from this January 2024 announcement (expired GitLab job artifacts, exact GCP machine types, kernel and OS versions, exact PostgreSQL 16 minor build, `postgresql.conf` settings, `pgbench` scale factor and client/thread counts, run duration, and repeated-run variance). Added a self-contained `pgbench` protocol so readers can test `pg_stat_statements` contention on PostgreSQL 16, 17, 18, or 19 in their own environment.
@@ -214,7 +225,7 @@ One of the very first results obtained was achieving 2 million TPS on a single P
 
 When working on this, chatting with the bot, we have obtained 2 interesting findings:
 
-First, we needed to remove extension pg_stat_kcache, which provides physical-level metrics (CPU, disk IO) for query analysis. The extension maintainers quickly reacted to this finding with a fix -- version 2.2.3 does not have this overhead. Of course, we asked the bot to test it again:
+First, we needed to remove extension pg_stat_kcache, which provides physical-level metrics (CPU, disk IO) for query analysis. The extension maintainers quickly reacted to this finding with a fix, which was released in version 2.2.3. With 200 clients, TPS went from 349,642 to 995,952 with the patch. Of course, we asked the bot to test it again:
 
 <div style={{textAlign: 'center'}}>
   <blockquote class="twitter-tweet"><p lang="en" dir="ltr">🪄 Magic continues with <a href="https://twitter.com/postgres_ai?ref_src=twsrc%5Etfw">@postgres_ai</a> :<br/><br/>- <a href="https://twitter.com/Adrien_nayrat?ref_src=twsrc%5Etfw">@Adrien_nayrat</a> raises the question about pg_stat_kcache overhead<br/>- <a href="https://twitter.com/VKukharik?ref_src=twsrc%5Etfw">@VKukharik</a> shares details in <a href="https://t.co/YC3FmCiDqZ">{"https://t.co/YC3FmCiDqZ"}</a><br/>- <a href="https://twitter.com/rjuju123?ref_src=twsrc%5Etfw">@rjuju123</a> issues a fix in a few hours<br/>- <a href="https://twitter.com/VKukharik?ref_src=twsrc%5Etfw">@VKukharik</a> and <a href="https://twitter.com/postgres_ai?ref_src=twsrc%5Etfw">@postgres_ai</a> test with patch, success!<br/><br/>I explored the patch… <a href="https://t.co/dJyI2e4zPY">{"https://t.co/dJyI2e4zPY"}</a> <a href="https://t.co/TQaIvYUUBY">pic.twitter.com/TQaIvYUUBY</a></p>&mdash; Nikolay Samokhvalov (@samokhvalov) <a href="https://twitter.com/samokhvalov/status/1748424687808610633?ref_src=twsrc%5Etfw">January 19, 2024</a></blockquote>
@@ -238,11 +249,47 @@ The second issue is related to `pg_stat_statements`, standard de facto tool for 
   </a>
 </p>
 
-As we can see, on Intel, a lot of time is spent on `s_lock`. This issue needs further investigation and discussion; I briefly discussed it with several Postgres contributors, and two of them independently expressed an idea to implement sampling for `pg_stat_statements`.
+As we can see, on Intel, a lot of time is spent on `s_lock`. (Update: one month later, we saw a large overhead on AMD too, with more vCPUs. On `c3d-standard-360` with 400 clients, TPS went from 2,297,697 to 921,181 with `pg_stat_statements`, see [Issue 53](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/53).) This issue needs further investigation and discussion; I briefly discussed it with several Postgres contributors, and two of them independently expressed an idea to implement sampling for `pg_stat_statements`.
 
 ### Experiment provenance and how to reproduce
 
-The January 2024 results above (2 million TPS on a 360-vCPU 4th-gen AMD EPYC VM in GCP, the `pg_stat_kcache` finding, and the Intel Sapphire Rapids vs. AMD EPYC `pg_stat_statements` comparison) are historical exploratory observations, not a self-contained reproducible benchmark. The linked GitLab job artifacts have expired, and this post does not retain the exact GCP machine types, OS and kernel builds, exact PostgreSQL 16 minor version, `postgresql.conf` parameters, `pgbench` scale factor (`-s`), client and thread counts (`-c`/`-j`), run duration, or multi-run variance.
+These are exploratory benchmarks from January 2024. The CI artifacts have expired, but the job logs are public, and they have the exact commands and the `pgbench` output. In all tests, `pgbench` ran on the same VM as Postgres, with one run for each client count, and TPS is what `pgbench` reported without the initial connection time.
+
+**1. 2 million TPS** ([job log](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/jobs/5950662698), [chat](https://postgres.ai/chats/018d1878-a9bd-7734-95bb-f3ef73cdb077), January 17, 2024)
+- **VM:** `c3d-standard-360` (360 vCPU, AMD EPYC 9B14, 1,440 GB RAM), 100 GB persistent disk, Ubuntu 22.04, kernel 6.2.0-1019-gcp.
+- **PostgreSQL:** 16.1, `pgbench` 16.1.
+- **Settings:** defaults of the [`postgresql_cluster` playbook](https://github.com/vitabaks/postgresql_cluster/blob/4d383deccfb59df3118aa73927fa85d246d8d835/vars/main.yml): `shared_buffers` = 25% of RAM, `max_connections = 500`, `huge_pages = try`, `jit = off`. Preloaded: `pg_wait_sampling`.
+- **Data:** `pgbench -i -s 100`.
+- **Workload:** `pgbench -c $c -j $c -S -T 300`.
+
+| Clients | 1 | 50 | 100 | 150 | 200 | 250 | 300 | 350 | 400 | 450 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| TPS | 12,609 | 658,606 | 1,106,582 | 1,215,021 | 1,265,285 | 1,581,914 | 1,872,156 | **2,180,922** | 2,124,461 | 2,081,144 |
+
+A [10-minute series](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/jobs/5913883227) on the same machine type six days earlier had its peak at 350 clients too: 2,514,577 TPS.
+
+**2. `pg_stat_kcache` before and after the patch** ([job log](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/jobs/5969127910), January 19, 2024)
+- Same machine type, OS, PostgreSQL version, playbook, and scale factor, with a 1,000 GB persistent disk. Preloaded: `pg_stat_statements`, `auto_explain`, `pg_stat_kcache`, `pg_wait_sampling`.
+- **Workload:** `pgbench -S -P 10 -T 600 -c 200 -j 200`.
+- **Result:** 349,642 TPS before the patch and 995,952 TPS after it.
+- The [report for the maintainers](https://github.com/powa-team/pg_stat_kcache/issues/41) has an archive with full settings, logs, and wait event profiles from an earlier run.
+
+**3. `pg_stat_statements` on Intel and AMD** ([Issue 52](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/52), January 2024)
+- **VMs:** `c3-standard-176` (176 vCPU, Intel Xeon Platinum 8481C, 704 GB RAM) and `c3d-standard-180` (180 vCPU, AMD EPYC 9B14, 720 GB RAM), 10 TB SSD persistent disk, Ubuntu 22.04.
+- **PostgreSQL:** 16 from the official repository (16.1 was the current minor version).
+- **Settings:** `shared_buffers = 128GB`, `max_connections = 2000`, the rest is default.
+- **Data:** `pgbench -i -s 1000`.
+- **Workload:** `pgbench -j $c -c $c -S -T120 -n -P10`, 1 to 600 clients.
+- **Result:** the TPS chart, FlameGraphs, and `perf stat` output are in the issue.
+
+In February 2024, we ran a similar test with 10-minute runs, scale factor 1000, and PostgreSQL 16.1 ([Issue 53](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/53)):
+
+| Machine | Clients | TPS without `pg_stat_statements` | TPS with it | Change |
+|---|---:|---:|---:|---:|
+| `c3-standard-176` ([log](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/jobs/6222513461)) | 200 | 1,406,538 | 335,246 | -76% |
+| `c3-standard-176` | 400 | 1,131,254 | 246,415 | -78% |
+| `c3d-standard-360` ([log](https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/jobs/6223580223)) | 200 | 1,364,291 | 976,031 | -28% |
+| `c3d-standard-360` | 400 | 2,297,697 | 921,181 | -60% |
 
 To test `pg_stat_statements` spinlock contention on your own hardware with PostgreSQL 16, 17, 18, or 19:
 
@@ -252,13 +299,16 @@ lscpu && uname -a
 psql -d test -c "select version();"
 psql -d test -c "select name, setting, unit from pg_settings where source <> 'default' order by name;"
 
-# 2. Initialize a pgbench dataset sized to fit in shared_buffers
-pgbench -i -s 100 test
+# 2. Initialize the pgbench dataset (about 15 GB, it must fit in shared_buffers)
+pgbench -i -s 1000 test
 
 # 3. Run repeated SELECT-only simple-protocol trials (matching the non-prepared workload)
 # Compare shared_preload_libraries = '' against shared_preload_libraries = 'pg_stat_statements'
+# The contention needs many active backends, so use at least as many clients as vCPUs
+# (max_connections must be higher than this number)
+c=$(nproc)
 for run in 1 2 3; do
-  pgbench -S -c 64 -j 16 -T 60 -r test
+  pgbench -S -n -c "$c" -j "$c" -T 120 -P 10 test
 done
 ```
 

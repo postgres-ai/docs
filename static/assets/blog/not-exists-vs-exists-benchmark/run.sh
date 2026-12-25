@@ -3,7 +3,7 @@
 #
 # Full reproducible script. Tested on PG18, CCX33 (8 vCPU, 32 GiB), Hetzner NBG1.
 # Results: https://gitlab.com/postgres-ai/postgresql-consulting/tests-and-benchmarks/-/issues/74
-# Blog post: https://postgres.ai/blog/20260306-not-exists-vs-exists-partial-index
+# Blog post: https://postgres.ai/blog/20260311-not-exists-vs-exists-partial-index
 #
 # Usage:
 #   sudo bash run.sh

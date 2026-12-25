@@ -36,6 +36,15 @@ Here it is: in PostgreSQL 17 and earlier, `EXPLAIN ANALYZE` has the `BUFFERS` op
 <aside className="article-corrections" aria-label="Article corrections">
 
 <details open>
+<summary>Corrections on <time dateTime="2026-12-25">2026-12-25</time>: PostgreSQL version of the examples</summary>
+
+On December 19 we wrote that the example plans came from PostgreSQL 13. That was wrong. The `VACUUM VERBOSE` output in this post has the PostgreSQL 14 wording (`table "t2": found ...`), which PostgreSQL 13 and 15 do not print.
+
+No benchmark was rerun.
+
+</details>
+
+<details>
 <summary>Corrections on <time dateTime="2026-12-19">2026-12-19</time>: Historical environment disclosure and reproducible setup</summary>
 
 Added an environment-and-reproducibility section before the SQL examples stating that the January 2022 plans came from PostgreSQL 13 with default 8 KiB blocks on an unrecorded local machine (without archived CPU, RAM, storage, OS, `postgresql.conf`, random seed, or multi-run variance). Added a reproducible setup checklist for PostgreSQL 17, 18, and 19, including `setseed()` and the PostgreSQL 18 `EXPLAIN (ANALYZE, BUFFERS OFF)` note.
@@ -195,13 +204,13 @@ Further, we will consider several examples of `EXPLAIN (ANALYZE)` plans and disc
 
 ### Environment and reproducibility
 
-The `EXPLAIN` plans, `VACUUM VERBOSE` output, and timing ratios below are historical single-machine teaching examples captured in January 2022 on PostgreSQL 13 (default `block_size = 8192`). The original host hardware (CPU, RAM, storage, OS), non-default `postgresql.conf` settings (`shared_buffers`, `work_mem`, `max_parallel_workers_per_gather`, `effective_cache_size`, `random_page_cost`), random seed, and repeated-run variance were not recorded at publication time. Treat the exact millisecond timings and speedup ratios (`~150x`, `~4x`, `~700x`) as illustrations of how `BUFFERS` reveals logical I/O work, not as a cross-machine performance baseline.
+The `EXPLAIN` plans, `VACUUM VERBOSE` output, and timing ratios below are historical single-machine teaching examples for this January 2022 post, captured on PostgreSQL 14 (default `block_size = 8192`). We know the major version from the `VACUUM VERBOSE` output below: PostgreSQL 13 and 15 use a different wording. The minor version was not recorded. The original host hardware (CPU, RAM, storage, OS), non-default `postgresql.conf` settings (`shared_buffers`, `work_mem`, `max_parallel_workers_per_gather`, `effective_cache_size`, `random_page_cost`), random seed, and repeated-run variance were not recorded at publication time. Treat the exact millisecond timings and speedup ratios (`~150x`, `~4x`, `~700x`) as illustrations of how `BUFFERS` reveals logical I/O work, not as a cross-machine performance baseline.
 
 To reproduce these examples cleanly on PostgreSQL 17, 18, or 19:
 - Record host CPU, RAM, storage, OS, `SELECT version();`, and non-default `pg_settings`.
 - Run `SELECT setseed(0.5);` before creating `t1` so the random `num` distribution is deterministic.
 - Warm up caches and run each query several times to check timing variance.
-- On PostgreSQL 18 and 19, `EXPLAIN ANALYZE` enables `BUFFERS` by default, so use `EXPLAIN (ANALYZE, BUFFERS OFF)` to reproduce the no-`BUFFERS` comparison plans. Note also that `pg_current_xact_id()` is the 64-bit equivalent of `txid_current()`, and `VACUUM VERBOSE` output wording differs on PostgreSQL 14 through 19 while the underlying xmin-horizon tuple retention behavior remains the same.
+- On PostgreSQL 18 and 19, `EXPLAIN ANALYZE` enables `BUFFERS` by default, so use `EXPLAIN (ANALYZE, BUFFERS OFF)` to reproduce the no-`BUFFERS` comparison plans. Note also that `pg_current_xact_id()` is the 64-bit equivalent of `txid_current()`, and `VACUUM VERBOSE` output wording differs on PostgreSQL 15 through 19 while the underlying xmin-horizon tuple retention behavior remains the same.
 
 ### 1) Seeing the IO work done
 Let's consider a simple example – two tables, each has 2 `bigint` columns, `id` (sequential) and `num` (random), with exactly the same content; the second table has an index on `num` while the first one doesn't have it:

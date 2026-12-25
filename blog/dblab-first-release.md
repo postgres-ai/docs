@@ -21,13 +21,13 @@ import { nik } from '@site/src/config/authors'
 
 _Update: see **[the discussion on Hacker News](https://news.ycombinator.com/item?id=22258806)**!_
 
-Database Lab Engine helps you build non-production environments for projects that use multi-terabyte Postgres databases. Initially obtained using standard "thick" copying (such as `pg_basebackup`, restoration from a physical archive, or logical dump/restore), the Postgres data directory then gets cloned on request in a couple of seconds. Developers, DBAs, and QA engineers can quickly get independent copies for testing and verification. Note an important difference between initialization modes: physical backups (`pg_basebackup` / archive restore) preserve production bloat, index layout, and planner statistics, whereas logical `pg_dump`/restore omits planner statistics and rebuilds tables and indexes without production bloat (so use a physical copy when investigating bloat or index layout, and always run `ANALYZE` after a logical restore before comparing plans).
+Database Lab Engine helps you build non-production environments for projects that use multi-terabyte Postgres databases. Initially obtained using standard "thick" copying (such as `pg_basebackup`, restoration from a physical archive, or logical dump/restore), the Postgres data directory then gets cloned on request in a couple of seconds. Developers, DBAs, and QA engineers can quickly get independent copies for testing and verification. Note an important difference between initialization modes: physical backups (`pg_basebackup` / archive restore) preserve production bloat, index layout, and planner statistics (with two exceptions: [unlogged tables](https://www.postgresql.org/docs/12/sql-createtable.html) are empty in the copy, and on Postgres 9.6, hash indexes need `REINDEX`, because [they were not WAL-logged](https://www.postgresql.org/docs/9.6/indexes-types.html) before Postgres 10), whereas logical `pg_dump`/restore omits planner statistics and rebuilds tables and indexes without production bloat (so use a physical copy when investigating bloat or index layout, and always run `ANALYZE` after a logical restore before comparing plans).
 
 Database Lab Engine is open source, you can find the code, ongoing work, and the Issue tracker here: https://gitlab.com/postgres-ai/database-lab.
 
 Here is the list of some tasks that Database Lab Engine can help solve:
 
-1. Troubleshoot SQL queries and DML: with query planner settings matching production, you can run `EXPLAIN` or `EXPLAIN (ANALYZE, BUFFERS)` on `SELECT`, `INSERT`, `UPDATE`, and `DELETE`, and test `TRUNCATE` directly on a disposable clone (PostgreSQL's grammar rejects `EXPLAIN TRUNCATE`). Remember that `EXPLAIN ANALYZE` executes the statement and its side effects, and copy-on-write isolates local files only -- before testing writes, block outbound clone connections to production or redirect writable foreign servers (`postgres_fdw` / `dblink`) to test databases so writes cannot reach the production primary. See also: [Joe bot](/products/joe).
+1. Troubleshoot SQL queries and DML: with query planner settings matching production, you can run `EXPLAIN` or `EXPLAIN (ANALYZE, BUFFERS)` on `SELECT`, `INSERT`, `UPDATE`, and `DELETE`, and test `TRUNCATE` directly on a disposable clone (PostgreSQL's grammar rejects `EXPLAIN TRUNCATE`). Remember that `EXPLAIN ANALYZE` executes the statement and its side effects, and copy-on-write isolates local files only -- before testing writes, block outbound connections from clones to production on the network level, so writes cannot reach the production primary. Redirecting foreign servers to test databases is not enough: `dblink` also accepts a connection string directly, without any foreign server. See also: [Joe bot](/products/joe).
 1. Verify an index idea: it is easy to create an index and check if it helps optimize your queries.
 1. Check database migrations (DB schema changes) or massive data modifications and highlight potentially dangerous steps, to avoid performance degradation and downtime on production.
 
@@ -42,6 +42,15 @@ Database Lab can be installed either on a physical machine or a VM. Both on-prem
 <!--truncate-->
 
 <aside className="article-corrections" aria-label="Article corrections">
+<details>
+<summary>Corrections on <time dateTime="2026-12-25">2026-12-25</time>: limits of physical copies, and dblink</summary>
+
+- A physical copy does not preserve everything: unlogged tables are empty after recovery, and on Postgres 9.6, hash indexes need `REINDEX`.
+- Redirecting foreign servers does not stop all writes to production, because `dblink` accepts a connection string directly. Now the article recommends blocking outbound connections from clones to production.
+
+Verified against PostgreSQL 9.6 and 12 docs, and [`dblink.c`](https://github.com/postgres/postgres/blob/REL_12_1/contrib/dblink/dblink.c#L181-L205).
+
+</details>
 <details>
 <summary>3 corrections made on <time dateTime="2026-12-08">2026-12-08</time></summary>
 
@@ -94,7 +103,7 @@ Stated that testing `UPDATE`/`DELETE`/`INSERT` via `EXPLAIN (BUFFERS, ANALYZE)` 
 
 **+ Added**
 
-Added a safety caveat: `EXPLAIN ANALYZE` executes the statement and its side effects, and copy-on-write isolates local files only. Block clone connections to production or redirect writable foreign servers (`postgres_fdw` / `dblink`) to test databases before running write tests.
+Added a safety caveat: `EXPLAIN ANALYZE` executes the statement and its side effects, and copy-on-write isolates local files only. Block outbound clone connections to production before running write tests.
 
 </div>
 </div>
