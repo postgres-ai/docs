@@ -35,6 +35,8 @@ test('high-value GSC 404 redirects point to closest live equivalents (no homepag
     '/products/database-lab-engine': '/products/dblab_engine',
     '/pricing/table': '/pricing',
     '/products/checkup': '/docs/monitoring',
+    '/docs/monitoring/checkup': '/docs/monitoring',
+    '/docs/monitoring/quick-start': '/docs/monitoring/getting-started',
     '/docs/dblab-howtos/joe-bot/sql-optimization-history': '/blog/20261211-sql-optimization-history-pgprism',
     '/docs/how-to-guides/joe-bot/sql-optimization-history': '/blog/20261211-sql-optimization-history-pgprism',
     '/docs/database-lab/6_cli_reference': '/docs/reference-guides/dblab-client-cli-reference',

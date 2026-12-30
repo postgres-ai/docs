@@ -1,0 +1,1084 @@
+/* PostgresAI /auditor landing page.
+   One elevated artifact (the example audit run), quiet text bands around it.
+   Uniform 4-sided 1px neutral borders, 1px hairline dividers, zero one-sided
+   accent stripes, and full light/dark parity via html[data-theme='dark'].
+
+   The site root is 14px, so 1rem = 14px here. Font sizes below are written
+   as multiples of --au-px (one design pixel) and still follow the root. */
+
+.page {
+  --au-sans: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --au-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --au-px: calc(1rem / 14);
+
+  --au-paper: #ffffff;
+  --au-surface: #ffffff;
+  --au-sunken: #f5f5f6;
+  --au-border: #dedfe3;
+  --au-border-strong: #bfc1c7;
+  --au-divider: #e7e8eb;
+
+  --au-text: #17181a;
+  --au-muted: #4d5158;
+  --au-subtle: #696d75;
+
+  /* Brand orange carries dark ink (5.7:1). White on it is only 3:1. */
+  --au-accent: #ff6111;
+  --au-accent-hover: #f25405;
+  --au-on-accent: #1c0f06;
+  --au-link: #b33d08;
+  --au-link-hover: #8a2f05;
+
+  --au-pass: #187a34;
+  --au-pass-soft: rgba(24, 122, 52, 0.1);
+  --au-warn: #9a5b00;
+  --au-warn-soft: rgba(154, 91, 0, 0.13);
+  --au-risk: #c5281c;
+  --au-risk-soft: rgba(197, 40, 28, 0.09);
+  --au-hold: #4d5158;
+  --au-unit: #4d5158;
+
+  --au-lift: 0 1px 2px rgba(23, 24, 26, 0.05), 0 20px 44px -20px rgba(23, 24, 26, 0.24);
+
+  background: var(--au-paper);
+  color: var(--au-text);
+  font-family: var(--au-sans) !important;
+  font-size: calc(var(--au-px) * 16);
+  line-height: 1.6;
+}
+
+html[data-theme='dark'] .page {
+  --au-paper: #1b1b1d;
+  --au-surface: #232427;
+  --au-sunken: #161618;
+  --au-border: #37383d;
+  --au-border-strong: #55575e;
+  --au-divider: #2e2f33;
+
+  --au-text: #ededee;
+  --au-muted: #b3b6bc;
+  --au-subtle: #90939a;
+
+  --au-accent: #ff6111;
+  --au-accent-hover: #ff7a35;
+  --au-on-accent: #1c0f06;
+  --au-link: #ff8a4c;
+  --au-link-hover: #ffa878;
+
+  --au-pass: #56d364;
+  --au-pass-soft: rgba(86, 211, 100, 0.12);
+  --au-warn: #e3b341;
+  --au-warn-soft: rgba(227, 179, 65, 0.14);
+  --au-risk: #ff7b72;
+  --au-risk-soft: rgba(255, 123, 114, 0.13);
+  --au-hold: #90939a;
+  --au-unit: #b3b6bc;
+
+  --au-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+}
+
+/* Type roles. A site-wide rule forces the mono face on headings, paragraphs,
+   list items, and links with !important, so both roles are restated here. */
+.page h1,
+.page h2,
+.page h3,
+.page p,
+.page li {
+  font-family: var(--au-sans) !important;
+}
+
+.page a,
+.page button {
+  font-family: inherit !important;
+}
+
+.page code,
+.page pre,
+.page .title,
+.page .bandTitle,
+.page .ctaTitle,
+.page .status,
+.page .fileHead,
+.page .panelMeta,
+.page .tabStep,
+.page .axis,
+.page .laneName,
+.page .resultValue,
+.page .signature {
+  font-family: var(--au-mono) !important;
+  font-variant-ligatures: none;
+}
+
+.page code {
+  padding: 0.08em 0.32em;
+  border: 0;
+  border-radius: 4px;
+  background: var(--au-sunken);
+  color: var(--au-text);
+  font-size: 0.86em !important;
+  font-weight: 500;
+  vertical-align: baseline;
+}
+
+.page a:focus-visible,
+.page button:focus-visible {
+  outline: 2px solid var(--au-accent);
+  outline-offset: 2px;
+}
+
+/* Tabs and panels sit inside a clipped card, so their ring is drawn inset. */
+.page .tab:focus-visible,
+.page .panel:focus-visible {
+  outline: 2px solid var(--au-accent);
+  outline-offset: -3px;
+}
+
+.container {
+  max-width: 1168px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  column-gap: 64px;
+  row-gap: 40px;
+  align-items: start;
+  padding: 64px 0 72px;
+}
+
+.status {
+  width: fit-content;
+  margin: 0 0 20px;
+  padding: 4px 12px;
+  border: 1px solid var(--au-border-strong);
+  border-radius: 999px;
+  font-size: calc(var(--au-px) * 13);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--au-text);
+}
+
+.title {
+  margin: 0 0 24px;
+  font-size: clamp(calc(var(--au-px) * 40), calc(var(--au-px) * 22 + 4.6vw), calc(var(--au-px) * 62));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--au-text);
+}
+
+.titleLine {
+  display: block;
+}
+
+.subtitle {
+  margin: 0 0 14px;
+  max-width: 30ch;
+  font-size: calc(var(--au-px) * 21);
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--au-text);
+  text-wrap: balance;
+}
+
+.lead {
+  text-wrap: pretty;
+  margin: 0 0 30px;
+  max-width: 54ch;
+  font-size: calc(var(--au-px) * 16);
+  line-height: 1.65;
+  color: var(--au-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: calc(var(--au-px) * 15);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none !important;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.primaryBtn {
+  background: var(--au-accent);
+  border: 1px solid var(--au-accent);
+  color: var(--au-on-accent) !important;
+}
+
+.primaryBtn:hover {
+  background: var(--au-accent-hover);
+  border-color: var(--au-accent-hover);
+}
+
+.secondaryBtn {
+  background: var(--au-surface);
+  border: 1px solid var(--au-border-strong);
+  color: var(--au-text) !important;
+}
+
+.secondaryBtn:hover {
+  background: var(--au-sunken);
+  border-color: var(--au-text);
+}
+
+.heroNote {
+  text-wrap: pretty;
+  margin: 0;
+  max-width: 54ch;
+  font-size: calc(var(--au-px) * 14);
+  line-height: 1.5;
+  color: var(--au-subtle);
+}
+
+/* Example audit run. Bands sit on a 1px grid gap, so every divider inside
+   the card is the same neutral hairline as its outer border. */
+.trace {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  background: var(--au-border);
+  border: 1px solid var(--au-border);
+  border-radius: 10px;
+  box-shadow: var(--au-lift);
+  overflow: hidden;
+}
+
+.tabList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 13px 16px;
+  background: var(--au-sunken);
+  border: 0;
+  border-radius: 0;
+  color: var(--au-muted);
+  font-size: calc(var(--au-px) * 14);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.tab:hover {
+  background: var(--au-divider);
+  color: var(--au-text);
+}
+
+/* The selected step paints over the hairline below it and joins its panel. */
+.tab[aria-selected='true'] {
+  background: var(--au-surface);
+  box-shadow: 0 1px 0 var(--au-surface);
+  color: var(--au-text);
+  font-weight: 700;
+}
+
+.tabStep {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--au-border-strong);
+  border-radius: 50%;
+  font-size: calc(var(--au-px) * 11);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tab[aria-selected='true'] .tabStep {
+  background: var(--au-text);
+  border-color: var(--au-text);
+  color: var(--au-surface);
+}
+
+/* All three panels share one grid cell, so the card keeps the height of the
+   tallest panel at every width and nothing below it moves on tab change. */
+.panels {
+  display: grid;
+  min-width: 0;
+  background: var(--au-surface);
+}
+
+.panel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 20px 22px;
+  transition: opacity 160ms ease;
+}
+
+.panelHidden {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+.panelMeta {
+  margin: 0;
+  font-size: calc(var(--au-px) * 12);
+  line-height: 1.5;
+  color: var(--au-subtle);
+  overflow-wrap: anywhere;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: calc(var(--au-px) * 15);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--au-text);
+}
+
+/* Change diff */
+.file {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  background: var(--au-border);
+  border: 1px solid var(--au-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.fileHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--au-sunken);
+  font-size: calc(var(--au-px) * 12);
+  line-height: 1.5;
+  color: var(--au-muted);
+}
+
+.filePath {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fileStat {
+  flex: none;
+  color: var(--au-pass);
+  font-weight: 700;
+}
+
+.code {
+  margin: 0;
+  padding: 11px 0;
+  background: var(--au-sunken);
+  border: 1px solid var(--au-border);
+  border-radius: 6px;
+  color: var(--au-text);
+  font-size: calc(var(--au-px) * 13) !important;
+  line-height: 1.65 !important;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.file .code {
+  padding: 8px 0 10px;
+  background: var(--au-surface);
+  border: 0;
+  border-radius: 0;
+}
+
+.page .code code {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit !important;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+.line,
+.hunk,
+.lineAdd {
+  display: block;
+  padding: 0 14px;
+}
+
+.hunk {
+  color: var(--au-subtle);
+}
+
+.lineAdd {
+  padding-left: 0;
+  background: var(--au-pass-soft);
+}
+
+.gutter,
+.sign {
+  display: inline-block;
+  user-select: none;
+}
+
+.gutter {
+  width: 2.5em;
+  padding-right: 0.6em;
+  text-align: right;
+  color: var(--au-muted);
+}
+
+.sign {
+  width: 1.5em;
+  color: var(--au-pass);
+  font-weight: 700;
+}
+
+.fix {
+  color: var(--au-pass);
+  font-weight: 600;
+}
+
+.checks,
+.legend {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(var(--au-px) * 13);
+  line-height: 1.5;
+  color: var(--au-muted);
+}
+
+/* The checks box takes up the slack left by the shared panel height, so the
+   panel has no hole in the middle at any width. */
+.checks {
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 4px;
+  padding: 7px 14px;
+  border: 1px solid var(--au-border);
+  border-radius: 6px;
+}
+
+.runHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 16px;
+}
+
+.runHead .panelTitle {
+  flex: 1 0 100%;
+}
+
+.legend {
+  gap: 16px;
+  font-size: calc(var(--au-px) * 12);
+}
+
+.checks li,
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.legend li {
+  gap: 6px;
+}
+
+.checkIcon {
+  flex: none;
+  color: var(--au-pass);
+}
+
+.swatch {
+  flex: none;
+  width: 18px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* Fill style is the key: solid holds, hatched waits. Hue only marks who. */
+.swatchHold {
+  background: var(--au-hold);
+}
+
+.swatchWait {
+  background: repeating-linear-gradient(-45deg, var(--au-hold) 0 1.5px, transparent 1.5px 5px);
+}
+
+/* Lock queue timeline */
+.timeline {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+}
+
+.axis,
+.lane {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  column-gap: 14px;
+}
+
+.axis {
+  font-size: calc(var(--au-px) * 11);
+  line-height: 1;
+  color: var(--au-subtle);
+}
+
+.axisStart,
+.axisMark {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.axisMark {
+  justify-self: start;
+  margin-left: 82%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.lanes {
+  display: grid;
+  align-content: space-between;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane {
+  row-gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+
+.laneName {
+  font-size: calc(var(--au-px) * 12);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--au-text);
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--au-sunken);
+}
+
+/* The 14 s mark, where session 1 ends and the DDL gets its lock. */
+.track::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 82%;
+  width: 1px;
+  background: var(--au-border-strong);
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+}
+
+.barHold {
+  background: var(--au-hold);
+}
+
+.barExclusive {
+  background: var(--au-risk);
+}
+
+.barWait {
+  background:
+    repeating-linear-gradient(-45deg, var(--au-warn) 0 1.5px, transparent 1.5px 5px),
+    var(--au-warn-soft);
+}
+
+.barBlocked {
+  background:
+    repeating-linear-gradient(-45deg, var(--au-risk) 0 1.5px, transparent 1.5px 5px),
+    var(--au-risk-soft);
+}
+
+.spanReport {
+  left: 0;
+  width: 82%;
+}
+
+.spanDdlWait {
+  left: 12%;
+  width: 70%;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.spanDdlScan {
+  left: 82%;
+  width: 18%;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.spanApp {
+  left: 15%;
+  width: 85%;
+}
+
+.laneNote {
+  text-wrap: pretty;
+  grid-column: 2;
+  font-size: calc(var(--au-px) * 13.5);
+  line-height: 1.5;
+  color: var(--au-muted);
+}
+
+/* No chips here: their fill matches the tracks and competes with the bars. */
+.page .laneNote code {
+  padding: 0;
+  background: none;
+}
+
+/* Verdict */
+.finding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+}
+
+.severity {
+  padding: 2px 9px;
+  background: var(--au-risk-soft);
+  border: 1px solid var(--au-risk);
+  border-radius: 999px;
+  color: var(--au-risk);
+  font-size: calc(var(--au-px) * 12);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.findingTitle {
+  font-size: calc(var(--au-px) * 15);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--au-text);
+}
+
+.findingText {
+  margin: 0;
+  font-size: calc(var(--au-px) * 14.5);
+  line-height: 1.55;
+  color: var(--au-text);
+}
+
+.findingNote {
+  text-wrap: pretty;
+  margin: 0;
+  font-size: calc(var(--au-px) * 13.5);
+  line-height: 1.55;
+  color: var(--au-muted);
+}
+
+.traceFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 11px 20px;
+  background: var(--au-sunken);
+  font-size: calc(var(--au-px) * 12.5);
+  line-height: 1.4;
+  color: var(--au-subtle);
+}
+
+.signature {
+  font-size: calc(var(--au-px) * 12);
+  font-weight: 600;
+  color: var(--au-text);
+}
+
+/* Text bands: heading rail on the left, content on the right. */
+.band {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  column-gap: 64px;
+  row-gap: 24px;
+  align-items: start;
+  padding: 64px 0;
+  border-top: 1px solid var(--au-divider);
+}
+
+.bandTitle {
+  margin: 0;
+  font-size: calc(var(--au-px) * 22);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  color: var(--au-text);
+  text-wrap: balance;
+}
+
+.bandNote {
+  margin: 14px 0 0;
+  font-size: calc(var(--au-px) * 15);
+  line-height: 1.55;
+  color: var(--au-muted);
+  text-wrap: balance;
+}
+
+.bandBody {
+  min-width: 0;
+}
+
+.specList {
+  display: grid;
+  min-width: 0;
+}
+
+.specRow {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  column-gap: 40px;
+  row-gap: 6px;
+  padding: 22px 0;
+  border-top: 1px solid var(--au-divider);
+}
+
+.specRow:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.specRow:last-child {
+  padding-bottom: 0;
+}
+
+.specTerm {
+  margin: 0;
+  font-size: calc(var(--au-px) * 17);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--au-text);
+  text-wrap: balance;
+}
+
+.specTag {
+  margin: 3px 0 0;
+  font-size: calc(var(--au-px) * 13);
+  line-height: 1.4;
+  color: var(--au-subtle);
+}
+
+.specBody {
+  text-wrap: pretty;
+  margin: 0;
+  max-width: 60ch;
+  font-size: calc(var(--au-px) * 16);
+  line-height: 1.62;
+  color: var(--au-muted);
+}
+
+.prose {
+  text-wrap: pretty;
+  margin: 0 0 14px;
+  max-width: 70ch;
+  font-size: calc(var(--au-px) * 16);
+  line-height: 1.62;
+  color: var(--au-muted);
+}
+
+.prose a,
+.linkRow a,
+.specTerm a {
+  color: var(--au-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.prose a:hover,
+.linkRow a:hover,
+.specTerm a:hover {
+  color: var(--au-link-hover);
+}
+
+/* PGAIBench results, drawn one square per change. */
+.results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 26px 0 18px;
+  background: var(--au-border);
+  border: 1px solid var(--au-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 26px 26px;
+  background: var(--au-surface);
+}
+
+.resultValue {
+  margin: 0;
+  font-size: calc(var(--au-px) * 34);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  color: var(--au-text);
+}
+
+.resultLabel {
+  margin: 6px 0 22px;
+  font-size: calc(var(--au-px) * 15);
+  line-height: 1.45;
+  color: var(--au-muted);
+}
+
+.unitChart {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: auto;
+  color: var(--au-unit);
+}
+
+.unitException {
+  fill: var(--au-accent);
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 0;
+  font-size: calc(var(--au-px) * 15);
+  font-weight: 500;
+}
+
+/* Closing call to action */
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 72px;
+  padding: 32px 36px;
+  background: var(--au-sunken);
+  border: 1px solid var(--au-border);
+  border-radius: 10px;
+}
+
+.ctaCopy {
+  max-width: 60ch;
+}
+
+.ctaTitle {
+  margin: 0 0 8px;
+  font-size: calc(var(--au-px) * 22);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  color: var(--au-text);
+  text-wrap: balance;
+}
+
+.ctaText {
+  text-wrap: pretty;
+  margin: 0;
+  font-size: calc(var(--au-px) * 16);
+  line-height: 1.6;
+  color: var(--au-muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Responsive. The 1100px and 740px steps keep the unit charts at 1:1. */
+@media (max-width: 1100px) {
+  .band {
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 40px;
+  }
+}
+
+@media (max-width: 996px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 48px 0 56px;
+  }
+
+  .band {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 48px 0;
+  }
+
+  .cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 740px) {
+  .results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .hero {
+    padding: 36px 0 44px;
+  }
+
+  .status {
+    margin-bottom: 16px;
+  }
+
+  .title {
+    margin-bottom: 18px;
+  }
+
+  .subtitle {
+    font-size: calc(var(--au-px) * 19);
+  }
+
+  .actions,
+  .ctaActions {
+    width: 100%;
+  }
+
+  .primaryBtn,
+  .secondaryBtn {
+    width: 100%;
+  }
+
+  .tab {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 10px 11px 11px;
+    font-size: calc(var(--au-px) * 13);
+  }
+
+  .panel {
+    padding: 16px 14px 18px;
+  }
+
+  .code {
+    font-size: calc(var(--au-px) * 12) !important;
+  }
+
+  .fileHead {
+    padding: 8px 11px;
+  }
+
+  .line,
+  .hunk {
+    padding: 0 11px;
+  }
+
+  .lineAdd {
+    padding-right: 11px;
+  }
+
+  .axis,
+  .lane {
+    grid-template-columns: 66px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .lanes {
+    gap: 14px;
+  }
+
+  .laneNote {
+    grid-column: 1 / -1;
+  }
+
+  .traceFooter {
+    padding: 11px 14px;
+  }
+
+  .band {
+    padding: 40px 0;
+  }
+
+  .specRow {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 0;
+  }
+
+  .result {
+    padding: 20px 18px 22px;
+  }
+
+  .cta {
+    margin-bottom: 48px;
+    padding: 24px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryBtn,
+  .secondaryBtn,
+  .tab,
+  .panel {
+    transition: none;
+  }
+}

@@ -169,11 +169,15 @@ module.exports = {
           label: 'Products',
           position: 'right',
           to: '/',
-          activeBaseRegex: '^/products',
+          activeBaseRegex: '^/(products|auditor)',
           items: [
             {
               label: 'PostgresAI monitoring',
               to: '/products/monitoring'
+            },
+            {
+              label: 'PostgresAI Auditor',
+              to: '/auditor'
             },
             {
               label: 'DBLab Engine',
@@ -186,10 +190,6 @@ module.exports = {
             {
               label: 'Zero-downtime upgrades',
               to: '/products/postgres-ai-zdu'
-            },
-            {
-              label: 'Assistant (Joe)',
-              to: '/products/joe',
             },
             {
               label: 'PostgresAI for Supabase',
@@ -524,6 +524,8 @@ module.exports = {
           { from: '/products/database-lab-engine', to: '/products/dblab_engine' },
           { from: '/products/dblab-forgeEpisodes', to: '/products/dblab-forge' },
           { from: '/products/checkup', to: '/docs/monitoring' },
+          { from: '/docs/monitoring/checkup', to: '/docs/monitoring' },
+          { from: '/docs/monitoring/quick-start', to: '/docs/monitoring/getting-started' },
           { from: '/pricing/table', to: '/pricing' },
           { from: '/docs/database-lab/6_cli_reference', to: '/docs/reference-guides/dblab-client-cli-reference' },
           { from: '/careers', to: '/contact/' },
