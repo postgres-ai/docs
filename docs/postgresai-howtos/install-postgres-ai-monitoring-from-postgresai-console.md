@@ -96,13 +96,8 @@ top queries.
 
 ### Grafana access (Scale only) {#grafana-access-scale-only}
 
-On Scale, the deployment confirmation also includes **Grafana access** details:
-
-[![PostgresAI Console: Deployment completed successfully and Grafana access details](/assets/install-postgres-ai-monitoring-from-postgresai-console/install-postgres-ai-monitoring-from-postgresai-console-5.png)](/assets/install-postgres-ai-monitoring-from-postgresai-console/install-postgres-ai-monitoring-from-postgresai-console-5.png)
-
-- **URL**: open the Grafana URL provided on the page.
-- **Username / password**: use the credentials shown in the form.
-- **Save your credentials**: Grafana credentials are not stored in PostgresAI Console, so save them in your password manager.
+On Scale, the page also has a **Monitoring dashboards** button after the deployment completes. It opens your dedicated
+Grafana and signs you in with your PostgresAI account. There is no separate Grafana password to save.
 
 ## View the instance page
 
@@ -116,14 +111,12 @@ You can open the instance details page from the instances list:
 
 ## Open Grafana (Scale only)
 
-Open the Grafana URL from **After deployment** (or from the instance page). You can sign in using one of the following methods:
+Click **Monitoring dashboards** after the deployment or on the instance page. If Grafana asks you to
+sign in, click **Sign in with PostgresAI**.
 
-- **Grafana credentials**: use the username and password shown in **Grafana access** after deployment.
-- **OAuth**: click **Sign in with PostgresAI**.
+[![Grafana login page with the Sign in with PostgresAI button](/assets/install-postgres-ai-monitoring-from-postgresai-console/install-postgres-ai-monitoring-from-postgresai-console-7.png)](/assets/install-postgres-ai-monitoring-from-postgresai-console/install-postgres-ai-monitoring-from-postgresai-console-7.png)
 
-[![Grafana: sign in with username/password or with PostgresAI](/assets/install-postgres-ai-monitoring-from-postgresai-console/install-postgres-ai-monitoring-from-postgresai-console-7.png)](/assets/install-postgres-ai-monitoring-from-postgresai-console/install-postgres-ai-monitoring-from-postgresai-console-7.png)
-
-If you choose OAuth, approve the access request by clicking **Authorize**.
+If PostgresAI asks you to approve access, click **Authorize**.
 
 [![PostgresAI ↔ Grafana: OAuth authorization screen with the Authorize button](/assets/install-postgres-ai-monitoring-from-postgresai-console/install-postgres-ai-monitoring-from-postgresai-console-8.png)](/assets/install-postgres-ai-monitoring-from-postgresai-console/install-postgres-ai-monitoring-from-postgresai-console-8.png)
 

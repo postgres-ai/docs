@@ -36,14 +36,17 @@ export CLICKHOUSE_KEY_SECRET="<service-api-reader-key-secret>"
 npx pgai mon deploy --ip-allowed \\
   "postgresql://postgres_ai_mon:<pass>@<id>.pg.clickhouse.cloud:5432/postgres"`
 
-const AGENT_COMMANDS = `# Install Apache 2.0 PostgreSQL 17-19 + PostgresAI agent skills
+const AGENT_COMMANDS = `# Authenticate (one-time)
+npx pgai auth login
+
+# Install Apache 2.0 Postgres 17-19 + PostgresAI agent skills
 npx pgai skills
 
 # Register the read-only-first MCP server (includes deploy_monitoring)
 npx pgai mcp install
 
 # Query live or torn-down ClickHouse Managed Postgres S3 Parquet telemetry with DuckDB SQL
-npx pgai mon sql "select wait_event_type, wait_event, count(*) from pgai_samples('pgwatch_wait_events_total', now() - interval '1 hour', now()) group by 1, 2 order by 3 desc limit 10"`
+npx pgai mon sql "select concat_ws(':', nullif(labels['wait_event_type'], 'CPU*'), labels['wait_event']) as wait_event, sum(value)::int as samples from pgai_samples('pgwatch_wait_events_total', [['datname', '!=', 'server_process']], epoch_ms(now() - interval 1 hour), epoch_ms(now())) where not stale and isfinite(value) group by 1 having sum(value) > 0 order by 2 desc limit 10" --project <project-alias>`
 
 const ASH_PILLARS = [
   {
@@ -210,7 +213,7 @@ const PLANS: ClickHousePlan[] = [
     highlights: [
       'Everything in Growth with 13-month history + dedicated host & Grafana',
       'Cliffs & Walls forecasting across primary + up to 5 replicas',
-      '2 human PostgresAI expert escalations/mo (24h response)',
+      '2 human PostgresAI expert escalations/mo (24-business-hour response)',
       'Dedicated static /32 egress IP & multi-replica coverage',
     ],
   },

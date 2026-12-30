@@ -23,7 +23,7 @@ Choose **Starter ($16/cluster/month)**, **Growth ($128/cluster/month)**, or **Sc
 
 - **Starter ($16/cluster/month)** covers the primary node with **14-day retention**, Console dashboards, and no included expert requests (**14-day free trial on first plan · no card required**).
 - **Growth ($128/cluster/month)** covers the primary node with **90-day retention**, Console dashboards, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and no included expert requests (**14-day free trial on first plan · no card required**).
-- **Scale ($512/cluster/month)** runs on a dedicated server and covers one primary + up to 5 replicas in one cluster with **13-month retention**, Grafana dashboards, Private RDS / PrivateLink, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and two human expert requests per month on two topics (**14-day free trial on first plan · no card required**). Scale responses are within 24 business hours, with a one-week issue conversation.
+- **Scale ($512/cluster/month)** runs on a dedicated server and covers one primary + up to 5 replicas in one cluster with **13-month retention**, Grafana dashboards, [Trend analysis (Performance Cliffs and Walls)](/docs/monitoring/cliffs-and-walls), and two human expert requests per month on two topics (**14-day free trial on first plan · no card required**). Scale responses are within 24 business hours, with a one-week issue conversation.
 
 Free trials are for an organization's first monitoring plan: one per organization, user and database. An upgrade from Starter or Growth ends any trial and bills the new plan at once.
 
@@ -45,7 +45,7 @@ Partner-sponsored organizations use Scale with **Billed to partner**. A Supabase
 
 ## Step 1. Start the Supabase setup
 
-In PostgresAI Console, navigate to **DB health — Getting started** and click **Connect Supabase**.
+In PostgresAI Console, open **DB health -> Monitoring instances** and click **Connect Supabase** (or **Continue with Supabase** when entering setup from a plan). If you already have monitoring instances, click **Create** instead and pick Supabase after choosing the plan.
 
 [![PostgresAI Console: Getting started page with the Connect Supabase button](/assets/supabase-monitoring/supabase-monitoring-1.png)](/assets/supabase-monitoring/supabase-monitoring-1.png)
 
@@ -75,11 +75,13 @@ It never stores the key, and each use is audit-logged.
 After authorization, you are returned to PostgresAI Console.
 
 1. In **Billing & plan**, confirm your selected plan and payment method (or partner sponsorship).
-2. In **Supabase project**, select the **Organization** and check the **Projects to provision**.
-3. Optionally, expand **Advanced setup** to choose the cloud provider or cloud region.
-4. Click **Deploy**.
+2. In **Supabase project**, select the **Organization** and check the **Projects to monitor**.
+3. On **Scale**, optionally expand **Advanced setup** to choose the cloud provider or cloud region. Starter and Growth run on the PostgresAI shared monitoring machine.
+4. Click **Start 14-day free trial & install** (or **Continue & install monitoring**; with several projects, **Continue & install (N projects)**). The free trial covers one project.
 
 [![Set up Supabase monitoring: billing, organization, and project selection](/assets/supabase-monitoring/supabase-monitoring-4.png)](/assets/supabase-monitoring/supabase-monitoring-4.png)
+
+*Screenshot from an earlier Console version; field and button labels now match the steps above.*
 
 :::tip
 PostgresAI automatically creates a dedicated monitoring user in your Supabase database and deploys
@@ -88,11 +90,10 @@ the monitoring stack. No manual database setup is required.
 
 ## Step 5. Wait for deployment
 
-After clicking **Deploy**, the monitoring stack is provisioned and configured. Track progress on the
-installation page:
+After starting installation, the monitoring stack is provisioned and configured. On **Starter** and **Growth**, your database is placed directly on the PostgresAI shared monitoring machine and opens in Console without waiting for a dedicated VM. If the shared machine is full, your database waits in line and starts as soon as a slot frees. On **Scale**, track progress on the installation page:
 
-1. Waiting for SSH
-2. Provisioning VM
+1. Provisioning VM
+2. Waiting for SSH
 3. Installing base packages
 4. Starting monitoring services
 5. Finishing setup
@@ -105,33 +106,23 @@ While waiting, you can set up the CLI tools:
 # Authenticate
 npx pgai auth login
 
+# Install Apache 2.0 Postgres 17-19 + PostgresAI agent skills
+npx pgai skills
+
 # Set up MCP for your AI coding tool (Claude Code, Antigravity, Codex, Cursor, or OpenCode)
-npx pgai@rc mcp install
+npx pgai mcp install
 ```
 
-## Step 6. Save Grafana credentials (Scale only)
+## Step 6. Open your dashboards
 
-Starter and Growth users: skip to **Step 8** to review dashboards and issues in Console. Dedicated Grafana dashboards are not included in Starter or Growth.
+Starter and Growth users: open **DB health -> Dashboards** in Console for live ASH and AAS charts, then continue to **Step 8** to review prioritized issues. Dedicated Grafana dashboards are included in Scale only.
 
-For Scale, once the deployment completes, the page shows **Deployment completed successfully!** with your
-Grafana access details:
-
-- **URL** — your dedicated Grafana instance
-- **Username** — `monitor`
-- **Password** — auto-generated
-
-[![Deployment completed: Grafana access details with URL, username, and password](/assets/supabase-monitoring/supabase-monitoring-6.png)](/assets/supabase-monitoring/supabase-monitoring-6.png)
-
-:::caution
-Save your Grafana credentials in a password manager — they are not stored in PostgresAI Console.
-:::
+For Scale, once the deployment completes, the page shows **Deployment completed successfully!** Click
+**Monitoring dashboards** to open your dedicated Grafana.
 
 ## Step 7. Open Grafana dashboards (Scale only)
 
-Open the Grafana URL from the deployment page. You can sign in using one of the following methods:
-
-- **Grafana credentials** — use the username and password from the previous step.
-- **PostgresAI OAuth** — click **Sign in with PostgresAI** for passwordless access.
+If Grafana asks you to sign in, click **Sign in with PostgresAI**. There is no separate Grafana password to save.
 
 [![Grafana login page with Sign in with PostgresAI button](/assets/supabase-monitoring/supabase-monitoring-7.png)](/assets/supabase-monitoring/supabase-monitoring-7.png)
 
@@ -145,7 +136,7 @@ your Supabase database. Key panels to check first:
 
 ## Step 8. Review first issues
 
-Monitoring is ready about 10 minutes after Deploy, and the first issues arrive within about 30 minutes. Navigate to
+Monitoring is ready about 10 minutes after installation starts, and the first issues arrive within about 30 minutes. Navigate to
 **Issues** in PostgresAI Console to see detected problems and recommended actions.
 
 After the first checkup, a checkup runs every day. Each issue covers one checkup type: a later
@@ -211,9 +202,7 @@ each use.
 
 To review exactly what metrics are collected, examine the metric definitions:
 
-- **Prometheus sink metrics**:
-  [metrics.yml (pgwatch-prometheus)](https://gitlab.com/postgres-ai/postgresai/-/blob/0.18.0/config/pgwatch-prometheus/metrics.yml)
-- **PostgreSQL sink metrics** (including normalized queries):
-  [metrics.yml (pgwatch-postgres)](https://gitlab.com/postgres-ai/postgresai/-/blob/0.18.0/config/pgwatch-postgres/metrics.yml)
+- **Monitoring v4 metric definitions**:
+  [mon/metrics.yml](https://gitlab.com/postgres-ai/postgresai/-/blob/main/mon/metrics.yml)
 
 See also: [data privacy details](/docs/monitoring/#data-privacy-metadata-only).
