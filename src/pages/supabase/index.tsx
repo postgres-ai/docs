@@ -29,14 +29,17 @@ const PAGE_TITLE = 'PostgresAI for Supabase: Health Analysis, Cliffs & Walls, an
 const PAGE_DESCRIPTION =
   '1-click passwordless Supabase Trusted Partner integration for continuous Postgres health analysis, ASH and AAS (p95/p99), Cliffs & Walls problem forecasting, and AI-assisted RCA.'
 
-const AGENT_COMMANDS = `# Install Apache 2.0 PostgreSQL 17-19 + PostgresAI agent skills
+const AGENT_COMMANDS = `# Authenticate (one-time)
+npx pgai auth login
+
+# Install Apache 2.0 Postgres 17-19 + PostgresAI agent skills
 npx pgai skills
 
-# Register the 19-tool read-only-first MCP server
+# Register the MCP server
 npx pgai mcp install
 
 # Query live and archived S3 Parquet telemetry with DuckDB SQL
-npx pgai mon sql "select wait_event_type, wait_event, count(*) from pgai_samples('pgwatch_wait_events_total', now() - interval '1 hour', now()) group by 1, 2 order by 3 desc limit 10"`
+npx pgai mon sql "select concat_ws(':', nullif(labels['wait_event_type'], 'CPU*'), labels['wait_event']) as wait_event, sum(value)::int as samples from pgai_samples('pgwatch_wait_events_total', [['datname', '!=', 'server_process']], epoch_ms(now() - interval 1 hour), epoch_ms(now())) where not stale and isfinite(value) group by 1 having sum(value) > 0 order by 2 desc limit 10" --project <project-alias>`
 
 const ASH_PILLARS = [
   {
@@ -106,10 +109,10 @@ const AGENT_TOOLS = [
       'Install six Apache 2.0 PostgreSQL 17-19 engineering skills (five default production skills and the opt-in postgres-hacking core development skill) plus the scoped postgresai skill for Antigravity, Claude Code, Codex, Cursor, and OpenCode. Free guardrails for migrations, query tuning, schema design, and operations.',
   },
   {
-    badge: '19-tool MCP',
+    badge: 'MCP server',
     title: 'Read-only-first incident context',
     description:
-      'Register the 19-tool MCP server with npx pgai mcp install. Your agent reads live ASH wait events, checkup issues, and top queries directly from PostgresAI instead of guessing from code alone.',
+      'Register the MCP server with npx pgai mcp install. Your agent reads live ASH wait events, checkup issues, and top queries directly from PostgresAI instead of guessing from code alone.',
   },
   {
     badge: 'DuckDB SQL',
@@ -172,7 +175,7 @@ const PLANS: SupabasePlan[] = [
     highlights: [
       'Native Console v4 ASH & AAS dashboards',
       'Automated health checks and prioritized Issues',
-      'CLI, DuckDB SQL, and 19-tool MCP server',
+      'CLI, DuckDB SQL, and MCP server',
       'Email and Slack issue notifications',
     ],
   },
@@ -188,7 +191,7 @@ const PLANS: SupabasePlan[] = [
       'Everything in Starter with 90-day metric history',
       'Cliffs & Walls trend forecasting',
       'Compare regressions across weekly and monthly releases',
-      'CLI, DuckDB SQL, and 19-tool MCP server',
+      'CLI, DuckDB SQL, and MCP server',
       'On-demand expert pack available ($500 for 2 requests)',
     ],
   },
@@ -204,8 +207,7 @@ const PLANS: SupabasePlan[] = [
     highlights: [
       'Dedicated monitoring host + Grafana dashboards',
       'Cliffs & Walls trend forecasting',
-      '2 human PostgresAI expert escalations/mo (24h response)',
-      'Private RDS / PrivateLink support',
+      '2 human PostgresAI expert escalations/mo (24-business-hour response)',
     ],
   },
 ]
@@ -229,7 +231,7 @@ const FAQ_ITEMS = [
   {
     question: 'How fast do I get my first health analysis?',
     answer:
-      'After you authorize Supabase OAuth and click Deploy, live ASH and AAS monitoring is ready in about 10 minutes. The first automated health check issues and action plans arrive within about 30 minutes.',
+      'After you authorize Supabase OAuth and install monitoring, live ASH and AAS monitoring is ready in about 10 minutes. The first automated health check issues and action plans arrive within about 30 minutes.',
   },
   {
     question: 'What happens if my AI coding agent gets stuck on a hard Postgres issue?',
@@ -558,7 +560,7 @@ export default function SupabaseLandingPage(): JSX.Element {
             </div>
             <pre className={styles.codeBlock}>{`[HIGH]   Unused & redundant indexes on public.events (14.2 GB reclaimable)
 [HIGH]   Autovacuum falling behind on public.sessions (xmin pinned 47m by idle tx)
-[MEDIUM] Cliff forecast: connections trend reaches pooler limit in ~19 days
+[MEDIUM] Wall forecast: connections trend reaches max_connections limit in ~19 days
 [MEDIUM] Invalid index idx_orders_created_at_new left by failed CONCURRENTLY build
 
 Next step: open in Console Issues, run in your coding agent via MCP, or escalate to an expert.`}</pre>
@@ -574,7 +576,7 @@ Next step: open in Console Issues, run in your coding agent via MCP, or escalate
             </h2>
             <p className={styles.sectionLede}>
               Give your coding agent real Supabase telemetry instead of guesses. Install Apache 2.0
-              PostgreSQL 17-19 skills, connect the 19-tool read-only-first MCP server, query Parquet
+              PostgreSQL 17-19 skills, connect the read-only-first MCP server, query Parquet
               history with DuckDB SQL, and escalate to a human PostgresAI expert when the agent hits
               a wall.
             </p>
@@ -582,7 +584,7 @@ Next step: open in Console Issues, run in your coding agent via MCP, or escalate
 
           <div className={styles.terminalPanel}>
             <div className={styles.terminalHeader}>
-              <span className={styles.terminalTitle}>Terminal · CLI &amp; 19-tool MCP</span>
+              <span className={styles.terminalTitle}>Terminal · CLI &amp; MCP</span>
               <CopyCommandButton text={AGENT_COMMANDS} label="Copy commands" />
             </div>
             <pre className={styles.codeBlock}>{AGENT_COMMANDS}</pre>
@@ -651,7 +653,7 @@ Next step: open in Console Issues, run in your coding agent via MCP, or escalate
             </h2>
             <p className={styles.sectionLede}>
               Every plan includes full ASH &amp; AAS monitoring, automated health checks, CLI,
-              19-tool MCP, and concurrent non-production clusters. Start with a 14-day free trial on
+              MCP server, and concurrent non-production clusters. Start with a 14-day free trial on
               your first plan.
             </p>
           </div>
