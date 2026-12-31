@@ -46,10 +46,10 @@ test('our side does not name the parts PostgresAI monitoring is built from', () 
   assert.doesNotMatch(pgwatch.title + pgwatch.description, /uses pgwatch|built on pgwatch/);
 });
 
-// Retired Grafana demo must never reappear on comparison surfaces or buyer-facing docs.
-test('retired Grafana demo (demo.postgres.ai) is never emitted on comparison surfaces or docs', () => {
+// Retired public demos must never reappear on comparison surfaces or buyer-facing docs.
+test('retired public demos (demo.postgres.ai, demo.dblab.dev) are never emitted on comparison surfaces or docs', () => {
   const {pages} = loadCompare();
-  const banned = /demo\.postgres\.ai|login\s+demo,\s*password\s+demo/i;
+  const banned = /demo\.postgres\.ai|demo\.dblab\.dev|login\s+demo,\s*password\s+demo|token:\s*demo-token/i;
   assert.doesNotMatch(JSON.stringify(us), banned, 'postgresai.json');
 
   const indexView = buildIndexView(us, pages);
@@ -62,7 +62,7 @@ test('retired Grafana demo (demo.postgres.ai) is never emitted on comparison sur
     assert.doesNotMatch(md, banned, `Markdown twin ${page.slug}`);
   }
 
-  // Positive checks: replacement destinations and the separate DBLab demo stay intact.
+  // Positive checks: replacement destinations stay intact.
   const monCta = us.kinds.monitoring.cta;
   assert.equal(monCta[0].label, 'Connect PostgresAI', 'primary CTA is Connect PostgresAI');
   assert.equal(monCta[0].href, 'https://console.postgres.ai/addorg', 'generic monitoring setup CTA');
@@ -72,8 +72,8 @@ test('retired Grafana demo (demo.postgres.ai) is never emitted on comparison sur
   assert.equal(supaView.cta[0].label, 'Connect PostgresAI to Supabase');
   assert.equal(supaView.cta[0].href, '/docs/monitoring/getting-started/quickstart-supabase');
   assert.ok(
-    us.kinds.branching.cta.some((c) => c.href === 'https://demo.dblab.dev'),
-    'separate DBLab demo stays linked on branching pages',
+    us.kinds.branching.cta.some((c) => c.href === '/docs/dblab-howtos/administration/install-dle-manually'),
+    'DBLab install guide replaces retired demo on branching pages',
   );
   // DBLab pages must not show monitoring-only limits.
   const neon = pages.find((p) => p.slug === 'dblab-vs-neon');
@@ -83,7 +83,7 @@ test('retired Grafana demo (demo.postgres.ai) is never emitted on comparison sur
     'DBLab pages only show DBLab limits',
   );
 
-  // Guard buyer-facing docs & product pages from reintroducing demo.postgres.ai.
+  // Guard buyer-facing docs & product pages from reintroducing retired public demos.
   const scanDirs = ['docs', 'src/pages', 'src/data/compare'];
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
@@ -91,7 +91,7 @@ test('retired Grafana demo (demo.postgres.ai) is never emitted on comparison sur
       if (entry.isDirectory()) walk(full);
       else if (/\.(md|mdx|tsx|ts|js|cjs|json)$/.test(entry.name)) {
         const text = fs.readFileSync(full, 'utf8');
-        assert.doesNotMatch(text, /demo\.postgres\.ai/i, `unexpected demo.postgres.ai in ${path.relative(ROOT, full)}`);
+        assert.doesNotMatch(text, /demo\.postgres\.ai|demo\.dblab\.dev/i, `unexpected retired demo URL in ${path.relative(ROOT, full)}`);
       }
     }
   };
