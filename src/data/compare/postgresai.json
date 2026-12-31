@@ -843,8 +843,8 @@
           "primary": true
         },
         {
-          "label": "Open the DBLab demo",
-          "href": "https://demo.dblab.dev"
+          "label": "Install DBLab Engine",
+          "href": "/docs/dblab-howtos/administration/install-dle-manually"
         },
         {
           "label": "Pricing",
@@ -968,11 +968,11 @@
             "text": "# writable ZFS clone, ready in seconds"
           }
         ],
-        "text": "Try the public demo (token: demo-token), launch DBLab Cloud (beta) or self-host on ZFS.",
+        "text": "Launch DBLab Cloud (beta) or self-host DBLab Engine on ZFS.",
         "links": [
           {
-            "label": "Open the DBLab demo",
-            "href": "https://demo.dblab.dev"
+            "label": "DBLab Engine docs",
+            "href": "/docs/database-lab"
           },
           {
             "label": "Install DBLab Engine",
@@ -1154,8 +1154,8 @@
           "primary": true
         },
         {
-          "label": "Open the DBLab demo",
-          "href": "https://demo.dblab.dev"
+          "label": "Install DBLab Engine",
+          "href": "/docs/dblab-howtos/administration/install-dle-manually"
         },
         {
           "label": "Pricing",
@@ -1231,11 +1231,11 @@
             "text": "# writable ZFS clone, ready in seconds"
           }
         ],
-        "text": "Try the public demo (token: demo-token), launch DBLab Cloud (beta) or self-host on ZFS.",
+        "text": "Launch DBLab Cloud (beta) or self-host DBLab Engine on ZFS.",
         "links": [
           {
-            "label": "Open the DBLab demo",
-            "href": "https://demo.dblab.dev"
+            "label": "DBLab Engine docs",
+            "href": "/docs/database-lab"
           },
           {
             "label": "Install DBLab Engine",
