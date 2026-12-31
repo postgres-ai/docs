@@ -4,12 +4,12 @@ import Head from '@docusaurus/Head'
 import Link from '@docusaurus/Link'
 import styles from './styles.module.css'
 
-const PAGE_TITLE = 'PostgresAI Auditor (AAA)'
+const PAGE_TITLE = 'PostgresAI Auditor'
 const DESCRIPTION =
-  'Independent Postgres review for PRs, MRs, and CRs, in closed beta by invitation. Grounded in accumulated Postgres failure knowledge and live isolated experiments, verified on PGAIBench.'
-const OG_IMAGE = 'https://postgres.ai/assets/blog/20261123-pgaibench-og.png'
+  'Experiment-backed Postgres review for PRs, MRs, and CRs, in closed beta by invitation. Combines accumulated Postgres failure knowledge with live isolated experiments.'
+const OG_IMAGE = 'https://postgres.ai/img/og-auditor.png'
 const OG_ALT =
-  'PostgresAI Auditor (AAA): grounded Postgres change review backed by real experiments and PGAIBench.'
+  'PostgresAI Auditor: Postgres review backed by live experiments on isolated PG 17, 18, and 19.'
 
 const EARLY_ACCESS_MAILTO =
   'mailto:contact@postgres.ai?subject=PostgresAI%20Auditor%20closed%20beta%20invitation&body=Repo%20platform%20(GitHub%2FGitLab)%3A%0APostgres%20version%3A%0AWhat%20we%20want%20to%20audit%3A%0A'
@@ -238,46 +238,24 @@ const CONTEXT_LEVELS: { title: string; tag: string; body: string; href?: string 
   },
 ]
 
-/* Both charts are 292px wide so they render at 1:1 in every layout, and the
-   last cell is the exception: the harm that got through, the change held back. */
-const HARMS_BLOCKED = Array.from({ length: 12 }, (_, i) => i * 23)
-
-function HarmsChart(): JSX.Element {
-  return (
-    <svg
-      className={styles.unitChart}
-      viewBox="0 0 292 61"
-      width="292"
-      height="61"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {HARMS_BLOCKED.map((x) => (
-        <rect key={x} x={x} width="16" height="61" rx="2" fill="currentColor" />
-      ))}
-      <rect className={styles.unitException} x="276" width="16" height="61" rx="2" />
-    </svg>
-  )
-}
-
-/* 378 cells as 42 x 9: 5px dashes with 2px gaps, one stroked line per row. */
-const SAFE_ROWS = Array.from({ length: 9 }, (_, i) => `M0 ${i * 7 + 2.5}h${i < 8 ? 292 : 285}`).join('')
-
-function SafeChangesChart(): JSX.Element {
-  return (
-    <svg
-      className={styles.unitChart}
-      viewBox="0 0 292 61"
-      width="292"
-      height="61"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d={SAFE_ROWS} fill="none" stroke="currentColor" strokeWidth="5" strokeDasharray="5 2" />
-      <rect className={styles.unitException} x="287" y="56" width="5" height="5" />
-    </svg>
-  )
-}
+const AAA_STAGES: { step: string; role: string; active?: boolean; body: string }[] = [
+  {
+    step: '01',
+    role: 'Analyst',
+    body: 'Proposes SQL, migration, or config changes from code and observability context.',
+  },
+  {
+    step: '02',
+    role: 'Auditor',
+    active: true,
+    body: 'Reviews every change independently against accumulated Postgres failure knowledge and live isolated experiments.',
+  },
+  {
+    step: '03',
+    role: 'Actor',
+    body: 'Rehearses and applies approved changes on clones and target clusters with mechanical guardrails.',
+  },
+]
 
 export default function AuditorPage(): JSX.Element {
   const [activeTab, setActiveTab] = useState<TraceTabId>('experiment')
@@ -302,6 +280,8 @@ export default function AuditorPage(): JSX.Element {
         <meta property="og:title" content={PAGE_TITLE} />
         <meta property="og:description" content={DESCRIPTION} />
         <meta property="og:image" content={OG_IMAGE} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content={OG_ALT} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={PAGE_TITLE} />
@@ -331,7 +311,7 @@ export default function AuditorPage(): JSX.Element {
                   Request an invitation
                 </a>
                 <Link className={styles.secondaryBtn} to={PGAIBENCH_POST_URL}>
-                  Read PGAIBench results
+                  Explore PGAIBench
                 </Link>
               </div>
               <p className={styles.heroNote}>
@@ -409,31 +389,34 @@ export default function AuditorPage(): JSX.Element {
 
           <section className={styles.band} aria-labelledby="aaa-heading">
             <h2 id="aaa-heading" className={styles.bandTitle}>
-              Grounded in AAA and PGAIBench
+              Built on AAA and tested on PGAIBench
             </h2>
             <div className={styles.bandBody}>
               <p className={styles.prose}>
-                In{' '}
-                <a href={PGAIBENCH_SITE_URL} target="_blank" rel="noopener noreferrer">
-                  PGAIBench
-                </a>
-                , frontier models acting alone broke live two-node Postgres 18.7 clusters 13 times across 949 scored episodes under concurrent load.
+                Frontier models acting alone still break live Postgres clusters under concurrent load, even when their SQL passes syntax checks.
               </p>
               <p className={styles.prose}>
-                Replaying those changes through AAA (clone gate plus independent Auditor) gave these results:
+                Our AAA architecture separates authoring, independent auditing, and clone-backed execution. We evaluate the approach openly on{' '}
+                <a href={PGAIBENCH_SITE_URL} target="_blank" rel="noopener noreferrer">
+                  PGAIBench
+                </a>{' '}
+                against live multi-node Postgres clusters under real traffic.
               </p>
-              <div className={styles.results}>
-                <div className={styles.result}>
-                  <p className={styles.resultValue}>12 of 13</p>
-                  <p className={styles.resultLabel}>live harms blocked (-92.3%)</p>
-                  <HarmsChart />
-                </div>
-                <div className={styles.result}>
-                  <p className={styles.resultValue}>377 of 378</p>
-                  <p className={styles.resultLabel}>safe or unclassified changes approved (99.7%)</p>
-                  <SafeChangesChart />
-                </div>
-              </div>
+              <ol className={styles.aaaGrid}>
+                {AAA_STAGES.map((stage) => (
+                  <li
+                    key={stage.role}
+                    className={stage.active ? `${styles.aaaCard} ${styles.aaaCardActive}` : styles.aaaCard}
+                  >
+                    <div className={styles.aaaHead}>
+                      <span className={styles.aaaStep}>{stage.step}</span>
+                      {stage.active && <span className={styles.aaaPill}>This layer</span>}
+                    </div>
+                    <h3 className={styles.aaaRole}>{stage.role}</h3>
+                    <p className={styles.aaaBody}>{stage.body}</p>
+                  </li>
+                ))}
+              </ol>
               <p className={styles.linkRow}>
                 <Link to={PGAIBENCH_POST_URL}>Read the PGAIBench study</Link>
                 <a href={PGAIBENCH_SITE_URL} target="_blank" rel="noopener noreferrer">
